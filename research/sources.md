@@ -1,0 +1,454 @@
+# Sources (combined bibliography)
+
+Generated from `research/sources_parts/*.md` by the orchestrator. One entry per URL. Format: URL | title | author/organization | publication date | accessed date | *used in*.
+
+Total unique sources: 424
+
+
+## First cited in 01_satellites_on_fire.md
+
+- https://app.satellitesonfire.com | Satellites On Fire web app (HTML, headers, JS bundle main.3e38c89c.js, in-app FAQ) | Satellites On Fire | 2026-11-10 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://cancilleria.gob.ar/es/nuevas-tecnologias/next-from-argentina/satellites-fire | Satellites on Fire (Next from Argentina) | Ministerio de Relaciones Exteriores, Argentina | n.d. | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://cancilleria.gob.ar/userfiles/ut/satellites_on_fire_one_pager_espanol_1.pdf | Satellites on Fire – one pager (español) | Satellites On Fire via Cancillería | n.d. | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://catalog.data.gov/dataset/noaa-goes-r-series-geostationary-lightning-mapper-glm-level-2-lightning-detection-events-g | NOAA GOES-R Series Geostationary Lightning Mapper (GLM) Level 2 Lightning Detection: Events, Groups, and Flashes | NOAA NCEI | 2018-01-19 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://earthshotprize.org/winners-finalists/satellites-on-fire | Satellites on Fire – 2026 Finalist, Clean our Air | The Earthshot Prize | n.d. | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://es.euronews.com/2026/11/17/earthshot-prize-2026-5-soluciones-ganadoras-contra-la-crisis-climatica-en-mumbai | Earthshot Prize 2026: 5 soluciones ganadoras contra la crisis climática en Mumbai | Ruth Wright, Euronews | 2026-11-17 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://github.com/satellitesonfire | Satellites On Fire – GitHub organization | Satellites On Fire | n.d. | accessed 2026-12-09 | *used in: 01_satellites_on_fire, 06_open_source*
+- https://github.com/satellitesonfire/cell2fire-sof | cell2fire-sof repository | Satellites On Fire | 2026-08-11 | accessed 2026-12-09 | *used in: 01_satellites_on_fire, 06_open_source*
+- https://github.com/satellitesonfire/GOESDetection | GOESDetection (Live Fire Detection) repository | Satellites On Fire | 2021 | accessed 2026-12-09 | *used in: 01_satellites_on_fire, 06_open_source*
+- https://github.com/satellitesonfire/satpy | satellitesonfire/satpy (fork of pytroll/satpy) | Satellites On Fire | 2024-03-26 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://jobs.techstars.com/companies/satellites-on-fire | Satellites On Fire – company page | Techstars | n.d. | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://jobs.techstars.com/companies/satellites-on-fire/jobs/35371217-frontend-developer | Frontend Developer – Satellites On Fire (job listing) | Techstars / Satellites On Fire | n.d. | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://mymodernmet.com/earthshot-prize-finalist-satellites-on-fire | AI-Powered Technology Detects Wildfires Faster To Better Protect Communities From Deadly Blazes | Sage Helene, My Modern Met | 2026-10-25 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://opinno.com/en/story/innovators-under-35-2025 | Innovators Under 35 2025 | Opinno / MIT Technology Review en español | 2025-11-26 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://raw.githubusercontent.com/satellitesonfire/GOESDetection/main/GOESDetection.ipynb | GOESDetection.ipynb notebook | Satellites On Fire | 2021 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://solve.mit.edu/solutions/102011 | Satellites On Fire (2025 Global Climate Challenge) | MIT Solve / Satellites On Fire | 2025-06-26 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://solve.mit.edu/solutions/83552 | Wildfire early alert system (2024 Global Climate Challenge) | MIT Solve / Satellites On Fire | 2024-04-23 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://stats.ioinformatics.org/people/ARG | IOI Statistics – Argentina, people | International Olympiad in Informatics | n.d. | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://thenextweb.com/news/satellites-on-fire-wildfire-ai-raises-2-7m | Argentine wildfire AI startup raises $2.7M after building a detection system that beats NASA's alerts by 35 minutes | Cristian Dina, The Next Web | 2026-04-06 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://wiki.earthdata.nasa.gov/spaces/FIRMS/blog/2024/6 | Geostationary Active Fire Detection Data in FIRMS | Diane Davies, NASA Earthdata / FIRMS | 2024-06-25 | accessed 2026-12-09 | *used in: 01_satellites_on_fire, 07_architecture*
+- https://www.allianz.com/en/mediacenter/news/articles/260720-early-wildfire-detection-system-launch-in-spain.html | Allianz launches in Spain an early wildfire detection system using artificial intelligence and satellite technology | Allianz SE | 2026-07-20 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://www.eco-business.com/news/ai-wildfire-platform-satellites-on-fire-seeks-indonesia-partnerships-as-regional-haze-worsens | AI wildfire platform Satellites on Fire seeks Indonesia partnerships as regional haze worsens | Rhick Lars Albay, Eco-Business | 2026-10-19 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://www.elobservador.com.uy/ciencia-y-tecnologia/del-liceo-valer-mas-us-1-millon-como-un-emprendimiento-tecnologico-previene-incendios-america-latina-n5956272 | Del liceo a valer más de US$ 1 millón: cómo un emprendimiento tecnológico previene incendios en América Latina | El Observador (Uruguay) | 2024-08-16 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://www.forbesargentina.com/innovacion/a-16-anos-crearon-una-empresa-combatir-incendios-satelites-ahora-levantaron-us-27-millones-capital-buscan-radicarse-uruguay-n88762 | A los 16 años crearon una empresa para combatir incendios con satélites: ahora levantaron US$2,7 millones | Mathías Buela, Forbes Argentina | 2026-04-06 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://www.forbesargentina.com/innovacion/esta-startup-argentina-suma-programa-google-bezos-combatir-incendios-n97596 | Esta startup argentina se suma al programa de Google y Bezos para combatir los incendios | Ignacio Alegre Irrazábal, Forbes Argentina | 2026-09-10 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://www.forbesargentina.com/innovacion/incendios-forestales-tienen-19-anos-usan-ia-prevenirlos-su-sistema-ya-supero-nasa-n47415 | Incendios forestales: tienen 19 años, usan IA para prevenirlos y su sistema ya superó a la NASA | Agustín Jamele, Forbes Argentina | 2024-01-31 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://www.forbesargentina.com/innovacion/la-startup-argentina-detecta-incendios-mejor-nasa-competira-el-oscar-medio-ambiente-n98178 | La startup argentina que detecta incendios mejor que la NASA competirá por "el Oscar del medio ambiente" | Ignacio Alegre Irrazábal, Forbes Argentina | 2026-09-18 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://www.infobae.com/tendencias/2026/04/13/tiene-22-anos-y-creo-un-sistema-que-detecta-incendios-forestales-antes-que-la-nasa | Tiene 22 años y creó un sistema que detecta incendios forestales antes que la NASA | Brisa Bujakiewicz, Infobae | 2026-04-13 | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+- https://www.nesdis.noaa.gov/news/noaas-goes-19-now-operational-goes-east-providing-critical-new-data-forecasters | NOAA's GOES-19 Now Operational as GOES East, Providing Critical New Data to Forecasters | NOAA NESDIS | 2025-04-07 | accessed 2026-12-09 | *used in: 01_satellites_on_fire, 08_regional_context*
+- https://www.satellitesonfire.com | Satellites On Fire – home page | Satellites On Fire | n.d. | accessed 2026-12-09 | *used in: 01_satellites_on_fire, 08_regional_context*
+- https://www.satellitesonfire.com/impacto | Impacto | Satellites On Fire | n.d. | accessed 2026-12-09 | *used in: 01_satellites_on_fire*
+
+## First cited in 02_data_sources.md
+
+- https://ads.atmosphere.copernicus.eu/licences/ec-sentinel | Copernicus Sentinel data licence (rev. 1) | European Commission / Copernicus | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://catalogos5.conae.gov.ar/catalogofocos | Consultas Interactivas: Incendios (catálogo de focos de calor) | CONAE | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 08_regional_context*
+- https://cimss.ssec.wisc.edu/ngfs/alert/report/550003 | NGFS Wildfire Alert Report 550003 | CIMSS, University of Wisconsin-Madison | 2024-12-04 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/10min | Programa Queimadas data server, focos/csv/10min | INPE | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 05_datasets*
+- https://dataspace.copernicus.eu/node/3911 | Sentinel-2A Extension Campaign Prolonged Until the End of 2026 | Copernicus Data Space Ecosystem | 2026-05-15 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://developers.google.com/earth-engine/datasets/catalog/NASA_LANCE_NOAA20_VIIRS_C2 | VJ114IMGTDL_NRT Daily Raster: VIIRS (NOAA-20) Band 375m Active Fire | Google Earth Engine / NASA LANCE | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://developers.google.com/earth-engine/datasets/catalog/NOAA_GOES_19_FDCF | GOES-19 FDCF Series ABI Level 2 Fire/Hot Spot Characterization Full Disk | Google Earth Engine / NOAA | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 03_methods_classical, 07_architecture*
+- https://documentation.dataspace.copernicus.eu/Quotas.html | Quotas and Limitations | Copernicus Data Space Ecosystem | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://firms.modaps.eosdis.nasa.gov | FIRMS home page | NASA FIRMS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://firms.modaps.eosdis.nasa.gov/api | FIRMS API (v4.2.14) | NASA FIRMS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 06_open_source, 07_architecture*
+- https://firms.modaps.eosdis.nasa.gov/api/area | FIRMS Area API | NASA FIRMS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 05_datasets, 07_architecture*
+- https://firms.modaps.eosdis.nasa.gov/api/map_key | FIRMS MAP_KEY | NASA FIRMS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 07_architecture*
+- https://firms.modaps.eosdis.nasa.gov/content/posters/LANCE_One_Pager_2022Print.pdf | LANCE - Land, Atmosphere Near real-time Capability for EOS (one-pager) | NASA | 2022 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://forum.earthdata.nasa.gov/viewtopic.php?p=26446 | Suomi NPP Data Product Delivery To Cease On November 1, 2026 | NASA Earthdata Forum (LP DAAC / LAADS) | 2026-08-11 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://ladsweb.modaps.eosdis.nasa.gov/learn/modis-to-viirs-transition | MODIS To VIIRS Transition | NASA LAADS DAAC | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VJ214IMG | VJ214IMG: VIIRS/JPSS2 Active Fires 6-Min L2 Swath 375m | NASA LAADS DAAC | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://LPDAAC.USGS.GOV/documents/1005/MOD14_User_Guide_V61.pdf | MODIS Collection 6 and Collection 6.1 Active Fire Product User's Guide, Version 1.0 | L. Giglio, W. Schroeder, J. V. Hall, C. O. Justice | 2021-05 | accessed 2026-12-09 | *used in: 02_data_sources, 03_methods_classical*
+- https://lsa-saf.eumetsat.int/data/products/fire-products | Fire Detection & Emissions (product list) | EUMETSAT LSA SAF | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://lsa-saf.eumetsat.int/en/news/news/2025/10/01/release-of-mtg-fire-radiative-power-product-as-demonstration | Release of MTG Fire Radiative Power product as demonstration | EUMETSAT LSA SAF | 2025-10-01 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://modis-land.gsfc.nasa.gov/fire.html | Thermal Anomalies/Fire | NASA MODIS Land Team | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://noaa-goes16.s3.amazonaws.com | Public bucket listing noaa-goes16 and noaa-goes18 (ABI-L2-FDCF) | NOAA via AWS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://noaa-goes19.s3.amazonaws.com | Public bucket listing noaa-goes19 (ABI-L2-FDCF, ABI-L1b-RadF) | NOAA via AWS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://noaa-nesdis-n21-pds.s3.amazonaws.com | Public bucket listing noaa-nesdis-n21-pds (VIIRS_EFIRE_VIIRSI_EDR) | NOAA via AWS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://noaa-nesdis-snpp-pds.s3.amazonaws.com | Public bucket listings noaa-nesdis-snpp-pds and noaa-nesdis-n20-pds | NOAA via AWS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://registry.opendata.aws/noaa-goes | NOAA Geostationary Operational Environmental Satellites (GOES) 16, 17, 18 & 19 | AWS Open Data Registry / NOAA | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 06_open_source, 07_architecture*
+- https://registry.opendata.aws/noaa-jpss | NOAA Joint Polar Satellite System (JPSS) | AWS Open Data Registry / NOAA | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://registry.opendata.aws/sentinel-2-l2a-cogs | Sentinel-2 Cloud-Optimized GeoTIFFs | AWS Open Data Registry / Element 84 | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://registry.opendata.aws/usgs-landsat | USGS Landsat | AWS Open Data Registry / USGS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://science.nasa.gov/blogs/science-news/2026/11/17/nasas-terra-mission-to-end | NASA's Terra Mission to End | NASA (Kate Ramsayer) | 2026-11-17 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://science.nasa.gov/earth-science/csda/vendor-ororatech | Vendor: OroraTech | NASA CSDA | 2026-10-28 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://science.nasa.gov/mission/aqua | Aqua (mission page) | NASA | 2026-11-24 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://science.nasa.gov/mission/landsat-10/nasa-releases-landsat-10-spacecraft-request-for-proposal | NASA Releases Landsat 10 Spacecraft Request for Proposal | NASA | 2026-07-17 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://science.nasa.gov/science-research/earth-science/terra-the-end-of-an-era | Terra: The End of an Era | NASA Earth Observer (Stacy Kish) | 2025-12-29 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://sentiwiki.copernicus.eu/web/s2-mission | S2 Mission | ESA / Copernicus SentiWiki | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 07_architecture*
+- https://sentiwiki.copernicus.eu/web/s2-products | S2 Products | ESA / Copernicus SentiWiki | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://sentiwiki.copernicus.eu/web/slstr-products | SLSTR Products | ESA / Copernicus SentiWiki | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 07_architecture*
+- https://sites.research.google/gr/wildfires/firesat | FireSat | Google Research | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://star.nesdis.noaa.gov/atmospheric-composition-training/documents/G18_ABI_FDC_ReadMe.pdf | GOES-18 ABI L2+ Fire and Hot Spot Characterization (FHS) Full Data Quality Read-Me for Data Users | NOAA AWG FHS team | 2024-12-17 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://star.nesdis.noaa.gov/jpss/fires.php | Active Fires | NOAA STAR JPSS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://storage.googleapis.com/storage/v1/b/gcp-public-data-goes-19/o | Public bucket listing gcp-public-data-goes-19 | NOAA via Google Cloud | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://viirsland.gsfc.nasa.gov/Products/NASA/FireESDR.html | NASA Active Fire Product | NASA VIIRS Land (GSFC) | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 03_methods_classical*
+- https://wiki.earthdata.nasa.gov/spaces/FIRMS/blog/2022/07/14/258343755/Wildfire+detection+in+the+US+and+Canada+within+a+minute+of+satellite+observation | Wildfire detection in the US and Canada within a minute of satellite observation | NASA FIRMS (Earthdata Wiki blog) | 2022-07-14 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://wiki.earthdata.nasa.gov/spaces/FIRMS/pages/32079892/Fire+Information+for+Resource+Management+System+FIRMS | Fire Information for Resource Management System (FIRMS) | NASA Earthdata Wiki | 2026-04-16 | accessed 2026-12-09 | *used in: 02_data_sources, 07_architecture*
+- https://wiki.earthdata.nasa.gov/x/GYWDFg | Geostationary Active Fire Detection Data in FIRMS | NASA FIRMS (Earthdata Wiki blog) | 2024-06-25 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://wmo.int/media/news/europes-most-advanced-weather-satellite-now-fully-operational | Europe's most advanced weather satellite is now fully operational | World Meteorological Organization | 2024-12-04 | accessed 2026-12-09 | *used in: 02_data_sources, 08_regional_context*
+- https://www.earthfirealliance.org | Earth Fire Alliance (home page) | Earth Fire Alliance | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://www.esa.int/Newsroom/Press_Releases/FLEX_and_Sentinel-3C_launched | N° 50-2026: FLEX and Sentinel-3C launched | ESA | 2026-09-15 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://www.gov.br/pt-br/servicos/obter-dados-de-queimadas | Obter dados de queimadas | Governo do Brasil (gov.br) / INPE | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 05_datasets, 08_regional_context*
+- https://www.muonspace.com/muon-space-deploys-first-three-operational-firesat-satellites-for-earth-fire-alliance | Muon Space Deploys First Three Operational FireSat Satellites for Earth Fire Alliance | Muon Space | 2026-07-07 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://www.nesdis.noaa.gov/news/cessation-of-suomi-national-polar-orbiting-partnership-s-npp-data-users-onafter-november-2-2026 | Cessation of S-NPP data to users on/after November 2, 2026 | NOAA NESDIS OSPO | 2026-08-03 | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://www.nesdis.noaa.gov/our-satellites/currently-flying/geostationary-satellites | Geostationary Satellites (currently flying) | NOAA NESDIS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://www.nesdis.noaa.gov/our-satellites/currently-flying/goes-east-west/abi-scan-mode-information-and-channel-summary | ABI Scan Mode Information and Channel Summary | NOAA NESDIS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://www.star.nesdis.noaa.gov/jpss/VIIRS.php | VIIRS (band table) | NOAA STAR JPSS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+- https://www.usgs.gov/landsat-missions/landsat-9 | Landsat 9 | USGS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources*
+
+## First cited in 03_methods_classical.md
+
+- https://acp.copernicus.org/articles/15/13217/2015/acp-15-13217-2015.pdf | LSA SAF Meteosat FRP products - Part 1: Algorithms, product contents, and analysis (ACP 15:13217-13239) | Wooster et al. | 2015 | accessed 2026-12-09 | *used in: 03_methods_classical*
+- https://bin.ssec.wisc.edu/pub/volcat/ngfs_docs/NGFS_README_Feb2025.pdf | The NOAA Next Generation Fire System (NGFS) - Readme | NOAA / UW-Madison SSEC | 2025-02 | accessed 2026-12-09 | *used in: 03_methods_classical*
+- https://cimss.ssec.wisc.edu/ngfs | Next Generation Fire System (NGFS) - Experimental | CIMSS, UW-Madison | n.d. | accessed 2026-12-09 | *used in: 03_methods_classical, 07_architecture*
+- https://earthdata.nasa.gov/s3fs-public/imported/Schroeder_et_al_2014b_RSE.pdf | The New VIIRS 375 m active fire detection data product: Algorithm description and initial assessment (RSE 143:85-96) | Schroeder, Oliva, Giglio & Csiszar | 2014 | accessed 2026-12-09 | *used in: 03_methods_classical*
+- https://gaftp.epa.gov/Air/aqmg/baker/info/Journal%20of%20Geophysical%20Research%20%20Atmospheres%20-%202005%20-%20Wooster.pdf | Retrieval of biomass combustion rates and totals from fire radiative power observations: FRP derivation and calibration relationships between biomass consumption and fire radiative energy release (JGR 110, D24311) | Wooster, Roberts, Perry & Kaufman | 2005 | accessed 2026-12-09 | *used in: 03_methods_classical*
+- https://kclpure.kcl.ac.uk/ws/files/150763111/SLSTR_Fire_Simulation.pdf | Sentinel-3 Active Fire Detection and FRP Product Performance - Impact of Scan Angle and SLSTR Middle Infrared Channel Selection (RSE, accepted manuscript) | Xu, Wooster, Zhang, Polehampton & Yemelyanova | 2021 | accessed 2026-12-09 | *used in: 03_methods_classical*
+- https://lirias.kuleuven.be/retrieve/711935 | Sentinel-2 MSI data for active fire detection in major fire-prone biomes: A multi-criteria approach (IJAEOG 101:102347) | Hu, Ban & Nascetti | 2021 | accessed 2026-12-09 | *used in: 03_methods_classical*
+- https://lpdaac.usgs.gov/documents/87/MOD14_ATBD.pdf | MODIS Fire Products Algorithm Technical Background Document, Version 2.3 | Justice, Giglio, Kaufman, Morisette et al. | 2006-10-01 | accessed 2026-12-09 | *used in: 03_methods_classical*
+- https://physics.nist.gov/cgi-bin/cuu/Value?bwien | Wien wavelength displacement law constant (CODATA 2022) | NIST | 2022 | accessed 2026-12-09 | *used in: 03_methods_classical*
+- https://repository.library.noaa.gov/view/noaa/59460/noaa_59460_DS1.pdf | Active fire detection using Landsat-8/OLI data (RSE 185:210-220) | Schroeder, Oliva, Giglio, Quayle, Lorenz & Morelli | 2016 | accessed 2026-12-09 | *used in: 03_methods_classical*
+- https://s3.pages.eopf.copernicus.eu/SLSTR/s3slstr/main/sdd/frp/design.html | SLSTR Level-2 FRP software design | ACRI-ST / Copernicus EOPF | 2026-11-30 | accessed 2026-12-09 | *used in: 03_methods_classical*
+- https://star.nesdis.noaa.gov/atmospheric-composition-training/documents/ABI_FDC_ATBD.pdf | GOES-R ABI Algorithm Theoretical Basis Document for Fire/Hot Spot Characterization, Version 2.7 | C. Schmidt, UW-Madison SSEC/CIMSS (NOAA NESDIS STAR) | 2020-11-03 | accessed 2026-12-09 | *used in: 03_methods_classical*
+- https://www.earthdata.nasa.gov/s3fs-public/2025-06/VIIRS_C2_AF-375m_User_Guide_1.2.pdf | Collection 2 VIIRS 375-m Active Fire Product User's Guide, Version 1.2 | Schroeder, Giglio & Hall (NOAA/UMD) | 2025-06 | accessed 2026-12-09 | *used in: 03_methods_classical*
+- https://www.earthdata.nasa.gov/s3fs-public/imported/Giglio2016_C6_Fire.pdf | The collection 6 MODIS active fire detection algorithm and fire products (RSE 178:31-41) | Giglio, Schroeder & Justice | 2016 | accessed 2026-12-09 | *used in: 03_methods_classical*
+- https://www.mdpi.com/2072-4292/10/12/1992/htm | A Spatiotemporal Contextual Model for Forest Fire Detection Using Himawari-8 Satellite Data (Remote Sensing 10(12):1992) | Xie, Song, Ba, Li & Xia | 2018 | accessed 2026-12-09 | *used in: 03_methods_classical*
+- https://www.mdpi.com/2072-4292/12/10/1661 | Characterisation of Background Temperature Dynamics of a Multitemporal Satellite Scene through Data Assimilation for Wildfire Detection (Remote Sensing 12(10):1661) | Udahemuka, van Wyk & Hamam | 2020 | accessed 2026-12-09 | *used in: 03_methods_classical*
+- https://www.sdr.gov/pdfs/Workgroups/2014_SDR_Wildland_Fire/2014-0617%20-%20Brad%20Quayle%20(USFS)%20-%20GOES-Early%20Fire%20Detection%20Project.pdf | GOES-Early Fire Detection (EFD) Project Overview (slides) | Koltunov, Ustin, Ambrosia & Quayle (UC Davis / NASA / USFS) | 2014-06-17 | accessed 2026-12-10 | *used in: 03_methods_classical*
+
+## First cited in 04_methods_ml.md
+
+- https://ar5iv.labs.arxiv.org/html/2101.03409 | Active Fire Detection in Landsat-8 Imagery: a Large-Scale Dataset and a Deep-Learning Study (full-text HTML) | de Almeida Pereira, Fusioka, Nassu, Minetto | 2021-07-02 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/abs/2003.00646 | A review of machine learning applications in wildfire science and management | Jain et al. | 2020-03-02 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/abs/2101.03409 | Active Fire Detection in Landsat-8 Imagery: a Large-Scale Dataset and a Deep-Learning Study | de Almeida Pereira, Fusioka, Nassu, Minetto | 2021-01-09 | accessed 2026-12-09 | *used in: 04_methods_ml, 05_datasets*
+- https://arxiv.org/abs/2109.01637 | Wildfire smoke plume segmentation using geostationary satellite imagery | Wen, Burke | 2021-09-03 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/abs/2112.02447 | Next Day Wildfire Spread: A Machine Learning Data Set to Predict Wildfire Spreading from Remote-Sensing Data | Huot et al. | 2021-12-04 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/abs/2211.00534 | Deep Learning for Global Wildfire Forecasting | Prapas et al. | 2022-11-01 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/abs/2304.09721 | Improved Active Fire Detection using Operational U-Nets | Devecioglu, Ahishali, Sohrab, Ince, Gabbouj | 2023-04-19 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/abs/2310.18660 | Foundation Models for Generalist Geospatial Artificial Intelligence | Jakubik et al. | 2023-10-28 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/abs/2401.11519 | CaBuAr: California Burned Areas dataset for delineation | Rege Cambrin, Colomba, Garza | 2024-01-21 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/abs/2403.17884 | Sen2Fire: A Challenging Benchmark Dataset for Wildfire Detection using Sentinel Data | Xu, Berg, Haglund | 2024-03-26 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/abs/2412.02732 | Prithvi-EO-2.0: A Versatile Multi-Temporal Foundation Model for Earth Observation Applications | Szwarcman et al. | 2024-12-03 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/abs/2502.12003 | Improved Wildfire Spread Prediction with Time-Series Data and the WSTS+ Benchmark | Lahrichi, Bova, Johnson, Malof | 2025-02-17 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/abs/2504.13776 | Fighting Fires from Space: Leveraging Vision Transformers for Enhanced Wildfire Detection and Characterization | Agarwal, Gearon, Rank, Chenevert | 2025-04-18 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/abs/2609.01392 | Scale-based Approach for Active Wildfire Segmentation on Satellite Imagery | Kovaleski, Premebida, Paulo | 2026-09-01 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/abs/2610.01994 | Comparing a gradient boosting algorithm to the GOES FDC for wildfire detection | Vanunu, Nadler, Karnieli | 2026-10-01 | accessed 2026-12-09 | *used in: 04_methods_ml, 06_open_source*
+- https://arxiv.org/abs/2610.05154 | Construction and Evaluation of Machine Learning Models for Near-Real-Time Fire Detection from MTG FCI Imagery | Vanunu, Nadler, Karnieli | 2026-10-04 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/html/2310.18660v2 | Foundation Models for Generalist Geospatial Artificial Intelligence (full-text HTML) | Jakubik et al. | 2023-11-08 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/html/2401.11519v1 | CaBuAr: California Burned Areas dataset for delineation (full-text HTML) | Rege Cambrin, Colomba, Garza | 2024-01-21 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/html/2402.05349v3 | Constructing a Real-World Benchmark for Early Wildfire Detection with the New PyroNear2025 Dataset | Lostanlen et al. (Pyronear) | 2025-10-14 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/html/2412.11555 | TS-SatFire: A Multi-Task Satellite Image Time-Series Dataset for Wildfire Detection and Prediction (preprint) | Zhao, Gerard, Ban | 2024-12-16 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/html/2610.01994v1 | Comparing a gradient boosting algorithm to the GOES FDC for wildfire detection (full-text HTML) | Vanunu, Nadler, Karnieli | 2026-10-01 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://arxiv.org/html/2610.05154v1 | Construction and Evaluation of Machine Learning Models for Near-Real-Time Fire Detection from MTG FCI Imagery (full-text HTML) | Vanunu, Nadler, Karnieli | 2026-10-04 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://github.com/asafvanunu/Github_repo_MTG_ML_DL_fire_detection | MTG ML/DL fire detection (repository) | Vanunu | n.d. | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://github.com/asafvanunu/GOES_wildfire_detection | GOES_wildfire_detection (repository) | Vanunu | n.d. | accessed 2026-12-09 | *used in: 04_methods_ml, 05_datasets*
+- https://github.com/joseg20/wildfires2025 | wildfires2025 (code for PyroNear2025 paper) | Guillen et al. | n.d. | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://github.com/Minoro/l8tos2-transf-seamlines | Sentinel-2 Active Fire Segmentation: Analyzing Convolutional and Transformer Architectures, Knowledge Transfer, Fine-Tuning and Seam-Lines (code repository) | Fusioka, Pereira, Nassu, Minetto | 2024 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://github.com/mnpinto/banet | BA-Net: A deep learning approach for mapping and dating burned areas using temporal sequences of satellite images (repository) | Pinto et al. | n.d. | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://github.com/pereira-gha/activefire | activefire: Active fire detection and segmentation with CNN (repository) | Pereira et al. | n.d. | accessed 2026-12-09 | *used in: 04_methods_ml, 05_datasets, 06_open_source*
+- https://huggingface.co/datasets/ibm-nasa-geospatial/hls_burn_scars | HLS Burn Scars dataset card | IBM / NASA | n.d. | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://huggingface.co/datasets/pyronear/pyro-sdis/blob/main/README.md | Pyro-SDIS dataset card | Pyronear | n.d. | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://huggingface.co/ibm-nasa-geospatial/Prithvi-100M-burn-scar | Prithvi-EO-1.0-100M-burn-scar model card | IBM / NASA | n.d. | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://infoscience.epfl.ch/record/270339 | Remote Sensing meets Deep Learning: Exploiting Spatio-Temporal-Spectral Satellite Images for Early Wildfire Detection | Phan, Nguyen | 2019 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://mnpinto.github.io/banet | BA-Net documentation | Pinto | n.d. | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://neurips.cc/virtual/2023/poster/73593 | WildfireSpreadTS: A dataset of multi-modal time series for wildfire spread prediction | Gerard, Zhao, Sullivan | 2023 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://neurips.cc/virtual/2025/poster/121682 | SmokeViz: A Large-Scale Satellite Dataset for Wildfire Smoke Detection and Segmentation | Koki et al. | 2025 | accessed 2026-12-09 | *used in: 04_methods_ml, 05_datasets*
+- https://ntrs.nasa.gov/citations/20250005198 | Smoke or Cloud: Real-Time Satellite Image Segmentation in a Wildfire Data Integration Application | Andrade, Shafiei, Mehlitz (NASA) | 2025-06-02 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC12630597 | TS-SatFire: A Multi-Task Satellite Image Time-Series Dataset for Wildfire Detection and Prediction (Scientific Data) | Zhao, Gerard, Ban | 2025-11-19 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC13720251 | A Sentinel-2 benchmark dataset for deep-learning active-fire segmentation across 25 California wildfires, July 2020–August 2026 | Mitra, Narimani, Farajpoor (Data in Brief) | 2026-10-15 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC9823964 | Early Stage Forest Fire Detection from Himawari-8 AHI Images Using a Modified MOD14 Algorithm Combined with Machine Learning | Maeda, Tonooka | 2022-12-25 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://sciwatch.kiost.ac.kr/handle/2020.kiost/43468 | A deep learning model using geostationary satellite data for forest fire detection with reduced detection latency | Kang, Jang, Im, Kwon | 2022-12 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://www.frontiersin.org/journals/environmental-science/articles/10.3389/fenvs.2022.794028/full | Active Fire Detection Using a Novel Convolutional Neural Network Based on Himawari-8 Satellite Images | Hong et al. | 2022-03-04 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://www.mdpi.com/2072-4292/11/14/1702 | SmokeNet: Satellite Smoke Scene Detection Using Convolutional Neural Network with Spatial and Channel-Wise Attention | Ba, Chen, Yuan, Song, Lo | 2019-07-18 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://www.mdpi.com/2072-4292/11/3/271 | Detection and Monitoring of Forest Fires Using Himawari-8 Geostationary Satellite Data in South Korea | Jang, Kang, Im, Lee, Yoon, Kim | 2019-01-30 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://www.mdpi.com/2072-4292/12/15/2422 | A Deep Learning Approach for Burned Area Segmentation with Sentinel-2 Data | Knopp, Wieland, Rättich, Martinis | 2020-07-28 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://www.mdpi.com/2072-4292/14/11/2510 | Long-Term Landsat-Based Monthly Burned Area Dataset for the Brazilian Biomes Using Deep Learning | Alencar et al. | 2022-05-24 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://www.mdpi.com/2072-4292/14/17/4347 | GOES-R Time Series for Early Detection of Wildfires with Deep GRU-Network | Zhao, Ban | 2022-09-01 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://www.mdpi.com/2072-4292/14/4/1007 | FIgLib & SmokeyNet: Dataset and Deep Learning Model for Real-Time Wildland Fire Smoke Detection | Dewangan et al. | 2022-02-18 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://www.mdpi.com/2072-4292/14/4/992 | Active Fire Detection from Landsat-8 Imagery Using Deep Multiple Kernel Learning | Rostami et al. | 2022-02-17 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://www.mdpi.com/2072-4292/15/7/1821 | Deep Learning Approaches for Wildland Fires Remote Sensing: Classification, Detection, and Segmentation | Ghali, Akhloufi | 2023-03-29 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://www.mdpi.com/2072-4292/16/4/715 | Deep Learning Approach to Improve Spatial Resolution of GOES-17 Wildfire Boundaries Using VIIRS Satellite Data | Badhan et al. | 2024-02-18 | accessed 2026-12-09 | *used in: 04_methods_ml*
+- https://www.mdpi.com/2571-6255/8/8/316 | Remote Sensing for Wildfire Mapping: A Comprehensive Review of Advances, Platforms, and Algorithms | Guiop-Servan et al. | 2025-08-07 | accessed 2026-12-09 | *used in: 04_methods_ml*
+
+## First cited in 05_datasets.md
+
+- https://ar5iv.labs.arxiv.org/html/2112.02447 | Next Day Wildfire Spread: A Machine Learning Data Set to Predict Wildfire Spreading from Remote-Sensing Data | Huot et al. | 2021-12-04 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://ar5iv.labs.arxiv.org/html/2112.08598 | FIgLib & SmokeyNet: Dataset and Deep Learning Model for Real-Time Wildland Fire Smoke Detection | Dewangan et al. | 2021-12 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://ar5iv.labs.arxiv.org/html/2403.17884 | Sen2Fire: A Challenging Benchmark Dataset for Wildfire Detection using Sentinel Data (paper) | Xu, Berg, Haglund | 2024-03 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://argentina.mapbiomas.org/iniciativas-y-productos/fuego | Fuego (Colección 1) | MapBiomas Argentina | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://arxiv.org/abs/2402.05349 | Constructing a Real-World Benchmark for Early Wildfire Detection with the New PYRONEAR-2025 Dataset | Lostanlen et al. | 2025-10-14 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://arxiv.org/abs/2609.16199 | A Sentinel-2 benchmark dataset for deep-learning active-fire segmentation across 25 California wildfires, July 2020-August 2026 | Mitra, Narimani, Farajpoor | 2026-09-14 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://arxiv.org/html/2412.11555v1 | TS-SatFire: A Multi-Task Satellite Image Time-Series Dataset for Wildfire Detection and Prediction | Zhao, Gerard, Ban | 2024-12-16 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://arxiv.org/html/2610.01994 | Comparing a gradient boosting algorithm to the GOES FDC for wildfire detection | Vanunu, Nadler, Karnieli | 2026-10-01 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://catalog.data.gov/dataset/california-historical-fire-perimeters | California Historical Fire Perimeters | CAL FIRE | 2026-09-24 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://climate.esa.int/en/projects/fire/data | Fire_cci Burned Area Products | ESA Climate Change Initiative | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/anual/AMS_sat_ref | Queimadas annual South America reference-satellite hotspot CSVs | INPE | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://datos.gob.ar/dataset/incendios-forestales | Incendios forestales | Subsecretaría de Ambiente (datos.gob.ar) | 2023-03-03 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://developers.google.com/earth-engine/datasets/catalog/FIRMS | FIRMS: Fire Information for Resource Management System | NASA LANCE / Google Earth Engine | n.d. | accessed 2026-12-09 | *used in: 05_datasets, 07_architecture*
+- https://developers.google.com/earth-engine/datasets/catalog/JRC_GWIS_GlobFire_v2_DailyPerimeters | GlobFire Daily Fire Event Detection Based on MCD64A1 | JRC / Google Earth Engine | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://developers.google.com/earth-engine/datasets/catalog/MODIS_061_MCD64A1 | MCD64A1.061 MODIS Burned Area Monthly Global 500m | NASA LP DAAC / Google Earth Engine | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://developers.google.com/earth-engine/datasets/catalog/NASA_LANCE_SNPP_VIIRS_C2 | VNP14IMGTDL_NRT Daily Raster: VIIRS (S-NPP) Band 375m Active Fire | NASA LANCE / Google Earth Engine | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://ecat.ga.gov.au/geonetwork/srv/api/records/eb1209b4-99cf-4265-965c-ad9ca1a702c7 | Bushfire Historical Extents - Version 3.0 | Geoscience Australia | 2024-11-04 | accessed 2026-12-09 | *used in: 05_datasets, 08_regional_context*
+- https://eogdata.mines.edu/products/vnf/global_gas_flare.html | Global Gas Flaring (VIIRS Nightfire) | Earth Observation Group, Colorado School of Mines | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://firms.modaps.eosdis.nasa.gov/download | FIRMS Archive Download | NASA FIRMS | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://forest-fire.emergency.copernicus.eu/applications/data-and-services | EFFIS Data and Services | JRC / Copernicus Emergency Management Service | n.d. | accessed 2026-12-09 | *used in: 05_datasets, 08_regional_context*
+- https://github.com/google-research/google-research/tree/master/simulation_research/next_day_wildfire_spread | Next Day Wildfire Spread code | Google Research | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://github.com/Orion-AI-Lab/mesogeos | Mesogeos: A multi-purpose dataset for data-driven wildfire modeling in the Mediterranean (repository) | Orion AI Lab | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://github.com/zhaoyutim/TS-SatFire | TS-SatFire code repository | Zhao, Y. | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://gwis.jrc.ec.europa.eu/about-gwis/technical-background/burnt-areas | GWIS Burnt Areas | European Commission JRC | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://huggingface.co/datasets/DarthReca/california_burned_areas | CaBuAr: California Burned Areas dataset card | Cambrin et al. | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://huggingface.co/datasets/jonathan-roberts1/USTC_SmokeRS | USTC_SmokeRS (Hugging Face mirror) | Ba et al. (data); J. Roberts (mirror) | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://huggingface.co/datasets/links-ads/wildfires-cems | wildfires-cems dataset card | LINKS Foundation | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://huggingface.co/datasets/pyronear/pyro-sdis | Pyro-SDIS dataset card | Pyronear | 2026 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432 | The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets | Saito, Rehmsmeier | 2015-03-04 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://noaa-gsl-experimental-pds.s3.amazonaws.com/?prefix=SmokeViz/data/&delimiter= | SmokeViz S3 bucket listing | NOAA Global Systems Laboratory | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://noticiasambientales.com/medio-ambiente/mapbiomas-argentina-presenta-el-primer-mapeo-de-areas-quemadas-del-pais-desde-1999-se-quemo-el-doble-de-la-superficie-de-rio-negro | MapBiomas Argentina presenta el primer mapeo de áreas quemadas del país | Noticias Ambientales | 2026-12-06 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://pmc.ncbi.nlm.nih.gov/articles/PMC9151742 | California wildfire spread derived using VIIRS satellite observations and an object-based tracking system | Chen et al. | 2022 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://repository.library.noaa.gov/view/noaa/29502 | Ground-Based Corroboration of GOES-17 Fire Detection Capabilities During Ignition of the Kincade Fire | Lindley et al. | 2020-07-01 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://repository.library.noaa.gov/view/noaa/41607 | A preliminary evaluation of GOES-16 active fire product using Landsat-8 and VIIRS active fire data, and ground-based prescribed fire records | Li, Zhang, Kondragunta, Schmidt, Holmes | 2020 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://services3.arcgis.com/T4QMspbfLg3qTGWY/arcgis/rest/services/WFIGS_Interagency_Perimeters/FeatureServer/0?f=pjson | WFIGS Interagency Perimeters (layer metadata) | NIFC / WFIGS | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://www.argentina.gob.ar/interior/ambiente/fuego/servicio-nacional | Servicio Nacional de Manejo del Fuego | Gobierno de la República Argentina | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://www.hpwren.ucsd.edu/FIgLib | HPWREN Fire Ignition images Library (FIgLib) | HPWREN, UC San Diego | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://www.idecor.gob.ar/mapas-de-areas-quemadas | Mapas de áreas quemadas | IDECOR, Gobierno de Córdoba | n.d. | accessed 2026-12-09 | *used in: 05_datasets*
+- https://www.idecor.gob.ar/mapeo-de-areas-quemadas-en-cordoba-los-datos-del-segundo-trimestre | Mapeo de áreas quemadas en Córdoba: los datos del segundo trimestre | IDECOR, Gobierno de Córdoba | 2026-07-22 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://www.mdpi.com/2072-4292/18/6/906 | Fire Detection Misalignments Between GOES ABI and VIIRS and Their Impact on GOES FDC Evaluation | Vanunu, Fonseca, Galun, Nadler, Karnieli | 2026-03-16 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://www.mtbs.gov/project-overview | MTBS Project Overview | USGS / USDA Forest Service | n.d. | accessed 2026-12-09 | *used in: 05_datasets, 08_regional_context*
+- https://www.nesdis.noaa.gov/news/update-4-cessation-of-suomi-national-polar-orbiting-partnership-s-npp-data-users-november-02-2026-1540-utc-and-decommissioning-issued-november-2-2026-1800-utc | Update #4: Cessation of Suomi NPP Data to Users and Decommissioning | NOAA NESDIS | 2026-11-02 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://zenodo.org/doi/10.5281/zenodo.19047285 | GOES ABI CatBoost model for fire detection | Vanunu, A. | 2026-03-16 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://zenodo.org/doi/10.5281/zenodo.22713948 | California Sentinel-2 Active-Fire Segmentation Dataset v1.0.0 | Mitra, Narimani, Farajpoor | 2026-09-11 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://zenodo.org/records/10881058 | Sen2Fire: A Challenging Benchmark Dataset for Wildfire Detection using Sentinel Data (dataset) | Xu, Berg, Haglund | 2024-03-26 | accessed 2026-12-09 | *used in: 05_datasets, 06_open_source*
+- https://zenodo.org/records/11479478 | Fire-D: Analysis and ML-Ready NASA-Centric Remote Sensing of Wildfire and Smoke v1.0 | Chen et al. | 2024-06-05 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://zenodo.org/records/13834057 | SeasFire Cube: A Global Dataset for Seasonal Fire Modeling in the Earth System v0.4 | Alonso et al. | 2024-09-26 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://zenodo.org/records/15428290 | Fire-D: Analysis and ML-Ready NASA-Centric Remote Sensing of Wildfire and Smoke v4 | Chen et al. | 2025-05-15 | accessed 2026-12-09 | *used in: 05_datasets*
+- https://zenodo.org/records/8006177 | WildfireSpreadTS: A dataset of multi-modal time series for wildfire spread prediction | Gerard, Zhao, Sullivan | 2023-10-25 | accessed 2026-12-09 | *used in: 05_datasets*
+
+## First cited in 06_open_source.md
+
+- https://api.github.com/orgs/pyronear/repos | GitHub REST API repository list for the pyronear organization | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/orgs/satellitesonfire/repos | GitHub REST API repository list for the satellitesonfire organization | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/akarazeev/FirefighterBot | GitHub REST API repository metadata for akarazeev/FirefighterBot (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/amanbasu/wildfire-detection | GitHub REST API repository metadata for amanbasu/wildfire-detection (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/astral-sh/uv | GitHub REST API repository metadata for astral-sh/uv (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/blaylockbk/goes2go | GitHub REST API repository metadata for blaylockbk/goes2go (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/boto/boto3 | GitHub REST API repository metadata for boto/boto3 (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/cgohlke/geospatial-wheels | GitHub REST API repository metadata for cgohlke/geospatial-wheels (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/conda-forge/miniforge | GitHub REST API repository metadata for conda-forge/miniforge (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/dask/dask | GitHub REST API repository metadata for dask/dask (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/datadesk/nasa-wildfires | GitHub REST API repository metadata for datadesk/nasa-wildfires (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/dmlc/xgboost | GitHub REST API repository metadata for dmlc/xgboost (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/earthaccess-dev/earthaccess | GitHub REST API repository metadata for earthaccess-dev/earthaccess (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/fsspec/filesystem_spec | GitHub REST API repository metadata for fsspec/filesystem_spec (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/fsspec/s3fs | GitHub REST API repository metadata for fsspec/s3fs (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/gee-community/geemap | GitHub REST API repository metadata for gee-community/geemap (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/geopandas/geopandas | GitHub REST API repository metadata for geopandas/geopandas (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/google/earthengine-api | GitHub REST API repository metadata for google/earthengine-api (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/h5netcdf/h5netcdf | GitHub REST API repository metadata for h5netcdf/h5netcdf (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/huggingface/pytorch-image-models | GitHub REST API repository metadata for huggingface/pytorch-image-models (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/lightgbm-org/LightGBM | GitHub REST API repository metadata for lightgbm-org/LightGBM (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/opendatacube/odc-stac | GitHub REST API repository metadata for opendatacube/odc-stac (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/OSGeo/gdal | GitHub REST API repository metadata for OSGeo/gdal (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/pereira-gha/activefire | GitHub REST API repository metadata for pereira-gha/activefire (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/Plant-for-the-Planet-org/FireAlert | GitHub REST API repository metadata for Plant-for-the-Planet-org/FireAlert (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/pydata/xarray | GitHub REST API repository metadata for pydata/xarray (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/pyproj4/pyproj | GitHub REST API repository metadata for pyproj4/pyproj (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/pyronear/pyro-api | GitHub REST API repository metadata for pyronear/pyro-api (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/pyronear/pyro-engine | GitHub REST API repository metadata for pyronear/pyro-engine (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/pyronear/pyro-vision | GitHub REST API repository metadata for pyronear/pyro-vision (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/python-telegram-bot/python-telegram-bot | GitHub REST API repository metadata for python-telegram-bot/python-telegram-bot (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/pytorch/pytorch | GitHub REST API repository metadata for pytorch/pytorch (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/pytroll/pyorbital | GitHub REST API repository metadata for pytroll/pyorbital (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/pytroll/pyresample | GitHub REST API repository metadata for pytroll/pyresample (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/pytroll/pyspectral | GitHub REST API repository metadata for pytroll/pyspectral (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/pytroll/satpy | GitHub REST API repository metadata for pytroll/satpy (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/qubvel-org/segmentation_models.pytorch | GitHub REST API repository metadata for qubvel-org/segmentation_models.pytorch (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/rasterio/rasterio | GitHub REST API repository metadata for rasterio/rasterio (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/scikit-learn/scikit-learn | GitHub REST API repository metadata for scikit-learn/scikit-learn (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/sentinel-hub/sentinelhub-py | GitHub REST API repository metadata for sentinel-hub/sentinelhub-py (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/shapely/shapely | GitHub REST API repository metadata for shapely/shapely (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/stac-utils/pystac | GitHub REST API repository metadata for stac-utils/pystac (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/stac-utils/pystac-client | GitHub REST API repository metadata for stac-utils/pystac-client (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/stevengxu/Wildfire-Detection-Using-RPCA | GitHub REST API repository metadata for stevengxu/Wildfire-Detection-Using-RPCA (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/torchgeo/torchgeo | GitHub REST API repository metadata for torchgeo/torchgeo (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/Unidata/netcdf4-python | GitHub REST API repository metadata for Unidata/netcdf4-python (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://api.github.com/repos/vylor/rioxarray | GitHub REST API repository metadata for vylor/rioxarray (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://core.telegram.org/bots/api | Telegram Bot API | Telegram | 2026-11-22 (Bot API 10.5) | accessed 2026-12-09 | *used in: 06_open_source, 07_architecture*
+- https://core.telegram.org/bots/faq | Bots FAQ | Telegram | n.d. | accessed 2026-12-09 | *used in: 06_open_source, 07_architecture*
+- https://cran.r-project.org/package=torch | torch (R) 0.17.0 | CRAN / Posit | 2026-04-11 | accessed 2026-12-09 | *used in: 06_open_source*
+- https://cran.r-project.org/web/views/Spatial.html | CRAN Task View: Analysis of Spatial Data | CRAN | 2026-12-05 | accessed 2026-12-09 | *used in: 06_open_source*
+- https://docs.astral.sh/uv | uv documentation | Astral | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://docs.aws.amazon.com/boto3/latest/guide/configuration.html | Boto3 Configuration guide | Amazon Web Services | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://docs.aws.amazon.com/botocore/latest/reference/config.html | botocore Config reference | Amazon Web Services | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://docs.docker.com/desktop/setup/install/windows-install | Install Docker Desktop on Windows | Docker Inc. | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows | Events that trigger workflows | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source, 07_architecture*
+- https://docs.github.com/en/billing/concepts/product-billing/github-actions | GitHub Actions billing | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source, 07_architecture*
+- https://docs.torchgeo.org/en/stable/api/datasets.html | torchgeo.datasets (0.10.1) | TorchGeo contributors | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://earthaccess.readthedocs.io/en/latest | earthaccess documentation | earthaccess developers | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://earthengine.google.com/noncommercial | Earth Engine noncommercial use | Google | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://element84.com/earth-search | Earth Search | Element 84 | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://fire.trainhub.eumetsat.int/docs/figure3_GOES17_L1B_and_L2.html | GOES-17 ABI L2 FRP and L1B radiances (FANGS course) | EUMETSAT / Copernicus | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://github.com/akarazeev/FirefighterBot | FirefighterBot README | akarazeev | 2018–2022 | accessed 2026-12-09 | *used in: 06_open_source*
+- https://github.com/amanbasu/wildfire-detection | wildfire-detection README | amanbasu (GitHub user) | 2022 | accessed 2026-12-09 | *used in: 06_open_source*
+- https://github.com/blaylockbk/goes2go | goes2go repository README | Brian K. Blaylock | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://github.com/cgohlke/geospatial-wheels | Geospatial library wheels for Python on Windows | Christoph Gohlke | 2026-11-14 (release) | accessed 2026-12-09 | *used in: 06_open_source*
+- https://github.com/conda-forge/miniforge | Miniforge README | conda-forge | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://github.com/datadesk/nasa-wildfires | nasa-wildfires README | Los Angeles Times Data Desk | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://github.com/Plant-for-the-Planet-org/FireAlert | FireAlert README | Plant-for-the-Planet | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://github.com/pyronear/pyro-engine | pyro-engine README | Pyronear | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://github.com/pytroll/satpy | pytroll/satpy repository | Pytroll | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://github.com/qubvel-org/segmentation_models.pytorch | segmentation_models.pytorch README | qubvel-org | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://github.com/r-spatial/rgee | rgee README | r-spatial | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://github.com/stevengxu/Wildfire-Detection-Using-RPCA | Wildfire Detection Using Streaming Satellite Imagery | Steven Xu (stevengxu) | 2021 | accessed 2026-12-09 | *used in: 06_open_source*
+- https://github.com/torchgeo/torchgeo | TorchGeo README | TorchGeo contributors | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://goes2go.readthedocs.io/en/latest | goes2go documentation | Brian K. Blaylock | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://learn.microsoft.com/en-us/windows/wsl/install | Install WSL | Microsoft | 2026-06-02 (updated) | accessed 2026-12-09 | *used in: 06_open_source*
+- https://learn.microsoft.com/en-us/windows/wsl/wsl-config | Advanced settings configuration in WSL | Microsoft | 2026-10-16 (updated) | accessed 2026-12-09 | *used in: 06_open_source*
+- https://odc-stac.readthedocs.io/en/latest | odc-stac documentation | Open Data Cube | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://palewi.re/docs/nasa-wildfires | nasa-wildfires documentation | palewi.re (datadesk maintainers) | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/project/earthaccess | earthaccess 1.0.0 on PyPI | earthaccess developers / PyPI | 2026-11-24 | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/project/GDAL | GDAL 3.13.3 on PyPI | OSGeo / PyPI | 2026-08-18 | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/project/pyproj | pyproj 3.8.0 on PyPI | pyproj developers / PyPI | 2026-09-05 | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/project/pystac | pystac 1.16.1 on PyPI | stac-utils / PyPI | 2026-11-19 | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/project/python-telegram-bot | python-telegram-bot 22.8 on PyPI | python-telegram-bot team / PyPI | 2026-06-12 | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/project/rasterio | rasterio 1.5.2 on PyPI | Rasterio project / PyPI | 2026-09-30 | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/project/satpy | satpy 0.60.0 on PyPI | Pytroll / PyPI | 2026-03-04 | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/project/sentinelhub | sentinelhub 3.12.1 on PyPI | Sinergise / Planet / PyPI | 2026-11-06 | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/boto3/json | PyPI JSON metadata for boto3 (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/cartopy/json | PyPI JSON metadata for cartopy (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/catboost/json | PyPI JSON metadata for catboost (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/dask/json | PyPI JSON metadata for dask (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/earthaccess/json | PyPI JSON metadata for earthaccess (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/earthengine-api/json | PyPI JSON metadata for earthengine-api (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/firms/json | PyPI JSON metadata for firms (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/firms-sdk/json | PyPI JSON metadata for firms-sdk (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/fsspec/json | PyPI JSON metadata for fsspec (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/GDAL/json | PyPI JSON metadata for GDAL (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/geemap/json | PyPI JSON metadata for geemap (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/geopandas/json | PyPI JSON metadata for geopandas (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/goes2go/json | PyPI JSON metadata for goes2go (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/h5netcdf/json | PyPI JSON metadata for h5netcdf (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/h5py/json | PyPI JSON metadata for h5py (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/lightgbm/json | PyPI JSON metadata for lightgbm (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/nasa-wildfires/json | PyPI JSON metadata for nasa-wildfires (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/netCDF4/json | PyPI JSON metadata for netCDF4 (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/numpy/json | PyPI JSON metadata for numpy (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/odc-stac/json | PyPI JSON metadata for odc-stac (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/pykdtree/json | PyPI JSON metadata for pykdtree (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/pyogrio/json | PyPI JSON metadata for pyogrio (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/pyorbital/json | PyPI JSON metadata for pyorbital (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/pyresample/json | PyPI JSON metadata for pyresample (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/pyspectral/json | PyPI JSON metadata for pyspectral (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/pystac/json | PyPI JSON metadata for pystac (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/pystac-client/json | PyPI JSON metadata for pystac-client (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/python-geotiepoints/json | PyPI JSON metadata for python-geotiepoints (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/python-telegram-bot/json | PyPI JSON metadata for python-telegram-bot (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/rasterio/json | PyPI JSON metadata for rasterio (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/requests/json | PyPI JSON metadata for requests (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/rioxarray/json | PyPI JSON metadata for rioxarray (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/s3fs/json | PyPI JSON metadata for s3fs (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/satpy/json | PyPI JSON metadata for satpy (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/scikit-learn/json | PyPI JSON metadata for scikit-learn (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/scipy/json | PyPI JSON metadata for scipy (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/segmentation-models-pytorch/json | PyPI JSON metadata for segmentation-models-pytorch (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/sentinelhub/json | PyPI JSON metadata for sentinelhub (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/shapely/json | PyPI JSON metadata for shapely (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/timm/json | PyPI JSON metadata for timm (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/torch/json | PyPI JSON metadata for torch (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/torchgeo/json | PyPI JSON metadata for torchgeo (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/trollimage/json | PyPI JSON metadata for trollimage (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/uv/json | PyPI JSON metadata for uv (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/xarray/json | PyPI JSON metadata for xarray (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pypi.org/pypi/xgboost/json | PyPI JSON metadata for xgboost (version, release date, license, wheels) | Python Package Index | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://pyspectral.readthedocs.io/en/latest | PySpectral documentation | Pytroll | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://rasterio.readthedocs.io/en/stable/installation.html | Installation | Rasterio documentation | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://raw.githubusercontent.com/blaylockbk/goes2go/main/src/goes2go/data.py | goes2go data.py source | Brian K. Blaylock | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://raw.githubusercontent.com/blaylockbk/goes2go/main/src/goes2go/product_table.txt | goes2go product table | Brian K. Blaylock | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://s3fs.readthedocs.io/en/latest | S3Fs documentation | fsspec developers | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://satpy.readthedocs.io/en/stable/install.html | Installation Instructions | Satpy documentation | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+
+## First cited in 07_architecture.md
+
+- https://aws.amazon.com/free | AWS Free Tier | Amazon Web Services | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://aws.amazon.com/lambda/pricing | AWS Lambda pricing | Amazon Web Services | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://aws.amazon.com/sns/pricing | Amazon SNS pricing | Amazon Web Services | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://aws.amazon.com/sqs/pricing | Amazon SQS pricing | Amazon Web Services | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://azure.microsoft.com/en-us/pricing/free-services | Azure free services | Microsoft | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://azure.microsoft.com/pricing/details/functions | Azure Functions pricing | Microsoft | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://cron-job.org/en | cron-job.org: Free cronjobs | cron-job.org | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://developers.cloudflare.com/workers/platform/limits | Workers limits | Cloudflare | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://developers.google.com/earth-engine/guides/noncommercial_tiers | Noncommercial tiers | Google Earth Engine | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://developers.google.com/earth-engine/guides/usage | Earth Engine quotas | Google Earth Engine | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://docs.aws.amazon.com/en_us/awsaccountbilling/latest/aboutv2/free-tier.html | Explore AWS services with AWS Free Tier | Amazon Web Services | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://docs.aws.amazon.com/sns/latest/dg/sns-message-filtering.html | Amazon SNS message filtering | Amazon Web Services | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://docs.cloud.google.com/compute/docs/general-purpose-machines | General-purpose machine family | Google Cloud | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://docs.cloud.google.com/free/docs/free-cloud-features | Google Cloud Free Program features | Google Cloud | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://docs.cloud.google.com/run/docs/execute/jobs-on-schedule | Execute jobs on a schedule | Google Cloud | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://docs.github.com/en/actions/reference/limits | Actions limits | GitHub Docs | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits | GitHub Pages limits | GitHub Docs | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://docs.github.com/en/rest/actions/workflows#create-a-workflow-dispatch-event | REST API endpoints for workflows: Create a workflow dispatch event | GitHub Docs | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://docs.github.com/en/site-policy/github-terms/github-terms-for-additional-products-and-features | GitHub Terms for Additional Products and Features | GitHub | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier.htm | Oracle Cloud Free Tier | Oracle | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://docs.oracle.com/en-us/iaas/Content/FreeTier/resourceref.htm | Always Free Resources | Oracle | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://documentation.dataspace.copernicus.eu/APIs/Subscriptions.html | Subscriptions | Copernicus Data Space Ecosystem | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://firms.modaps.eosdis.nasa.gov/alerts/notes.php | FIRMS Fire Alerts: Important Notes | NASA FIRMS | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_America_24h.csv | NOAA-20 VIIRS active fire, South America, last 24 h (CSV) | NASA FIRMS | 2026-12-09 | accessed 2026-12-09 | *used in: 07_architecture*
+- https://github.com/NOAA-Big-Data-Program/nodd-data-docs/tree/main/GOES | nodd-data-docs: GOES | NOAA Big Data Program | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://healthchecks.io/docs | Documentation | Healthchecks.io | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://healthchecks.io/pricing | Pricing | Healthchecks.io | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://huggingface.co/docs/hub/spaces-overview | Spaces Overview | Hugging Face | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://infoq.com/news/2026/07/oracle-cloud-free-tier-limits | Oracle Quietly Halves Free Tier Ampere A1 Compute Limits with No Public Announcement | Steef-Jan Wiggers / InfoQ | 2026-07-03 | accessed 2026-12-09 | *used in: 07_architecture*
+- https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/modern-standby-wake-sources | Modern Standby Wake Sources | Microsoft Learn | 2025-04-15 | accessed 2026-12-09 | *used in: 07_architecture*
+- https://neon.com/faqs/free-plan-limits-and-quotas | Free plan limits and quotas | Neon | 2026-12-07 | accessed 2026-12-09 | *used in: 07_architecture*
+- https://noaa-goes19.s3.amazonaws.com/?list-type=2&prefix=ABI-L1b-RadF/2026/342/15/OR_ABI-L1b-RadF-M6C07 | S3 bucket listing, GOES-19 ABI-L1b-RadF band 7 (own latency measurement) | NOAA NODD | 2026-12-08 | accessed 2026-12-09 | *used in: 07_architecture*
+- https://noaa-goes19.s3.amazonaws.com/?list-type=2&prefix=ABI-L2-FDCF/2026/342/15 | S3 bucket listing, GOES-19 ABI-L2-FDCF, 2026-12-08 15 UTC (own latency measurement) | NOAA NODD | 2026-12-08 | accessed 2026-12-09 | *used in: 07_architecture*
+- https://python-visualization.github.io/folium/latest | Folium documentation | python-visualization (Rob Story et al.) | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://research.google.com/colaboratory/faq.html | Colab FAQ | Google | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://sentinels.copernicus.eu/-/sentinel-2-products-publication-back-to-nominal-operations | Sentinel-2 products publication back to nominal operations | ESA Copernicus | 2018-07-20 | accessed 2026-12-09 | *used in: 07_architecture*
+- https://simonwillison.net/2020/Oct/9/git-scraping | Git scraping: track changes over time by scraping to a Git repository | Simon Willison | 2020-10-09 | accessed 2026-12-09 | *used in: 07_architecture*
+- https://supabase.com/pricing | Pricing | Supabase | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://support.microsoft.com/en-us/windows/how-to-adjust-power-and-sleep-settings-26f623b5-4fcc-4194-863d-b824e5ea7679 | Power settings in Windows 11 | Microsoft Support | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://wiki.earthdata.nasa.gov/spaces/FIRMS/blog/2025/02/28/425855667/FIRMS+incorporates+static+thermal+anomalies+data+to+help+users+differentiate+between+vegetation+and+non+vegetation+fires | FIRMS incorporates static thermal anomalies data to help users differentiate between vegetation and non vegetation fires | NASA FIRMS | 2025-02-28 | accessed 2026-12-09 | *used in: 07_architecture*
+- https://wiki.earthdata.nasa.gov/x/i48vE | New Near Real-Time Product in FIRMS – Landsat Active Fire Data | NASA FIRMS | 2022-09-29 | accessed 2026-12-09 | *used in: 07_architecture*
+- https://wiki.earthdata.nasa.gov/x/qJDEE | Wildfire detection in the US and Canada within a minute of satellite observation | NASA FIRMS | 2022-07-14 | accessed 2026-12-09 | *used in: 07_architecture*
+- https://www.hetzner.com/cloud | Hetzner Cloud | Hetzner Online | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://www.hetzner.com/cloud/regular-performance | Hetzner Cloud: Regular Performance | Hetzner Online | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://www.sqlite.org/whentouse.html | Appropriate Uses For SQLite | SQLite | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://www.usgs.gov/landsat-missions/landsat-collection-2-level-1-data | Landsat Collection 2 Level-1 Data | USGS | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+
+## First cited in 08_regional_context.md
+
+- https://argentina.mapbiomas.org | MapBiomas Argentina home page (productos, incl. Fuego) | MapBiomas Argentina | n.d. | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://catalog.data.gov/dataset/california-fire-perimeters-all | California Fire Perimeters (all) | CAL FIRE Fire and Resource Assessment Program (via data.gov) | 2026-07-28 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://chequeado.com/el-explicador/cinco-datos-que-tenes-que-saber-sobre-los-incendios-en-corrientes | Cinco datos que tenés que saber sobre los incendios en Corrientes | Lucía Gardel, Chequeado | 2022-02-21 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://chequeado.com/el-explicador/radiografia-de-los-incendios-cuanta-superficie-se-quemo-en-2024-y-cuales-fueron-las-provincias-mas-afectadas | Radiografía de los incendios: cuánta superficie se quemó en 2024 y cuáles fueron las provincias más afectadas | Lucía Gardel, Chequeado | 2025-02-13 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://chequeado.com/ultimas-noticias/el-gobierno-de-javier-milei-no-derogo-la-ley-de-manejo-del-fuego-pero-si-quiere-modificarla | El gobierno de Javier Milei no derogó la Ley de Manejo del Fuego, pero sí quiere modificarla | Eugenia Leis Montero and Lucía Gardel, Chequeado | 2026-01-12 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://ciam.ambiente.gob.ar/dt_csv.php?dt_id=382 | Superficie de bosque nativo afectada por incendios por año (CSV) | Subsecretaría de Ambiente (CIAM) | 2023-01-11 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://ciam.ambiente.gob.ar/dt_csv.php?dt_id=398 | Cantidad de incendios reportados por provincia (CSV) | Subsecretaría de Ambiente (CIAM) | 2026-03-11 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://ciam.ambiente.gob.ar/dt_csv.php?dt_id=416 | Superficie afectada por incendios reportados, por jurisdicción (CSV) | Subsecretaría de Ambiente (CIAM) | 2026-03-11 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://ciam.ambiente.gob.ar/dt_csv.php?dt_id=427 | Cantidad de incendios reportados por mes (CSV) | Subsecretaría de Ambiente (CIAM) | 2026-03-11 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://ciam.ambiente.gob.ar/dt_csv.php?dt_id=429 | Cantidad de focos de calor registrados por año (CSV) | Subsecretaría de Ambiente (CIAM) | 2026-03-10 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://dataserver-coids.inpe.br/queimadas/queimadas/Publicacoes-Impacto/documentos/LanamentodaBase2defocosdequeimadevegetao.pdf | Lançamento da Base 2 de focos de queima de vegetação | INPE Programa Queimadas | 2018-06-14 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://datos.gob.ar/api/3/action/package_search?q=incendios&rows=20 | Incendios forestales (datos.gob.ar catalogue API listing) | Subsecretaría de Ambiente | 2026-11-22 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://journals.plos.org/plosbiology/article?id=10.1371/journal.pbio.1002415 | Remotely Sensed High-Resolution Global Cloud Dynamics for Predicting Ecosystem and Biodiversity Distributions | Adam M. Wilson and Walter Jetz, PLOS Biology | 2016-03-31 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://meetingorganizer.copernicus.org/EGU23/EGU23-4969.html | A robust deep learning-based active fire detection model in diverse environments by fusion of satellite and numerical model data | Taejun Sung, Yoojin Kang, Jungho Im (UNIST), EGU General Assembly 2023 | 2023 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://ororatech.com/resources/news-blog/ororatech-signs-landmark-deal-to-protect-the-rio-negro-province-of-argentina-home-to-the-patagonia-region | OroraTech signs landmark deal to protect the Río Negro province of Argentina, home to the Patagonia region | OroraTech | 2026-02-25 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://portalamazonia.com/meio-ambiente/amazonia-cerrado-86-area-queimada | Amazônia e Cerrado possuem 86% da área queimada nos últimos 40 anos | Portal Amazônia | 2025-07-06 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://rionegro.gov.ar/articulo/35315/conoce-que-es-el-indice-de-peligros-de-incendios | Conocé qué es el índice de peligros de incendios | Gobierno de Río Negro | 2021-01-20 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.argentina.gob.ar/ambiente/fuego/alertatemprana/reporte-ocurrencia | Reporte técnico de ocurrencia | Servicio Nacional de Manejo del Fuego | n.d. | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.argentina.gob.ar/ambiente/fuego/servicio-nacional | Servicio Nacional de Manejo del Fuego | Ministerio de Seguridad Nacional / Agencia Federal de Emergencias | n.d. | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.argentina.gob.ar/ambiente/ordenamiento-territorial/delta-parana | Delta del Paraná (superficies afectadas por incendios 2020, PIECAS-DP) | Ministerio de Ambiente / Subsecretaría de Ambiente | n.d. | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.argentina.gob.ar/ciencia/conae/aplicaciones-de-la-informacion-satelital/informacion-para-gestion-de-emergencias | Información para gestión de emergencias | CONAE | n.d. | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.argentina.gob.ar/ciencia/conae/misiones-espaciales/sabia-mar | SABIA-Mar | CONAE | n.d. | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.argentina.gob.ar/normativa/nacional/norma-410808/texto | Decreto 225/2025 (creación de la Agencia Federal de Emergencias) | Poder Ejecutivo Nacional, República Argentina | 2025-03-21 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.argentina.gob.ar/noticias/los-incendios-vistos-desde-el-espacio | Los incendios vistos desde el espacio | CONAE | 2022-09-20 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.argentina.gob.ar/sites/default/files/julio_2025.pdf | Informe Nacional de Peligro de Incendios de Vegetación, Julio 2025 | Servicio Nacional de Manejo del Fuego / Ministerio de Seguridad Nacional / Agencia Federal de Emergencias | 2025-07 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.data.jma.go.jp/mscweb/en/oper/switchover.html | Switchover of the Operational Satellite (Himawari-9) | Japan Meteorological Agency, Meteorological Satellite Center | n.d. | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.descubre.vc/noticia/c-rdoba-firma-con-satellites-on-fire-para-detecci-n-temprana-de-incendios-2025-08-17 | Córdoba firma con Satellites on Fire para detección temprana de incendios | Descubre.vc | 2025-08-17 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.df.cl/df-lab/tecnologia/cenia-implementara-tecnologia-de-vigilancia-con-camaras-e-ia-para-la | CENIA implementará tecnología de vigilancia con cámaras e IA para la detección de incendios | Diario Financiero (Chile) | 2024-05-29 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.ellitoral.com/nacionales/corrientes-millon-hectareas-afectadas-incendios_0_MVoda1CLga.amp.html | Corrientes: más de un millón de hectáreas afectadas por incendios | El Litoral | 2022-03-08 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.engormix.com/agricultura/cultivos-cobertura/incidencia-fuegos-argentina-durante_a54606 | Incidencia de fuegos en la Argentina durante las últimas dos décadas (Cavallero, Peinetti, López; Ecología Austral 33(3), 2023) | Engormix / CONICET-INTA-UNLPam | 2024-10-04 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.espaciodeopinion.com/2026/08/incendios-y-tierras-el-senado-retiro-el-capitulo-que-permitia-modificar-el-uso-de-terrenos-afectados-por-el-fuego | Incendios y tierras: el Senado retiró el capítulo que permitía modificar el uso de terrenos afectados por el fuego | Diario Espacio de Opinión | 2026-08 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.greenpeace.org/argentina/story/problemas/bosques/la-patagonia-argentina-sufre-los-peores-incendios-forestales-de-las-ultimas-tres-decadas | La Patagonia argentina sufre los peores incendios forestales de las últimas tres décadas | Greenpeace Argentina | 2025-02-11 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.idecor.gob.ar/incendios-forestales-y-rurales-en-2025-los-datos-oficiales-del-mapeo-provincial | Incendios forestales y rurales en 2025, los datos oficiales del mapeo provincial | IDECOR, Gobierno de Córdoba | 2026-02-11 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.infobae.com/sociedad/2026/02/05/un-mes-de-los-incendios-en-chubut-la-cronologia-de-la-catastrofe-ambiental-que-ya-arraso-con-mas-de-50-mil-hectareas | Un mes de los incendios en Chubut: la cronología de la catástrofe ambiental que ya arrasó con más de 50 mil hectáreas | Infobae | 2026-02-05 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.lavozdesanjusto.com.ar/faros-y-monitoreo-permanente-asi-funciona-el-sistema-de-alerta-temprana-contra-incendios-en-cordoba | Faros y monitoreo permanente: así funciona el sistema de alerta temprana contra incendios en Córdoba | La Voz de San Justo | 2026-01-21 | accessed 2026-12-09 | *used in: 08_regional_context*
+- https://www.nesdis.noaa.gov/our-satellites/currently-flying/goes-east-west/advanced-baseline-imager-abi | Advanced Baseline Imager (ABI) | NOAA NESDIS | n.d. | accessed 2026-12-09 | *used in: 08_regional_context*
