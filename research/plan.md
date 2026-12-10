@@ -43,6 +43,37 @@ After each round the orchestrator merges these into `research/sources.md` (one e
 5. **Final judge pass** on the synthesis files, then fix what it flags.
 6. Local git commit after each round (no push). Update the Status list in `CLAUDE.md` at the end.
 
+**Change on 2026-12-10:** the first single judge for round 1 stalled for hours without writing anything (eight ~45 KB files plus 40+ source checks were too much for one context). From then on, each judge round uses **5 fresh judge subagents in parallel**, none of which wrote any research: 4 each score 2 files (01+08, 02+07, 03+04, 05+06) with the same rubric and ≥5 source checks per file, and 1 checks contradictions across all files. Their parts go in `research/judge/round_N_parts/`, and the orchestrator combines them verbatim into `research/judge/round_N.md`.
+
+## Shared conventions (set by the orchestrator after judge round 1)
+
+The round 1 judge found 23 contradictions between files. To stop new ones appearing while researchers revise in parallel, every file uses these:
+
+**Milestone names** (pipeline build order; later milestones swap in a better detector without changing the rest of the pipeline):
+
+| Name | What it is |
+|---|---|
+| **M1** | Alerts from FIRMS VIIRS NOAA-20 / NOAA-21 NRT points for Argentina (no own detection) |
+| **M2** | Add GOES-19 ABI L2 fire product (`ABI-L2-FDCF`, codes 10, 11, 30, 31) as a faster source |
+| **M3** | Own classical (threshold / contextual) detector on GOES-19 ABI bands, compared with FDC |
+| **M4** | Own classic-ML model (random forest / CatBoost on GOES pixel + neighbourhood features, VIIRS weak labels), trained on the laptop CPU |
+| Optional track | Deep learning (U-Net on Landsat / Sentinel-2, or temporal models on GOES) on Colab / Kaggle: a learning track, not the alert path |
+
+Within a detector's own design, use "detector version 1/2", not "v1/v2".
+
+**One file owns each shared fact.** Other files give a one-line summary and link to it instead of repeating it:
+
+| Topic | Owner |
+|---|---|
+| Satellite status, slots and retirements (GOES-16/18/19, S-NPP, Terra/Aqua…), pixel size and view angle over Argentina, product-ID mapping | 02 |
+| Thresholds, FDC mask codes, minimum detectable fire | 03 |
+| Paper results (including Vanunu et al. CatBoost: code on GitHub, model only on Zenodo, training data on request) | 04 |
+| Matching, clustering and evaluation parameters, static hot-spot mask default, label time window | 05 §5.5 |
+| Library versions and Windows install approach | 06 |
+| Hosting options, free-tier limits including Colab / Kaggle GPU quotas, end-to-end latency | 07 |
+| Training-region choice and Argentina agency facts | 08 |
+| Satellites On Fire facts | 01 |
+
 ## Rules every researcher follows
 
 - No implementation code (small fact checks such as "does this bucket exist" are fine). No accounts, credentials or money.
