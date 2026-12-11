@@ -58,7 +58,7 @@ Total unique sources: 474
 - https://firms.modaps.eosdis.nasa.gov | FIRMS home page | NASA FIRMS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 07_architecture*
 - https://firms.modaps.eosdis.nasa.gov/api | FIRMS API (v4.2.14) | NASA FIRMS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 07_architecture*
 - https://firms.modaps.eosdis.nasa.gov/api/area | FIRMS Area API | NASA FIRMS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 05_datasets, 07_architecture*
-- https://firms.modaps.eosdis.nasa.gov/api/map_key | FIRMS MAP_KEY | NASA FIRMS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 07_architecture*
+- https://firms.modaps.eosdis.nasa.gov/api/map_key | FIRMS MAP_KEY | NASA FIRMS | n.d. | accessed 2026-12-09 | *used in: 02_data_sources, 07_architecture, 09_setup_checklist*
 - https://firms.modaps.eosdis.nasa.gov/content/posters/LANCE_One_Pager_2022Print.pdf | LANCE - Land, Atmosphere Near real-time Capability for EOS (one-pager) | NASA | 2022 | accessed 2026-12-09 | *used in: 02_data_sources*
 - https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-21-viirs-c2/csv/J2_VIIRS_C2_South_America_24h.csv | NOAA-21 VIIRS C2 active fire, South America, last 24 h (CSV; NOAA-20 file J1_VIIRS_C2_South_America_24h.csv checked too) | NASA FIRMS | 2026-12-11 | accessed 2026-12-11 | *used in: 02_data_sources, 06_open_source*
 - https://forum.earthdata.nasa.gov/viewtopic.php?p=26446 | Suomi NPP Data Product Delivery To Cease On November 1, 2026 | NASA Earthdata Forum (LP DAAC / LAADS) | 2026-08-11 | accessed 2026-12-09 | *used in: 02_data_sources*
@@ -299,12 +299,12 @@ Total unique sources: 474
 - https://api.github.com/repos/torchgeo/torchgeo | GitHub REST API repository metadata for torchgeo/torchgeo (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
 - https://api.github.com/repos/Unidata/netcdf4-python | GitHub REST API repository metadata for Unidata/netcdf4-python (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
 - https://api.github.com/repos/vylor/rioxarray | GitHub REST API repository metadata for vylor/rioxarray (stars, license, pushed_at, archived) | GitHub | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
-- https://core.telegram.org/bots/api | Telegram Bot API | Telegram | 2026-11-22 (Bot API 10.5) | accessed 2026-12-09 | *used in: 06_open_source, 07_architecture*
+- https://core.telegram.org/bots/api | Telegram Bot API | Telegram | 2026-11-22 (Bot API 10.5) | accessed 2026-12-09 | *used in: 06_open_source, 07_architecture, 09_setup_checklist*
 - https://core.telegram.org/bots/faq | Bots FAQ | Telegram | n.d. | accessed 2026-12-09 | *used in: 06_open_source, 07_architecture*
 - https://cran.r-project.org/package=torch | torch (R) 0.17.0 | CRAN / Posit | 2026-04-11 | accessed 2026-12-09 | *used in: 06_open_source*
 - https://cran.r-project.org/web/views/Spatial.html | CRAN Task View: Analysis of Spatial Data | CRAN | 2026-12-05 | accessed 2026-12-09 | *used in: 06_open_source*
 - https://developers.google.com/earth-engine/guides/noncommercial_tiers | Earth Engine noncommercial tiers | Google | n.d. (quotas effective 2026-04-27) | accessed 2026-12-11 | *used in: 06_open_source, 07_architecture*
-- https://docs.astral.sh/uv | uv documentation | Astral | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
+- https://docs.astral.sh/uv | uv documentation | Astral | n.d. | accessed 2026-12-09 | *used in: 06_open_source, 09_setup_checklist*
 - https://docs.aws.amazon.com/boto3/latest/guide/configuration.html | Boto3 Configuration guide | Amazon Web Services | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
 - https://docs.aws.amazon.com/botocore/latest/reference/config.html | botocore Config reference | Amazon Web Services | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
 - https://docs.docker.com/desktop/setup/install/windows-install | Install Docker Desktop on Windows | Docker Inc. | n.d. | accessed 2026-12-09 | *used in: 06_open_source*
@@ -436,8 +436,8 @@ Total unique sources: 474
 - https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-21-viirs-c2/csv/J2_VIIRS_C2_South_America_7d.csv | NOAA-21 VIIRS active fire, South America, last 7 days (CSV; own count) | NASA FIRMS | 2026-12-11 | accessed 2026-12-11 | *used in: 07_architecture*
 - https://github.com/NOAA-Big-Data-Program/nodd-data-docs/tree/main/GOES | nodd-data-docs: GOES | NOAA Big Data Program | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
 - https://gpuperhour.com/blog/free-cloud-gpus-and-credits | Free Cloud GPUs in 2026: What Works and What Closed | Faiz Ahmed / GPUPerHour | 2026-09-21 | accessed 2026-12-11 | *used in: 07_architecture*
-- https://healthchecks.io/docs | Documentation | Healthchecks.io | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
-- https://healthchecks.io/pricing | Pricing | Healthchecks.io | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
+- https://healthchecks.io/docs | Documentation | Healthchecks.io | n.d. | accessed 2026-12-09 | *used in: 07_architecture, 09_setup_checklist*
+- https://healthchecks.io/pricing | Pricing | Healthchecks.io | n.d. | accessed 2026-12-09 | *used in: 07_architecture, 09_setup_checklist*
 - https://huggingface.co/docs/hub/spaces-overview | Spaces Overview | Hugging Face | n.d. | accessed 2026-12-09 | *used in: 07_architecture*
 - https://infoq.com/news/2026/07/oracle-cloud-free-tier-limits | Oracle Quietly Halves Free Tier Ampere A1 Compute Limits with No Public Announcement | Steef-Jan Wiggers / InfoQ | 2026-07-03 | accessed 2026-12-09 | *used in: 07_architecture*
 - https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/modern-standby-wake-sources | Modern Standby Wake Sources | Microsoft Learn | 2025-04-15 | accessed 2026-12-09 | *used in: 07_architecture*
