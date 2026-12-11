@@ -13,7 +13,7 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 - [x] Phase 1 run: research, judge rounds, synthesis (finished 2026-12-11; 2 judge rounds, average 4.48; start with `research/00_executive_summary.md`)
 - [x] Tools: Git, uv, Python 3.13, project packages (`pyproject.toml`)
 - [x] Visual explainer with real GOES-19 / VIIRS / Sentinel-2 data and a first toy model
-- [ ] Stage 1.1 dataset v1
+- [x] Stage 1.1 dataset v1 (60 overpasses, 528 fires, 9/9 checks; `results/dataset_v1/README.md`)
 - [ ] Stage 1.2–1.4 baselines, random forest / CatBoost, honest test
 
 Update this list when a step is finished.
@@ -36,5 +36,7 @@ Update this list when a step is finished.
 ## Conventions
 
 - Language: Python (no R).
+- Keep `LOG.md` up to date: one entry per work session (what, why, checks against targets set in advance with ✅/❌, what to look at, decisions for the user) and update its scorecard. The user follows the project through it.
+- Big data lives in `C:\fires-data` (`FIRES_DATA_DIR`), never in the repo or the OneDrive folder. Code is in `src/fires/` (shared) and `pipeline/` (one script per plan step).
 - Cite sources for factual claims about data, sensors and methods.
 - Never commit API keys or credentials. Keep them in a `.env` file that is excluded from git.

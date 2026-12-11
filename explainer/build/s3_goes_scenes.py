@@ -2,9 +2,10 @@
 band 14 = 11.2 um, and NOAA's fire product FDCF), crop around the fire, convert to brightness
 temperature, and label each GOES pixel with the VIIRS fire points (INPE copy of NOAA-20/21 detections).
 
-Output: data/explainer/goes/*.nc (raw, git-ignored) and data/explainer/scenes/<name>.npz
+Output: C:/fires-data/explainer/goes/*.nc (raw, git-ignored) and C:/fires-data/explainer/scenes/<name>.npz
 """
 from datetime import datetime, timedelta
+import os
 from pathlib import Path
 import re
 
@@ -15,8 +16,9 @@ import xarray as xr
 from pyproj import Transformer
 
 ROOT = Path(__file__).resolve().parents[2]
-RAW = ROOT / "data" / "explainer" / "goes"
-SCN = ROOT / "data" / "explainer" / "scenes"
+DATA = Path(os.environ.get("FIRES_DATA_DIR", r"C:\fires-data"))  # big files live outside OneDrive
+RAW = DATA / "explainer" / "goes"
+SCN = DATA / "explainer" / "scenes"
 RAW.mkdir(parents=True, exist_ok=True)
 SCN.mkdir(parents=True, exist_ok=True)
 
@@ -104,7 +106,7 @@ for name, lat0, lon0, t_str, month in SCENES:
         * np.sin(np.hypot(x[cj], y[ci]) / h), -1, 1))))
 
     # VIIRS labels: NOAA-20/21 points from the same pass, mapped to the GOES pixel that contains them
-    inpe = pd.read_csv(ROOT / "data" / "explainer" / "inpe" / f"focos_mensal_{month}.csv",
+    inpe = pd.read_csv(DATA / "explainer" / "inpe" / f"focos_mensal_{month}.csv",
                        usecols=["lat", "lon", "data_hora_gmt", "satelite", "frp"])
     inpe["t"] = pd.to_datetime(inpe.data_hora_gmt)
     v = inpe[inpe.satelite.isin(["NOAA-20", "NOAA-21"])

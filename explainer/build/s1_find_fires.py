@@ -1,14 +1,16 @@
 """Step 1: download NASA FIRMS key-free VIIRS 24h files and list the largest fire clusters in Argentina.
 
-Output: data/explainer/firms/*.csv and data/explainer/fire_clusters.csv
+Output: C:/fires-data/explainer/firms/*.csv and C:/fires-data/explainer/fire_clusters.csv
 """
+import os
 from pathlib import Path
 
 import pandas as pd
 import requests
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "data" / "explainer" / "firms"
+DATA = Path(os.environ.get("FIRES_DATA_DIR", r"C:\fires-data"))  # big files live outside OneDrive
+OUT = DATA / "explainer" / "firms"
 OUT.mkdir(parents=True, exist_ok=True)
 
 URLS = {
@@ -43,5 +45,5 @@ g = (df.groupby(["cell", "sat", df.t.dt.floor("30min")])
             daynight=("daynight", "first"))
        .reset_index(drop=True)
        .sort_values("frp_sum", ascending=False))
-g.to_csv(ROOT / "data" / "explainer" / "fire_clusters.csv", index=False)
+g.to_csv(DATA / "explainer" / "fire_clusters.csv", index=False)
 print(g.head(15).to_string())

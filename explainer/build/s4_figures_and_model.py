@@ -4,6 +4,7 @@ Train on 2 fires (Chubut 2026-01-25, Formosa 2026-09-27); test on a different fi
 Output: explainer/img/*.png and explainer/data.js
 """
 import json
+import os
 from pathlib import Path
 
 import matplotlib
@@ -17,7 +18,8 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.metrics import precision_score, recall_score, f1_score
 
 ROOT = Path(__file__).resolve().parents[2]
-SCN = ROOT / "data" / "explainer" / "scenes"
+DATA = Path(os.environ.get("FIRES_DATA_DIR", r"C:\fires-data"))  # big files live outside OneDrive
+SCN = DATA / "explainer" / "scenes"
 IMG = ROOT / "explainer" / "img"
 IMG.mkdir(parents=True, exist_ok=True)
 
@@ -74,7 +76,7 @@ for name, s in scenes.items():
     plt.close(fig)
 
 # ---------- Figure: overview of the whole Full Disk (South America part) ----------
-f14 = sorted((ROOT / "data" / "explainer" / "goes").glob("*RadF-M6C14_G19_s20262701720*.nc"))[0]
+f14 = sorted((DATA / "explainer" / "goes").glob("*RadF-M6C14_G19_s20262701720*.nc"))[0]
 ds = xr.open_dataset(f14)
 step = 6
 r0, r1, c0, c1 = 2500, 5424, 1700, 4300

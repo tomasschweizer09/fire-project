@@ -1,15 +1,17 @@
 """Step 2: download INPE monthly South America hotspot files (key-free) and find large Argentine fires
 seen by VIIRS on NOAA-20 / NOAA-21.
 
-Output: data/explainer/inpe/*.csv, data/explainer/big_fires.csv
+Output: C:/fires-data/explainer/inpe/*.csv, C:/fires-data/explainer/big_fires.csv
 """
+import os
 from pathlib import Path
 
 import pandas as pd
 import requests
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "data" / "explainer" / "inpe"
+DATA = Path(os.environ.get("FIRES_DATA_DIR", r"C:\fires-data"))  # big files live outside OneDrive
+OUT = DATA / "explainer" / "inpe"
 OUT.mkdir(parents=True, exist_ok=True)
 BASE = "https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/mensal/America_Sul/"
 
@@ -42,5 +44,5 @@ g = (arg.groupby(["cell", "satelite", arg.t.dt.floor("30min")])
             t=("t", "min"), provincia=("estado", "first"))
        .reset_index(drop=True)
        .sort_values("n", ascending=False))
-g.to_csv(ROOT / "data" / "explainer" / "big_fires.csv", index=False)
+g.to_csv(DATA / "explainer" / "big_fires.csv", index=False)
 print(g.head(20).to_string())
