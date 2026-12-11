@@ -16,7 +16,8 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 - [x] Stage 1.1 dataset v1 (60 overpasses, 528 fires, 9/9 checks; `results/dataset_v1/README.md`)
 - [x] Stage 1.2 split by date (7/7 checks; `results/split_v1/README.md`)
 - [x] Stage 1.3 baselines: NOAA F1 0.17, threshold rule 0.06 on test (`results/baselines_v1/README.md`)
-- [ ] Stage 1.4 random forest / CatBoost, honest test
+- [x] Stage 1.4 model v1: hybrid (NOAA by day, random forest at night), test F1 0.30 vs NOAA 0.17 (`results/model_v1/README.md`; rules and judge loop in `prompts/stage1_4_model_prompt.md`)
+- [ ] Stage 2: more data (whole images, more dates and bands, time history; Colab/Kaggle)
 
 Update this list when a step is finished.
 
