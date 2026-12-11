@@ -23,7 +23,11 @@ Researcher: W3. Accessed: 2026-12-09/10. Related files: data sources and product
    - Landsat uses a co-located repeat-detection test [15];
    - NOAA's experimental NGFS adds a solar-farm database [9].
 5. **FRP is computed from the 4 µm radiance excess alone:** FRP = (A_pix·σ/a)·(L4,fire − L4,background). For MODIS, a = 3.0×10⁻⁹ W m⁻² sr⁻¹ µm⁻¹ K⁻⁴ [1]. The approximation is good to ±12% for fires between 665 K and 1365 K [11].
-6. **For Argentina the relevant classical baseline is GOES-East ABI** (now GOES-19, operational FDC since 7 April 2025 [8]). Its minimum detectable fire was originally estimated at about 0.004 km² (4,000 m²) at 800 K at the sub-satellite point [7]. A simple contextual + temporal detector on ABI bands 7 and 14 is feasible for a beginner (Section 9). It will produce more false alarms than FDC unless it adds persistence and static masks.
+6. **For Argentina the relevant classical baseline is GOES-East ABI** (now GOES-19, operational FDC since 7 April 2025 [8]).
+   - **Minimum detectable fire.** The ATBD (§2.2, p. 6) says it "was initially estimated to be approximately 0.004 km²" for an 800 K fire "at the sub-satellite point in clear sky conditions", and that "smaller fires can be detected" in practice [7]. This is a pre-launch design estimate, not a validated limit.
+   - **Validated evidence.** In the south-eastern US, GOES-16 ABI "was hard to detect fires smaller than ~34.5 MW" [22].
+   - **Argentina-relevant evidence.** In Patagonia and Amazonas, only 13–15% of VIIRS 375 m fire pixels had a same-pixel FDC detection when one VIIRS pixel fell inside the ABI pixel [21] (Section 4.4).
+   - **Feasibility.** A simple contextual + temporal detector on ABI bands 7 and 14 is feasible for a beginner (Section 9, milestone **M3**). It will produce more false alarms than FDC unless it adds persistence and static masks.
 
 ---
 
@@ -78,7 +82,7 @@ Here p is the fraction of the pixel that is burning. The point is how much stron
 
 How to read the table:
 
-- **A 2 km ABI pixel is 4 km².** 0.1% of it is 0.004 km², which is the ABI ATBD's minimum detectable fire at 800 K [7]. The table shows that such a fire raises T4 by about 30 K and ΔT by about 30 K, which is clearly detectable.
+- **A 2 km ABI pixel is 4 km².** 0.1% of it is 0.004 km², which is the ABI ATBD's initial (pre-launch) estimate of the minimum detectable fire at 800 K (§2.2, p. 6 [7]). The table shows that such a fire raises T4 by about 30 K and ΔT by about 30 K, which is clearly detectable.
 - **Smouldering (600 K) fires are much harder to see**, which matches [3].
 - **Hot fires saturate the sensor.** In the 1% row, T4 is about 403 K, above ABI band 7's saturation (about 400 K by specification, ~412 K in practice [7]).
 
@@ -121,6 +125,8 @@ Saturated or "folded" pixels (the digital value wraps around to a low number) ne
 **Sources:** Giglio et al. 2016 [1] (the full C6 description), MODIS fire ATBD [3], C6/C6.1 user guide [2].
 
 **Currency.** Collection 6.1 made **no changes** to the fire algorithm. Only the calibration of bands 1 and 2 changed: 0.1% of fire-class pixels changed class, and FRP is unchanged [2]. The C6 description in [1] is therefore current for C6.1.
+
+**End of life.** MODIS itself is ending. Terra stopped science data collection on 1 Dec 2026, and Aqua is projected to end science around Sep 2027 (status owned by [02 §3.2](02_data_sources.md)). MODIS is described here as the *design reference*. The continuity sensors are VIIRS on NOAA-20 and NOAA-21 (Section 3), and no part of this project's classical baseline should depend on new MOD14 data.
 
 ### 2.1 Bands used
 
@@ -247,7 +253,7 @@ T4 comes from band 22, replaced by band 21 when band 22 saturates [3].
 |---|---|
 | 0 | Presumed vegetation fire |
 | 1 | Active volcano |
-| 2 | Other static land source (≥16 detection days in a year, or urban per MCD12Q1) |
+| 2 | Other static land source. Quote (user guide p. 39): "includes static hot spots that were repeatedly detected for 16 or more days in any calendar year, as well as hot spots that were detected in an any [sic] urban area (identified with the Collection-6 MODIS MCD12Q1 land cover product)" [2] |
 | 3 | Offshore |
 
 **Validation** against more than 2,500 ASTER scenes [1]:
@@ -437,14 +443,51 @@ The Earth Engine catalogue for GOES-19 advises users with the lowest tolerance f
 
 **Currency (GOES-19 and NGFS):**
 
-- GOES-19 FDC operational production began **7 April 2025**; earlier data are provisional [8].
-- NOAA/CIMSS also run the experimental **Next Generation Fire System (NGFS)** on GOES-16 and GOES-19 [9][10]. It:
-  - is "non-operational and should be considered experimental" [9];
-  - uses "spatial and temporal metrics" [10];
-  - flags detections that are "primarily based on persistence" (quality flag 3) [9];
-  - types detections as persistent emitter, known or suspected solar farm, or likely urban [9].
-- Its coverage is "the United States and partial coverage of surrounding countries" [10], so it is **not a source for Argentina**.
-- I could not verify from a readable primary source whether FDC development has been formally paused in favour of NGFS (gap).
+- GOES-19 FDC operational production began **7 April 2025**; earlier data are provisional [8]. Production status versus validation maturity is defined in [02](02_data_sources.md).
+- **ATBD version check (2026-12-11).** The NOAA STAR GOES-R ATBD index still lists **v2.7 (31 Oct 2020, "Enterprise")** as the latest Fire/Hot Spot ATBD, after v2.6 (Oct 2013, "Baseline"). No 2022–2026 revision is listed [23].
+- NOAA/CIMSS also run the experimental **Next Generation Fire System (NGFS)**:
+  - It is "non-operational and should be considered experimental" [9].
+  - It uses "spatial and temporal metrics" [10].
+  - It flags detections that are "primarily based on persistence" (quality flag 3) [9].
+  - It types detections as persistent emitter, known or suspected solar farm, or likely urban [9].
+- **Which satellites run NGFS.** The undated CIMSS page, re-checked 2026-12-11, still says NGFS "is run in real-time using observations from the GOES-16 and GOES-19 satellites" and does not mention GOES-18 [10]. The Feb 2025 README also defines output fields for JPSS VIIRS [9].
+  - GOES-16 data distribution ended when GOES-19 became GOES-East, and GOES-16 is now a stored backup ([02 §2.1](02_data_sources.md)). The GOES-16 wording on the CIMSS page is therefore probably out of date (INFERRED).
+  - I could not confirm whether NGFS now uses GOES-18.
+- NGFS coverage is "the United States and partial coverage of surrounding countries" [10], so it is **not a source for Argentina**.
+- Whether FDC development has been formally paused in favour of NGFS remains unconfirmed. The only lead was image-only slides. This does not affect the MVP, which uses the operational FDC product (M2).
+
+### 4.4 FDC performance evidence, including South America
+
+| Study | Region / satellite / period | Reference | Main results |
+|---|---|---|---|
+| Vanunu et al. 2026 [21] | **Amazonas and Patagonia** (GOES-16) and California–Oregon (GOES-17), all of 2022 | VIIRS 375 m (VNP14IMG C2), ABI scans within ±5 min (median offset 1 min) | See details below |
+| Li et al. 2020 [22] | South-eastern US, GOES-16, 2018 season | Landsat-8, VIIRS 375/750 m, prescribed-burn records | See details below |
+
+**Vanunu et al. 2026 [21]:**
+
+- **Codes evaluated.** Commission was evaluated on codes 10, 11, 30, 31.
+- **Precision at the same pixel** was about 0.74–0.79 (false alarm rate about 21–26%; the abstract says 26–36%).
+- **Precision with a 3×3 buffer** was about 0.85–0.95 (false alarm rate 7–15%).
+- **Detection probability** when one VIIRS pixel falls in the ABI pixel, without a window:
+
+  | Region | Without window | With 5×5 window |
+  |---|---|---|
+  | Patagonia | 0.13 | 0.28 |
+  | Amazonas | 0.15 | 0.36 |
+
+- **Misalignment.** About 12% of FDC detections have VIIRS only in the neighbouring pixels.
+- **Pixel size.** GOES pixels are about 4 km in Patagonia and about 2 km in Amazonas.
+- **Patagonia 2022 FDC counts.** Of 686 fire pixels, 206 were "processed" and 314 "low probability". Patagonia had few fires with more than 7 VIIRS pixels per ABI pixel.
+- **Conclusion.** The authors conclude FDC "struggles to detect small fires".
+
+**Li et al. 2020 [22]:**
+
+- ABI "was hard to detect fires smaller than ~34.5 MW".
+- Detection probability is above 95% for ABI pixels containing more than 114 Landsat-8 or 11 VIIRS 375 m fire pixels.
+- Within ±8 h, ABI detected 19% more fires than Landsat-8 and 29% more than 375 m VIIRS.
+- ABI FRP is about 30–50% higher than VIIRS 750 m FRP per event.
+
+**Not found.** I found no study giving FDC detection latency versus VIIRS specifically for South America. Latency measurement and the event-level lead-time comparison (Vanunu et al. CatBoost paper) are owned by [05 §5.5](05_datasets.md) and [04](04_methods_ml.md). The matching parameters (3×3 buffer, ±5 min) are owned by 05 §5.5.
 
 ---
 
@@ -455,7 +498,7 @@ The Earth Engine catalogue for GOES-19 advises users with the lowest tolerance f
 | **Sun glint (water, wet soil, metal roofs, solar panels)** | Reflected sunlight raises the daytime 4 µm signal | Glint-angle tests: MODIS rejects θg < 2°, or θg < 10° with bright visible/SWIR, or θg < 15° near water [1]. VIIRS downgrades θg < 15°/25° with ρ1+ρ2 > 0.35/0.4 [4]. ABI blocks θg < 10° and SZA < 10° (code 60) [7]. SEVIRI FTA codes θg < 5° as glint plus a MIR/visible radiance-ratio test [12]. Solar farms: NGFS keeps a database and spectral signature [9]. |
 | **Hot bare ground / desert boundaries** | Sun-heated bright surfaces raise T4; sharp edges distort background statistics | Dynamic potential-fire thresholds [1]. Desert-boundary rejection [1][4]. VIIRS bright-surface skip [4]. ABI time-of-day thresholds and "bright desert" block-out (code 150) [7]. |
 | **Small forest clearings** | Warm open patch in cool forest mimics a weak fire (35% commission in the Amazon in C5) | MODIS C6 forest-clearing test: T11 > T̄11 + 3.7δ11, ρ̄0.86 > 0.28, T4 < 325 K [1]. |
-| **Industrial sites, gas flares, steel mills, volcanoes, urban** | Real, persistent heat sources | Persistence, not spectra. MODIS type 2 = ≥16 detection days/year or urban; type 1 = volcano [2]. Landsat "persistent source" class from repeat detections within 176 days [15]. VIIRS persistence bits [5]. NGFS "persistent emitter" and "likely urban" types [9]. |
+| **Industrial sites, gas flares, steel mills, volcanoes, urban** | Real, persistent heat sources | Persistence, not spectra. MODIS type 2 = ≥16 detection days/year or urban; type 1 = volcano [2]. Project default for ABI: [05 §5.5](05_datasets.md) (see Section 9.2 step 6). Landsat "persistent source" class from repeat detections within 176 days [15]. VIIRS persistence bits [5]. NGFS "persistent emitter" and "likely urban" types [9]. |
 | **Cloud edges, fog, thin cirrus** | Partly cloudy pixels have low T11 and bright reflection; edges distort background statistics | Test (5) in MODIS (T11 not much below background) [1]. ABI along-scan Refl ±3 test (codes 240/245) and a Part II fog/cloud-edge flag [7]. VIIRS night cloud test uses BT4 as well, so fires under cirrus survive [4]. Adjacent-cloud term in confidence [1]. |
 | **Coastlines and water-mask errors** | Unmasked water makes the background cooler; an unmasked island looks warm on water | MODIS coastal rejection for land and water pixels; coast pixels not processed [1]. ABI codes 151–153 [7]. Adjacent-water term in confidence [1]. |
 | **Sensor artefacts** | South Atlantic Magnetic Anomaly (SAMA) spikes VIIRS I4 at night by 15–30 K; MODIS calibration-manoeuvre stripes | VIIRS M13 check in the SAMA region [4]. Collection 2 L1B quality flags [5]. Bad-data screening [2]. **The SAMA region covers Argentina** (roughly 110°W–11°E, 7°N–55°S) [4]. |
@@ -495,14 +538,18 @@ These figures are not directly comparable: some are 50%-detection curves, some a
 | MODIS MOD14 | 1 km | Routinely ~1000 m² (flaming or smouldering); ~100 m² flaming in very good conditions; ~50 m² in pristine conditions. Min FRP ~5–8 MW at nadir, rising to ~44 MW beyond 50° view angle | [2], [13] (citing Freeborn et al.) |
 | VIIRS 750 m (VNP14) | 750 m | Performance "comparable to" Aqua MODIS; min FRP only ~doubles from nadir to edge thanks to onboard pixel aggregation | [5], [13] |
 | VIIRS 375 m (VNP14IMG) | 375 m | Night: a 1.25 m-radius (~5 m²) bonfire at ~1000 K was detected (+10 K I4 anomaly) at 32.7° scan; 50%-probability curves for 2–250 m² in the paper | [4] |
-| GOES ABI FDC | 2 km at nadir | ~0.004 km² (4000 m²) at 800 K at the sub-satellite point (original estimate); "smaller fires can be detected" in practice | [7] |
+| GOES ABI FDC | 2 km at nadir | Design estimate: ~0.004 km² (4000 m²) at 800 K at the sub-satellite point, clear sky (ATBD §2.2 p. 6, "initially estimated"); "smaller fires can be detected" in practice. Validated (SE US): hard to detect below ~34.5 MW; >95% detection when ≥11 VIIRS 375 m fire pixels fall in the ABI pixel. Patagonia/Amazonas: same-pixel detection probability 0.13/0.15 for single-VIIRS-pixel fires | [7], [22], [21] |
 | Meteosat SEVIRI (FTA) | 3 km at nadir | Detects pixels down to ~10 MW; strong undercount below ~30–40 MW | [12] |
 | Sentinel-3 SLSTR | 1 km | Median detected FRP 2 MW (nadir) to 6 MW (edge) with the F1 channel; 4–19 MW with S7. S7 saturates at ~311 K. The operational processor uses S7+F1 over land plus night-time SWIR (S6) detection of gas flares; it has absolute, contextual and cloud/water-edge rejection units | [13], [14] |
 | Landsat-8 OLI | 30 m | Day: ~4 m² effective area at 950 K for >50% detection. Night: ~1 m² | [15] |
 | Sentinel-2 MSI | 20 m (SWIR) | Theoretically ~1 m² flaming (B12 saturation level); smouldering ~100 m² | [16] |
 | ASTER (reference) | 30 m | ~4 m² at 900 K | [1] |
 
-**What this means for Argentina (INFERRED).** Argentina is far from the GOES-East sub-satellite point (75.2°W on the equator), so the local view zenith angle is large. By my spherical-geometry calculation it is about 44° at Buenos Aires and about 57° in southern Patagonia (50°S, 70°W). That is inside the 65° "quantitative" limit but with pixels well above 4 km². The minimum detectable fire in Argentina is therefore several times larger than the nadir figure. W2 should give pixel sizes.
+**What this means for Argentina.**
+
+- **Viewing geometry.** GOES-19 sees Argentina at **31–63°** view angle (Salta to Ushuaia), with pixels of about 5 km² in the north and about 10 km² in Tierra del Fuego. These figures are owned by [02 §2.2](02_data_sources.md). Most of Argentina is inside the ATBD's 65° "quantitative" limit [7].
+- **Scaled minimum fire (INFERRED).** Scaling the ATBD's 0.1%-of-pixel design estimate by pixel area gives roughly 5,000–10,000 m² for an 800 K fire, before any extra atmospheric loss at slant paths. Treat this as a rough lower bound, not a validated number.
+- **Measured evidence (preferred).** The best measured numbers over Argentina are Vanunu et al.'s Patagonia results [21]: about 4 km pixels, and a same-pixel detection probability of 0.13 for fires seen as one VIIRS 375 m pixel (Section 4.4).
 
 ---
 
@@ -544,7 +591,7 @@ A geostationary satellite sees the same pixel every 10–15 minutes (ABI full di
 | Approach | Core idea | Key numbers | Source |
 |---|---|---|---|
 | **Simple persistence filter (ABI FDC)** | Accept or upgrade a detection if a fire was seen at the same ±1 pixel in the last 12 h | 12 h, ±1 line/element | [7] |
-| **Diurnal temperature cycle (DTC) model + robust fit + Kalman filter (Roberts & Wooster lineage; Himawari STCM)** | Model each pixel's expected T7 and T14 through the day from basis DTCs learned from clean days. A Kalman filter blends model and observations, with zero gain for contaminated observations. Fire = residual above threshold, plus contextual and temporal checks | Xie et al. 2018 (Himawari-8): training DTCs from the previous month; potential fire if (T7−T14) residual > 8 K (4 K night) or T7 > 320 K (300 K night); absolute fire if T7 > 340 K (320 K night); Otsu threshold on residuals; background window 5×5 to 11×11; isolated detections removed over 5 slots. Reported lower omission than contextual-only or temporal-only methods, but still ~73% omission for fires under 30 MW | [18] |
+| **Diurnal temperature cycle (DTC) model + robust fit + Kalman filter (Roberts & Wooster lineage; Himawari STCM)** | Model each pixel's expected T7 and T14 through the day from basis DTCs learned from clean days. A Kalman filter blends model and observations, with zero gain for contaminated observations. Fire = residual above threshold, plus contextual and temporal checks | Xie et al. 2018 (Himawari-8): training DTCs from the previous month; potential fire if (T7−T14) residual > 8 K (4 K night) or T7 > 320 K (300 K night); absolute fire if T7 > 340 K (320 K night), OR T7 > 320 K with residual difference > 15 K (night: 300 K and > 8 K); Otsu threshold on residuals; background window 5×5 to 11×11; isolated detections removed over 5 slots. Reported lower omission than contextual-only or temporal-only methods, but still ~73% omission for fires under 30 MW | [18] |
 | **Data assimilation of the DTC (EnKF / particle filter)** | Treat DTC parameters as a random-walk state; assimilate SEVIRI 3.9 µm BT. Flag fire if residual r > φL + γ·φS, from a 96-sample window of past residuals, at a chosen false-alarm rate | False-alarm rate set to 10^−3.5; EnKF detected 94% of EUMETSAT FIR fires and 79% of MODIS fires; authors note "many false alarms" remain; no cloud screening | [17] |
 | **Multitemporal background prediction (GOES-EFD, Koltunov/Ustin)** | Predict the current image from a database of past "basis images" (Dynamic Detection Model), then classify anomalies. An event tracker separates *new* incidents from re-detections | v0.3 (2006 California season, ~20-min images): 10/13 fires detected within 1 h vs 7/13 for WF-ABBA; 4/13 before the official report; 35% fewer false new incidents than v0.2 | [19] |
 | **SEVIRI FTA (spatial plus a slot-varying threshold)** | Potential-fire thresholds vary with solar zenith. A high-pass spatial filter is applied with a per-time-slot threshold; contextual window 5×5 to 15×15 with 65% valid | e.g. BT3.9 > 310.5 K and BT3.9−BT10.8 > 1.75 K when θs < 60° (constants vary with θs) | [12] |
@@ -554,7 +601,7 @@ A geostationary satellite sees the same pixel every 10–15 minutes (ABI full di
 
 1. Temporal methods mainly help **early detection** (the GOES-EFD goal was detection within 1–2 h of ignition) and **small fires**, at the cost of more false alarms and much more computation [17][18][19].
 2. They need a reliable **cloud mask and clean training days**. Cloudy pixels break both DTC fitting and the background [18].
-3. **A cheap approximation of a DTC model** is a per-pixel "same time of day, median of the last N clear days" background, plus an anomaly threshold. This is recommended as v2 of the beginner detector.
+3. **A cheap approximation of a DTC model** is a per-pixel "same time of day, median of the last N clear days" background, plus an anomaly threshold. This is recommended as **detector version 2** of the beginner detector (Section 9.3).
 
 ---
 
@@ -562,20 +609,42 @@ A geostationary satellite sees the same pixel every 10–15 minutes (ABI full di
 
 Everything in this section is a **recommendation / INFERRED design**, built from the published pieces above. It is a description, not code.
 
-### 9.0 First, decide whether to build a detector at all
+### 9.0 Where this detector fits in the project milestones
 
-- The simplest working system is to **consume FDC** (GOES-19 FDCF, every 10 min) and alert on codes 10/11/30/31 (and optionally 13/33) inside Argentina [8].
-- A home-made detector is for learning and for later ML features ([04_methods_ml.md](04_methods_ml.md)). It should be validated against FDC and VIIRS 375 m ([05_datasets.md](05_datasets.md)).
+This follows the project-wide milestone scheme in [plan.md](plan.md):
 
-### 9.1 Inputs
+| Milestone | What it is | Relation to this file |
+|---|---|---|
+| **M1** | Alerts straight from FIRMS VIIRS NOAA-20/21 points (no own detection) | – |
+| **M2** | Add the GOES-19 `ABI-L2-FDCF` product as a faster source | Keep codes **10, 11, 30, 31** (Section 4.3) [8] |
+| **M3** | The home-made classical detector described below | This section |
+| **M4** | Classic ML ([04_methods_ml.md](04_methods_ml.md)) | Reuses M3's background statistics as features |
 
-- **ABI bands** from GOES-East (GOES-19) Full Disk, cropped to an Argentina bounding box to fit in 8 GB of RAM:
+- M3 is for learning and for those M4 features. It is not the first alert path.
+- M3 should be scored against FDC and VIIRS 375 m using the matching rules in [05 §5.5](05_datasets.md) (Section 9.4).
+- Inside M3, "detector version 1" is the single-image design and "detector version 2" adds a temporal background.
+
+### 9.1 Inputs and sizing
+
+**Inputs.**
+
+- **ABI bands** from GOES-East (GOES-19) Full Disk, cropped to an Argentina window:
   - band 7 (3.9 µm) and band 14 (11.2 µm), as brightness temperatures;
   - optionally band 2 (0.64 µm) reflectance by day, and band 15 (12.3 µm).
 - **Per-pixel geometry:** solar zenith, view zenith, glint angle (computed from the angles, formula in Section 2.2).
 - **A static land/water mask.**
 
-### 9.2 Steps (v1, single image)
+**Sizing (INFERRED arithmetic).** File sizes, the bucket and the crop extent are owned by [02](02_data_sources.md).
+
+| Item | Estimate |
+|---|---|
+| Argentina window | About 1,000 × 1,250 pixels at 2 km, ≈1.3 M pixels, about 4–5% of the 5,424² full-disk grid |
+| One band as float32 | ≈5 MB |
+| Bands 7 + 14 + derived ΔT, masks and window statistics | Well under 100 MB |
+| Band 2 (0.5 km), if used | 16× more pixels (≈80 MB as float32); simplest to average it to 2 km first |
+| **Fits in 8 GB RAM?** | **Yes, comfortably**, even when the full-disk file is read once and then cropped |
+
+### 9.2 Steps (detector version 1, single image)
 
 1. **Block-outs** (from FDC [7]): view zenith > 65° (stricter than FDC's 80°, for quality); glint angle < 10°; solar zenith < 10°; water; coast.
 2. **Cloud mask** (from FDC [7]): cloud if any of:
@@ -597,19 +666,41 @@ Everything in this section is a **recommendation / INFERRED design**, built from
    - (day) T14 > mean T14 + MAD − 4 K.
 
    Plus an absolute test: T7 > 360 K by day / 320 K at night, or band-7 saturation.
-6. **Static-source mask:** from one year of FDC or VIIRS detections, flag ABI pixels with fire on ≥16 distinct days (MODIS rule [2]). Add known flares, refineries, steel plants, solar farms and the volcanoes of the Andes.
-7. **Persistence (v1 temporal):** alert only if the pixel (or its ±1 neighbour) was also flagged in ≥2 of the last 3 scans, or within the last 12 h (FDC-style [7]). This trades about 10–20 minutes of latency for fewer false alarms.
+6. **Static-source mask:** use the project default owned by [05 §5.5](05_datasets.md). That default is EOG flare sites plus any ABI pixel with alerts on ≥10 separate days in the previous 12 months, buffered 2 km. Add known refineries, steel plants, solar farms and the volcanoes of the Andes.
+   - The MODIS rule (≥16 detection days in a calendar year, p. 39 of [2]) is the heritage of this idea.
+   - **INFERRED:** that rule was set for 1 km MODIS with about 4 looks a day. ABI looks 144 times a day with ~5–10 km² pixels over Argentina, so a "day" counts differently and one ABI pixel can hold several sources. 05's ≥10-day value is a sensible starting point; tune it with the procedure in Section 9.4.
+7. **Persistence (detector version 1 temporal check):** alert only if the pixel (or its ±1 neighbour) was also flagged in ≥2 of the last 3 scans, or within the last 12 h (FDC-style [7]). This trades about 10–20 minutes of latency for fewer false alarms.
 8. **Cluster** adjacent fire pixels into one event before alerting. Optionally compute FRP with the MIR formula (Section 6), using a band-7 constant a (to be derived from Planck for ABI band 7).
 
-### 9.3 v2 temporal upgrade
+### 9.3 Detector version 2: temporal upgrade
 
 For each pixel and 10-minute time-of-day slot, keep a rolling median and MAD of T7 and ΔT over the last ~15–30 clear days. Flag a pixel when the current value exceeds median + k·MAD by both measures. Combine this with the contextual test: require either both tests, or a very strong single test. This is a cheap stand-in for the DTC/Kalman methods [17][18].
 
-### 9.4 Expected weaknesses
+**Sizing (INFERRED).**
+
+- **Disk.** Storing the cropped T7 and T14 as int16 (0.01 K steps) takes about 5 MB per scan. That is about 0.7 GB per day at 144 scans, or about 22 GB for 30 days, which fits the laptop's ~143 GB free disk.
+- **RAM.** Compute each slot's median from the 15–30 stored frames of that slot, loaded on demand. That needs about 150–300 MB of RAM.
+
+### 9.4 Tuning the constants (recommendation)
+
+1. **Collect data.** Take N ≈ 20–30 days of the Argentine fire season (Aug–Oct per [05](05_datasets.md)), at full 10-minute cadence.
+2. **Build the reference set.** Use VIIRS 375 m NOAA-20/21 fire pixels, matched to ABI scans with the window, buffer and confidence filters in [05 §5.5](05_datasets.md) (±5 min, 3×3 ABI buffer, low confidence dropped).
+3. **Use FDC as a second reference.** Codes 10, 11, 30, 31 (and 13/33 separately) give an FDC reference for every scan, including scans with no VIIRS overpass.
+4. **Grid-search the constants.** Search over:
+   - the MAD multipliers (2.5–4.5);
+   - the ΔT offset (4–10 K);
+   - the absolute T7 thresholds (day 340–370 K, night 310–330 K);
+   - the candidate ΔT (2–8 K);
+   - the persistence rule (1, 2 or 3 of the last 3 scans).
+5. **Score each setting.** Record precision and recall against VIIRS, agreement with FDC, and false alarms per day over Argentina (metrics defined in 05).
+6. **Choose.** Pick the setting with the best recall subject to a false-alarm budget, for example ≤ a few per day. Use a held-out season to confirm.
+7. **Keep day and night apart.** Tune them separately (Section 1.5).
+
+### 9.5 Expected weaknesses
 
 | Weakness | Cause |
 |---|---|
-| **Misses small fires** | At Argentine view angles (~44–57°), pixels are much larger than 4 km², so fires smaller than a few thousand m² at typical temperatures will often be missed (Sections 1.3 and 6.1) |
+| **Misses small fires** | At Argentine view angles (31–63°, [02 §2.2](02_data_sources.md)), pixels are about 5–10 km², so fires smaller than several thousand m² will often be missed. Even FDC detects only ~13% of single-VIIRS-pixel fires in Patagonia [21], and in the US it struggles below ~34.5 MW [22] (Sections 4.4 and 6.1) |
 | **Daytime false alarms** | Glint off lakes, reservoirs, greenhouses and solar farms; hot bare soil in Patagonia, the Monte and the Puna; cloud edges. Expect worse performance than FDC at first, because FDC has atmospheric, emissivity and semi-transparent-cloud corrections [7] that the simple version lacks |
 | **Thresholds tuned for MODIS** | The MODIS constants were tuned for 1 km MODIS, not 2 km+ ABI. Retuning on labelled Argentine data is required |
 | **Clouds and smoke** | Thick cloud hides fires entirely; smoke can be mistaken for cloud (a C5 MODIS problem [1]) |
@@ -622,11 +713,14 @@ For each pixel and 10-minute time-of-day slot, keep a rolling median and MAD of 
 
 ## 10. Gaps and open questions
 
-- Giglio et al. 2003 (MODIS background-fire exclusion thresholds and the desert-boundary and coastal test formulas): not retrieved; the mirror copy was unreachable.
-- SLSTR operational ATBD thresholds: the ESA and EUMETSAT copies were unreachable. Only the performance figures from Xu et al. 2021 [13] are covered.
-- RST-FIRES, Roberts & Wooster 2014 (Kalman/DTC on SEVIRI), Hally et al. (Himawari DTC), and the JAXA Himawari WLF algorithm: not opened, or documentation unavailable (the JAXA P-Tree site was down).
-- Formal status of ABI FDC development vs NGFS: not confirmed; the relevant slides were image-only.
-- The ABI band-7 FRP constant a and the actual ABI pixel area over Argentina: to be computed in Phase 2 / W2.
+Items marked **not needed for MVP** should not hold up Phase 2.
+
+- **Giglio et al. 2003** (MODIS background-fire exclusion thresholds and the desert-boundary and coastal test formulas): not retrieved. The mirror copy was unreachable, and the MODIS ATBD [3] only refers to the paper. **Not needed for MVP**: M3 uses the FDC warm-pixel rule instead (Section 9.2 step 4).
+- **SLSTR operational ATBD thresholds**: the ESA and EUMETSAT copies were unreachable. Only the performance figures from Xu et al. 2021 [13] are covered. **Not needed for MVP** (SLSTR is not in the alert path).
+- **RST-FIRES, Roberts & Wooster 2014 (Kalman/DTC on SEVIRI), Hally et al. (Himawari DTC), and the JAXA Himawari WLF algorithm**: not opened, or documentation unavailable (the JAXA P-Tree site was down). **Not needed for MVP.**
+- **Formal status of ABI FDC development vs NGFS**: not confirmed (Section 4.3). **Not needed for MVP.**
+- **FDC detection latency versus VIIRS over South America**: no published study found (Section 4.4). Phase 2 can measure it with the 05 §5.5 method.
+- **The ABI band-7 FRP constant a**: to be derived in Phase 2 if FRP is needed. Pixel area over Argentina is answered in [02 §2.2](02_data_sources.md).
 
 ---
 
@@ -650,7 +744,7 @@ For each pixel and 10-minute time-of-day slot, keep a rolling median and MAD of 
 
 [9] https://bin.ssec.wisc.edu/pub/volcat/ngfs_docs/NGFS_README_Feb2025.pdf — "The NOAA Next Generation Fire System (NGFS) – Readme" — NOAA / UW-Madison SSEC — Feb 2025 — accessed 2026-12-09.
 
-[10] https://cimss.ssec.wisc.edu/ngfs — "Next Generation Fire System (NGFS) – Experimental" — CIMSS, UW-Madison — n.d. — accessed 2026-12-09.
+[10] https://cimss.ssec.wisc.edu/ngfs — "Next Generation Fire System (NGFS) – Experimental" — CIMSS, UW-Madison — n.d. — accessed 2026-12-09, re-checked 2026-12-11.
 
 [11] https://gaftp.epa.gov/Air/aqmg/baker/info/Journal%20of%20Geophysical%20Research%20%20Atmospheres%20-%202005%20-%20Wooster.pdf — "Retrieval of biomass combustion rates and totals from fire radiative power observations: FRP derivation and calibration relationships…", JGR 110, D24311 — Wooster, Roberts, Perry & Kaufman — 2005 — accessed 2026-12-09.
 
@@ -671,3 +765,32 @@ For each pixel and 10-minute time-of-day slot, keep a rolling median and MAD of 
 [19] https://www.sdr.gov/pdfs/Workgroups/2014_SDR_Wildland_Fire/2014-0617%20-%20Brad%20Quayle%20(USFS)%20-%20GOES-Early%20Fire%20Detection%20Project.pdf — "GOES-Early Fire Detection (EFD) Project Overview" (slides) — Koltunov, Ustin, Ambrosia, Quayle (UC Davis / NASA / USFS) — 17 Jun 2014 — accessed 2026-12-10.
 
 [20] https://physics.nist.gov/cgi-bin/cuu/Value?bwien — "Wien wavelength displacement law constant" (CODATA 2022) — NIST — 2022 — accessed 2026-12-09.
+
+[21] https://www.mdpi.com/2072-4292/18/6/906 — "Fire Detection Misalignments Between GOES ABI and VIIRS and Their Impact on GOES FDC Evaluation", Remote Sensing 18(6):906 — Vanunu, Fonseca, Galun, Nadler & Karnieli — 16 Mar 2026 — accessed 2026-12-11.
+
+[22] https://repository.library.noaa.gov/view/noaa/41607 — "A preliminary evaluation of GOES-16 active fire product using Landsat-8 and VIIRS active fire data, and ground-based prescribed fire records", Remote Sensing of Environment 237:111600 — Li, Zhang, Kondragunta, Schmidt & Holmes — 2020 — accessed 2026-12-11.
+
+[23] https://www.star.nesdis.noaa.gov/goesr/documentation_ATBDs.php — "GOES-R Algorithm Theoretical Basis Documents" (index page) — NOAA NESDIS STAR — n.d. — accessed 2026-12-11.
+
+---
+
+## Revision log (round 2)
+
+Date: 2026-12-11. These are targeted edits made in response to judge round 1; nothing was rewritten.
+
+1. **ABI 0.004 km² minimum fire: confirmed.**
+   - I quoted the ATBD v2.7 wording (§2.2 "Instrument Characteristics", p. 6, "initially estimated … at the sub-satellite point in clear sky conditions") and labelled it a pre-launch design estimate in §0, §1.3 and §6.1.
+   - I added validated limits: ~34.5 MW in the US [22], and Patagonia/Amazonas detection probabilities [21].
+2. **New §4.4 on FDC performance over South America.** It covers Vanunu et al. 2026 (Amazonas and Patagonia, GOES-16, 2022) and Li et al. 2020. Latency versus VIIRS over South America is noted as a gap.
+3. **ATBD and NGFS currency.**
+   - The STAR index still lists v2.7 as the latest ATBD.
+   - The NGFS satellite wording was re-checked. The page still names GOES-16 and GOES-19, and the GOES-16 part is flagged as probably out of date per 02 §2.1.
+4. **View angles.** I replaced 44–57° with 31–63°, linked to 02 §2.2, and removed "W2 should give pixel sizes".
+5. **§9 alignment.**
+   - Aligned with milestones M1–M4 and renamed to "detector version 1/2".
+   - The static mask now points to 05 §5.5, with the MODIS p. 39 quote and an INFERRED note on transferring it to ABI.
+   - Added RAM and disk sizing, and a tuning procedure (§9.4). Weaknesses moved to §9.5.
+6. **Other fixes.**
+   - Added the second absolute branch to the Xie 2018 row.
+   - Added a MODIS end-of-life note linking 02 §3.2.
+   - Marked the remaining gaps "not needed for MVP" where applicable.

@@ -27,7 +27,8 @@ Researcher: W1. Research date: 2026-12-09. All sources were opened and read on t
   - Global Forest Watch integrated alerts
   - two in-house sources, **`sr-goes` and `sr-goes-v2`**, which the app shows as **"detección con inteligencia artificial propia"** (detection with our own AI)
 
-  These names are **CONFIRMED** as strings in the company's code. My reading is that "sr" means **super-resolution applied to GOES**, an approach the company described in its 2024 MIT Solve entry [S10]. That reading is **INFERRED**.
+  These names are **CONFIRMED** as strings in the company's code. The key excerpts are quoted in §4.1, so the evidence survives a redeploy.
+- **What "sr-goes" is.** A December 2025 interview with the CEO says **"sr-goes-v2"** is the company's AI. It takes 2 km GOES imagery and sharpens it to 375 m with **super-resolution**, trained by supervised learning with neural networks [S32]. **REPORTED.** This matches the "AI super-resolution" claim in the company's 2024 MIT Solve entry [S10] and the VIIRS-sized footprint the app draws (§4.1).
 - **Headline claims** (all company claims; none independently validated):
   - Alerts on average **35 minutes before NASA FIRMS** [S14][S16][S19]. The website says 25 minutes [S1].
   - **30% more fires** detected than NASA [S11][S19].
@@ -86,7 +87,9 @@ Researcher: W1. Research date: 2026-12-09. All sources were opened and read on t
 | Apr 2024 | MIT Solve Global Climate Challenge entry, which has the most detailed technical description (§4). 19,000 users in 11+ countries. | CONFIRMED [S10] |
 | Aug 2024 | 25,000+ users. Firefighter council deployment in 60 localities. Round of US$700k. Valuation US$1M. | REPORTED [S25] |
 | Jun 2025 | Second MIT Solve entry: "imagery every 5 minutes", "30% more fires than NASA's system". | CONFIRMED [S11] |
+| Aug 2025 | Córdoba's Ministerio de Seguridad signs an agreement with SoF. Reported terms: a free trial over 1 million ha, after which the province asked to extend it to about 16 million ha. A pilot in Despeñaderos detected fires on average 30 minutes before NASA's public system. A 1–2 year tender could follow if the system is confirmed to work. No primary Córdoba government source was found. Both reports point to a La Voz article that I could not open. | REPORTED [S33][S34] |
 | Nov 2025 | Franco Rodríguez Viau named to MIT TR Innovators Under 35 LatAm (2025 list). | REPORTED [S26] |
+| Dec 2025 | CEO interview names the super-resolution model "sr-goes-v2" (2 km → 375 m) and describes the smoke detector as adapted YOLO-type networks. | REPORTED [S32] |
 | Apr 2026 | US$2.7M seed round led by Dalus Capital, with Draper Associates, Draper Cygnus, Savia, Avesta, Zenani, Air Capital and others. 55,000+ users. 600+ fires assisted in 2025. Revenue of "hundreds of thousands of dollars per year", targeting US$1M in 2026. First hire in Montevideo. | REPORTED [S14][S15][S16] |
 | Jul 2026 | Allianz Seguros (Spain) launches a nationwide early-detection system built on SoF, covering more than 50 million hectares in an initial summer phase. | REPORTED [S19] |
 | Aug 2026 | Public fork of the **Cell2Fire** fire-spread simulator, "for the Satellites on Fire wildfire simulation pipeline". | CONFIRMED [S7] |
@@ -143,6 +146,7 @@ Treat all of these as approximate.
 | Genneia + Fundación Patagonia Natural | Energy company and NGO (conservation project) | CONFIRMED [S2] |
 | Aon | Insurer. Integrates SoF into its forestry policies in Latin America; a parametric product is planned. | REPORTED [S14][S15] (no Aon statement found) |
 | Allianz Seguros (Spain) | Insurer. Nationwide monitoring from summer 2026. | REPORTED [S19] |
+| Provincia de Córdoba, Ministerio de Seguridad | Government. Agreement of Aug 2025: free trial over 1M ha, extension to about 16M ha requested. | REPORTED [S33][S34] (no primary government source found) |
 | Watch Duty (US) | Partner for the US expansion, and shares FireSat data distribution | REPORTED [S14][S17] (no Watch Duty statement found) |
 | Estado de México | Government. Brigade deaths reportedly fell. | REPORTED [S16][S25] |
 | Clients in Ghana and the Philippines | Mixed | REPORTED [S16]; CONFIRMED (country list) [S12] |
@@ -167,6 +171,7 @@ Treat all of these as approximate.
 
 Contradictions to flag:
 - **Fires assisted in 2025.** "600+" (April 2026) and "2,000+" (October 2026) describe the same year. The website's "95/month" works out to roughly 1,100 a year.
+- **Hectares in 2024.** The Solve 2024 page contradicts itself: "over 200 million hectares" in one place and 190 million in its impact section [S10].
 - **Hectares monitored** fell from about 200M to 92M. INFERRED: the definition probably changed, for example from all territory covered to paid zones under active monitoring.
 - **Allianz warnings.** Earthshot says 100,000+ warnings were sent in two months [S20]. Forbes says 1.2 million [S18].
 
@@ -193,6 +198,32 @@ Contradictions to flag:
 | **Web app JS bundle [S3]** | Source labels: `noaa-goes16`, `noaa-goes17`, `noaa-goes18`, `noaa-goes19`, `VIIRS Suomi NPP`, `VIIRS NOAA-20`, `VIIRS NOAA-21`, `MODIS Terra`, `MODIS Aqua`, `VIIRS 1.0`, `Sentinel-3 A`, `Sentinel-3 B`, `Landsat-8`, `Landsat-9`, `Himawari-9 WLF`, `Meteosat-12`, `gfw-integrated-alerts`, `sr-goes`, `sr-goes-v2`, `user` | CONFIRMED (strings in the company's code; see the note below) |
 | FireSat (2026) [S17] | SoF will integrate FireSat data into its platform. The first 3 operational FireSat satellites reached orbit in July 2026. | REPORTED |
 
+**Verbatim excerpts from the bundle** (`/static/js/main.3e38c89c.js`, deployed 2026-11-10, read 2026-12-09):
+- The bundle file name is a content hash, so it will change at the next deploy and these claims can then no longer be re-checked at [S3].
+- Long identifiers were cut. Otherwise the text is exactly as served.
+
+(a) Source labels and how they map to categories (function `lse`):
+```js
+if("sr-goes"===e||"sr-goes-v2"===e)return ase[0];
+if("noaa-goes16"===e||"noaa-goes17"===e||"noaa-goes18"===e||"noaa-goes19"===e)return ase[t];
+if("VIIRS Suomi NPP"===e||"VIIRS NOAA-20"===e||"VIIRS NOAA-21"===e||"VIIRS N20"===e||"VIIRS N21"===e||"Sentinel-3 A"===e||"Sentinel-3 B"===e||"Landsat-8"===e||"Landsat-9"===e||"Himawari-9 WLF"===e)return ase[t];
+if("MODIS Terra"===e||"MODIS Aqua"===e||"VIIRS 1.0"===e||"Meteosat-12"===e){if(t>=0&&t<=35)return ase[15];if(t>35&&t<=65)return ase[14];if(t>65&&t<=100)return ase[13]}
+```
+(b) Category label map. Code 0 is "own AI", 10–15 and 30–35 are the FDC fire classes, 101 is lightning, -1 is a user report:
+```js
+const ase={"-1":ei.t("reportado-por-usuario"),0:ei.t("deteccion-ia"),10:ei.t("procesado"),30:ei.t("procesado"),11:ei.t("saturado"),31:ei.t("saturado"),12:ei.t("contaminado-por-nubes"),32:ei.t("contaminado-por-nubes"),13:ei.t("probabilidad-alta"),33:ei.t("probabilidad-alta"),90:ei.t("probabilidad-alta"),14:ei.t("probabilidad-media"),34:ei.t("probabilidad-media"),50:ei.t("probabilidad-media"),15:ei.t("probabilidad-baja"),35:ei.t("probabilidad-baja"),20:ei.t("probabilidad-baja"),101:ei.t("rayo")}
+```
+Colours: `const cse={"-1":"#007D8C",0:"#996DD7",10:"#771717",…`. The value `#996DD7` is the violet that the in-app FAQ calls "detección con inteligencia artificial propia".
+
+(c) How sources are grouped for drawing:
+```js
+return t.includes("goes")&&!t.includes("sr")?"goes":t.includes("himawari")?"himawari":t.includes("modis")||t.includes("sentinel")||t.includes("meteosat")?"modis_sentinel_meteosat":t.includes("gfw")?"gfw":t.includes("landsat")?"landsat":t.includes("viirs")||t.includes("sr")?"viirs_sr":"default"
+```
+(d) Footprint radius (metres) per group:
+```js
+O4={goes:1e3,himawari:1e3,modis_sentinel_meteosat:500,gfw:15,viirs_sr:187.5,landsat:15,default:187.5}
+```
+
 **What the bundle shows, and how I read it** (my own check on 2026-12-09):
 
 1. **Codes 10–15 and 30–35 match the GOES fire product.** The app gives GOES hotspots the categories processed, saturated, cloud-contaminated, high, medium and low probability, under codes 10–15 and 30–35. These are the fire-mask codes of the NOAA GOES ABI L2 Fire Detection and Characterization (FDC) product. The same codes appear, with comments, in SoF's own 2021 notebook [S6]. So for the GOES sources **they ingest NOAA's FDC product as-is.** CONFIRMED by their code. For what FDC is and how it works, see [03_methods_classical.md](03_methods_classical.md).
@@ -200,12 +231,24 @@ Contradictions to flag:
 3. **`sr-goes` and `sr-goes-v2` are their own AI class.** Both map to category 0, "detección-ia", shown in violet.
    - The app draws them with the same footprint as VIIRS: a radius of 187.5 m, which is half of a 375 m pixel. Plain GOES is drawn with a 1,000 m radius, half of its 2 km pixel.
    - The code that sorts sources into groups sends any name containing "sr" (and not plain "goes") to the `viirs_sr` group.
-   - **INFERRED (moderate confidence):** "sr-goes" is a super-resolution model that takes GOES ABI imagery and outputs detections on a grid of about 375 m, the size of a VIIRS I-band pixel. This fits two company claims in [S10]: an "AI super-resolution algorithm" that detects "50% more wildfires" than the NOAA GOES algorithm, and algorithms that "quadruple the resolution of satellite images". The "v2" suffix suggests at least two model generations.
-   - Caveat: the 187.5 m radius could just be a display choice.
+   - **REPORTED:** the December 2025 CEO interview says "La IA de SoF, llamada sr-goes-v2, se entrena para tomar las imágenes rápidas, pero de baja resolución (2 km)" (SoF's AI, called sr-goes-v2, is trained to take the fast but low-resolution images) and uses "Super Resolution … (2 km a 375 m)" [S32].
+   - The 375 m figure matches the 187.5 m drawing radius, and it fits the "AI super-resolution algorithm" claim in [S10] ("50% more wildfires" than the NOAA GOES algorithm). The "v2" suffix points to at least two model generations.
+   - Still **not public:** the model's inputs (which bands, how many time steps), its architecture beyond "neural networks", and its training labels.
 4. **GOES-19 is in the list.** GOES-19 replaced GOES-16 as operational GOES-East on 7 April 2025 [S28], so the source list is current. INFERRED: GOES-East is the main geostationary source over Argentina. See [02_data_sources.md](02_data_sources.md).
 5. **"Himawari-9 WLF"** (JAXA's wildfire product) and **Meteosat-12** (the first Meteosat Third Generation imager) suggest coverage outside the Americas, for example Spain for Allianz and Asia-Pacific. INFERRED.
 
-**"Every 5 minutes" vs "every 10 minutes".** GOES ABI scans the full disk, which includes Argentina, every 10 minutes in its normal mode. Smaller sectors are scanned more often, but the 5-minute CONUS/PACUS sectors cover North America. INFERRED: the "5 minutes" figure probably comes from combining several satellites, or describes coverage in North America. Over Argentina, 10 minutes is the realistic geostationary refresh. See [02_data_sources.md](02_data_sources.md) for ABI scan modes.
+**"Every 5 minutes" vs "every 10 minutes".** In ABI scan Mode 6, the default since April 2019 [S35]:
+- the **full disk** (which includes Argentina) is scanned every 10 minutes
+- **CONUS/PACUS** sectors are scanned every 5 minutes
+- two **1000 km × 1000 km mesoscale sectors** are scanned every 60 seconds, or one sector every 30 seconds "if scanning the same domain" [S35]
+
+The CONUS/PACUS sectors cover North America. The NOAA page does not say where mesoscale sectors are placed. My understanding (INFERRED) is that NOAA steers them toward events of interest, mostly in North America, and that they cannot be relied on over Argentina.
+
+INFERRED: there are two possible explanations for the "5 minutes" claim:
+1. It describes coverage in North America (CONUS sectors), or it comes from combining several satellites.
+2. Less often, it reflects a mesoscale sector that happens to sit over South America.
+
+Recent company sources say "every 10 minutes" [S1][S16][S36]. **For our planning, use 10 minutes as the GOES refresh over Argentina.** See [02_data_sources.md](02_data_sources.md), which owns satellite and scan-mode facts.
 
 ### 4.2 Their 2021 GOES notebook: what the first version looked like
 
@@ -216,11 +259,13 @@ The archived repo `GOESDetection` ("Live Fire Detection") [S5][S6] was archived 
 3. It keeps pixels whose `Mask` value is 10–15 or 30–35. These are fire categories, and 30–35 are the "temporally filtered" versions.
 4. It plots the detections on a `folium` map. It has no region filter, no confidence threshold and no alerting.
 
-The code has bugs:
-- It stores only the first matching pixel per row.
-- The latitude and longitude variable names are swapped.
+Code quirks:
+- **A real bug: it stores only the first matching pixel per row** (`m[0]`), so it misses detections.
+- **Misleading names, not a bug:** inside `lat_lon_reproj`, the scan angles are given confusing names: `lat_rad_1d = …['x']` and `lon_rad_1d = …['y']`. The formula still uses them in the right places. The function returns `lon, lat` and the caller unpacks `lon, lat,mask = lat_lon_reproj(dataset)`, so **the plotted coordinates are correct**.
 
-**Why this matters for us (INFERRED):** SoF's first prototype was essentially **"MVP option A"**: read the ready-made GOES fire product from AWS and plot or alert on it. That fits our own Milestone 1 well (see `10_phase2_plan.md` once written). The company layered AI, more satellites and cameras on top over five years.
+**License:** CC BY-NC-ND 4.0 (no commercial use, no derivatives). Do not copy this notebook into our public repo. Rewrite the same idea from NOAA documentation instead.
+
+**Why this matters for us (INFERRED):** SoF's first prototype was essentially **"use the ready-made product"**: read NOAA's GOES fire product from AWS and plot it. That is our **M2** (see `plan.md` for the M1–M4 milestones). Over five years the company added its own AI, more satellites and cameras on top.
 
 ### 4.3 Cloud and software stack
 
@@ -248,6 +293,7 @@ No public ML or backend job listing was found:
   - Cameras on towers rotate 360°.
   - The system connects to clients' existing cameras.
   - The product was "in beta" in 2024.
+- **REPORTED** [S32]: the smoke model uses "aprendizaje supervisado con redes neuronales" (supervised learning with neural networks), "específicamente versiones adaptadas de algoritmos como YOLO" (specifically adapted versions of algorithms like YOLO). It is trained on many smoke images taken in different light, cloud, distance and camera-quality conditions.
 - **INFERRED** from the December 2022 forks of YOLOv5 and DeepSORT [S4]:
   - The first camera detector was probably a **YOLOv5 object detector** trained to find smoke plumes.
   - **DeepSORT tracking** would follow a plume across frames, which helps reject transient false positives such as clouds or dust.
@@ -300,7 +346,11 @@ No public ML or backend job listing was found:
 | Minimum fire size 20 m × 20 m | [S10] | Plausible only for Landsat/Sentinel-class sensors or for VIIRS on very hot fires. GOES alone cannot reliably see fires that small. INFERRED; see [03_methods_classical.md](03_methods_classical.md). |
 
 **Is "35 min before FIRMS" plausible? (INFERRED)**
-- FIRMS added geostationary detections (GOES, Himawari, Meteosat) in 2024. They are labelled provisional, appear about **30 minutes or less after observation**, and come with a warning of "significant errors of commission and/or omission" [S29].
+- **By June 2024**, FIRMS was serving geostationary detections from GOES, Himawari and Meteosat [S29].
+  - They are labelled provisional.
+  - They appear about **30 minutes or less after observation**.
+  - They come with a warning of "significant errors of commission and/or omission" [S29].
+  - The date they were first added is not in [S29]. A search result points to a 2022 FIRMS one-pager saying provisional GOES detections were added in fall 2022, but that PDF needs an Earthdata login and I could not open it.
 - FIRMS' default layers are polar orbiters (VIIRS, MODIS), which pass over a given point only a few times a day.
 - A pipeline that reads the GOES product or raw imagery directly from NOAA's cloud buckets as soon as it lands can therefore beat FIRMS by tens of minutes on average. Most of that lead comes from *revisit frequency* (10 min vs a few passes a day) and *skipping FIRMS' processing delay*, not necessarily from a smarter detector.
 - The large "hours ahead" cases are probably fires that began between polar passes.
@@ -337,27 +387,36 @@ This is my reconstruction. Every box is inferred from the evidence above unless 
  GFW deforestation alerts [S3], user reports [S3]
 ```
 
-**The probable "sr-goes" model (INFERRED, medium–low confidence).**
+**The "sr-goes" model.**
+
+Known (REPORTED [S32]):
+- Its name is "sr-goes-v2".
+- It does super-resolution from 2 km GOES imagery to 375 m.
+- It is trained by supervised learning with neural networks.
+- Field staff label each alert as real, false or unconfirmed, and these labels are used to refine the models.
+
+Probable details (INFERRED, medium–low confidence):
 - **Inputs:** a short time series of GOES ABI brightness temperatures from the fire-sensitive bands. The main ones are about 3.9 µm (band 7) and about 11.2 µm (band 14), possibly plus 2.2 µm and cloud information.
 - **Labels:** VIIRS 375 m detections, which overlap GOES at pass times and so act as "free" high-resolution labels, plus SoF's own field-validated events.
 - **Model:** a convolutional network, for example an encoder-decoder (U-Net style) that upsamples to the 375 m VIIRS grid. The company says "AI" and "deep learning" [S12] but never names an architecture.
 - The SageMaker fork [S4] suggests training on AWS.
-- **None of this is confirmed.** It is the standard way to turn a coarse, frequent sensor into a sharper detector, and it fits their "super-resolution", "50% more fires than GOES algorithm" and VIIRS-sized footprint evidence.
+- **The inputs, labels and architecture above are not confirmed.** This is the standard way to turn a coarse, frequent sensor into a sharper detector. It fits the reported 2 km → 375 m mapping (375 m is the VIIRS I-band pixel size) and the "50% more fires than the GOES algorithm" claim.
 - For published versions of this idea (GOES-to-VIIRS downscaling, early detection on geostationary time series) and whether they can be reproduced, see [04_methods_ml.md](04_methods_ml.md). For the physics of bands 7 and 14 and contextual thresholds, see [03_methods_classical.md](03_methods_classical.md).
 
 ---
 
 ## 7. What this means for our project
 
-| SoF lesson | Implication for us | Label |
+The project's build order is M1 → M4 (defined in `plan.md`, "Shared conventions"). SoF built in a different order: GOES first in 2021, other sources later. That order is shown here only as history. **It does not change our milestone order.**
+
+| SoF lesson | Implication for us (milestone) | Label |
 |---|---|---|
-| Their v0 (2021) read GOES FDC from the public AWS bucket and mapped it | Milestone 1 can do the same, with Telegram instead of WhatsApp. It is proven to be useful. | INFERRED |
-| Their speed advantage mostly comes from using geostationary data directly and not waiting for FIRMS | Reading GOES-East directly gives us a 10-minute refresh over Argentina for free | INFERRED |
-| They combine many ready-made products rather than building detectors for each | Add VIIRS/MODIS from FIRMS later for confirmation across sensors (see [07_architecture.md](07_architecture.md)) | INFERRED |
-| Even they report 10–15% false alerts [S3] and rely on user voting | Budget for false-positive filtering. Log every alert with an "is it real?" field so we build our own labels. | CONFIRMED (figure); INFERRED (advice) |
-| Their own-AI layer (sr-goes) arrived years after the product launched | Do the same: a classical or FDC pipeline first, then ML (a random forest on per-pixel GOES features, then a CNN) | INFERRED |
-| Field-validated labels are their moat | Use FIRMS VIIRS as weak labels plus official Argentine records (see [05_datasets.md](05_datasets.md), [08_regional_context.md](08_regional_context.md)) | INFERRED |
-| Cameras, lightning and spread simulation are add-ons | Out of scope for the MVP | — |
+| They combine many ready-made products rather than building a detector for each one | **M1:** start with FIRMS VIIRS NOAA-20/NOAA-21 NRT points for Argentina, sent to Telegram. No own detection yet. Do not plan on MODIS: Terra has ended and Aqua is expected to end around 2027 (see [02_data_sources.md](02_data_sources.md)). | INFERRED |
+| Their v0 (2021) read the GOES fire product from the public AWS bucket and mapped it [S6]. Their speed advantage mostly comes from using geostationary data directly instead of waiting for FIRMS (§5). | **M2:** add GOES-19 `ABI-L2-FDCF` from the `noaa-goes19` bucket (anonymous access) as the faster source. Use 10-minute full-disk scans, crop to an Argentina bounding box, keep the mask codes listed in [03_methods_classical.md](03_methods_classical.md) §4.3 (project default 10, 11, 30, 31; SoF's 2021 notebook kept all of 10–15 and 30–35), and send to Telegram. Write our own code: SoF's notebook is CC BY-NC-ND and must not be copied into the public repo. | CONFIRMED (SoF history); INFERRED (advice) |
+| Their own AI layer (sr-goes) arrived years after the product launched | **M3:** own classical threshold detector on GOES-19 bands, compared with FDC. **M4:** random forest or CatBoost on GOES pixel and neighbourhood features with VIIRS weak labels. A super-resolution network like sr-goes belongs to the optional deep-learning track, not the alert path. | REPORTED (sr-goes [S32]); INFERRED (advice) |
+| Even they report 10–15% false alerts [S3] and rely on user voting | From M1 on, log every alert with an "is it real?" field so we build our own labels | CONFIRMED (figure); INFERRED (advice) |
+| Field-validated labels are their moat | For M4, use VIIRS weak labels plus official Argentine records (see [05_datasets.md](05_datasets.md), [08_regional_context.md](08_regional_context.md)) | INFERRED |
+| Cameras, lightning and spread simulation are add-ons | Out of scope for M1–M4 | — |
 
 ---
 
@@ -365,20 +424,22 @@ This is my reconstruction. Every box is inferred from the evidence above unless 
 
 | Gap | What I tried |
 |---|---|
-| Model architectures, inputs, training data and hyperparameters of `sr-goes` | Website, app bundle, GitHub, press, Solve, Earthshot. Not public. |
+| Model architecture, inputs, training data and hyperparameters of `sr-goes` | Website, app bundle, GitHub, press, Solve, Earthshot, interviews. Only the name, the 2 km → 375 m mapping and "supervised neural networks" are public [S32]. |
 | Independent validation of the 35-minute and 30%-more-fires claims | No third-party study found. All figures trace back to the company. |
-| Patents ("modelos … patentados" [S13]) | Google Patents could not be queried (the page needs JavaScript). No patent number appears in any source. Not checked: Argentine INPI. |
+| Patents ("modelos … patentados" [S13]) | No patent found. Queries run on 2026-12-10/11:<br>• Web searches for `"SOFARG" patente OR patent OR "solicitud de patente"` and `patent "Satellites On Fire" OR "SOFARG" OR "Rodriguez Viau"`: no matching filing.<br>• Google Patents: the page needs JavaScript and returned nothing readable. A scripted query was blocked by the tool's permission rules, so it was not run.<br>• INPI portal (portaltramites.inpi.gob.ar): only offers a login (ARCA) and bulletins, with no public patent search on that page.<br>No patent number appears in any source. Still open: a manual INPI or Espacenet search by applicant "SOFARG" or the founders' names. |
 | Academic papers by team members | None found under the founders' names. The AI lead is unnamed. |
-| Current ML or backend job listings | Only an expired frontend ad [S8]. LinkedIn and Getonbrd were not reachable or indexed. |
+| Current ML or backend job listings | Only an expired frontend ad [S8]. Queries run: `getonbrd OR workana "Satellites On Fire"`, `"Satellites On Fire" GOES machine learning engineer job`, and a Spanish search for python developer jobs on Getonbrd / LinkedIn / Computrabajo. None found a listing. LinkedIn job pages need a login. |
 | Lightning data provider | Not named. GLM is INFERRED. |
 | Newsweek (Nov 2025) article cited by TNW | Not found, so not cited directly. |
 | Aon and Watch Duty partnerships | Reported only by the press [S14][S15][S17]. No statement from Aon or Watch Duty was found. |
-| Talks, podcasts, YouTube | Not found in searches. |
-| Reconciling 600+ vs 2,000+ fires assisted in 2025, and 200M vs 92M hectares | Contradictions in company-sourced figures. Unresolved. |
+| Talks, podcasts, YouTube | No video or podcast found. Queries run: `youtube "Satellites On Fire" charla OR entrevista OR TEDx` and `Franco Rodríguez Viau entrevista podcast Satellites On Fire inteligencia artificial modelo`. Two written interviews were found and read: [S32] (technical; added in round 2) and [S36] (no model details). A separate search on "Ulises López Pacholczak" found only his LinkedIn profile and nothing technical. |
+| Córdoba agreement terms | Only aggregator reports [S33][S34], which cite La Voz. The La Voz article and a Córdoba government press release were not found. |
+| Reconciling 600+ vs 2,000+ fires assisted in 2025, and 200M (or 190M) vs 92M hectares | Contradictions in company-sourced figures. Unresolved. |
 
 **Currency notes:**
 - The most technical sources are **from 2021–2024**: the GOES notebook [S6], the YOLOv5/DeepSORT forks [S4], and Solve 2024 [S10]. The stack may have changed since.
-- The bundle analysis [S3] reflects the app deployed on 10 Nov 2026 and is the most current technical evidence.
+- The bundle analysis [S3] reflects the app deployed on 10 Nov 2026 and is the most current technical evidence. Its key strings are quoted in §4.1 because the hashed file will disappear at the next deploy.
+- The December 2025 interview [S32] is the most explicit statement about the models.
 - Press articles from 2026 [S14]–[S23] are current, but they mostly repeat company talking points.
 
 ---
@@ -418,3 +479,28 @@ All accessed 2026-12-09.
 - [S29] Diane Davies, *Geostationary Active Fire Detection Data in FIRMS* (FIRMS blog, June 2024). https://wiki.earthdata.nasa.gov/spaces/FIRMS/blog/2024/6 — NASA Earthdata / FIRMS. 2024-06-25.
 - [S30] *NOAA GOES-R Series Geostationary Lightning Mapper (GLM) Level 2 Lightning Detection: Events, Groups, and Flashes*. https://catalog.data.gov/dataset/noaa-goes-r-series-geostationary-lightning-mapper-glm-level-2-lightning-detection-events-g — NOAA NCEI (via data.gov). 2018-01-19.
 - [S31] *satellitesonfire/satpy* (fork of pytroll/satpy). https://github.com/satellitesonfire/satpy — Satellites On Fire. Last updated 2024-03-26.
+
+Added in round 2 (accessed 2026-12-10/11):
+
+- [S32] Ignacio Alegre, *"Lo que me llevó a iniciar todo este camino fue el horror de ver mi comunidad arder": Satellites on Fire, la startup que detecta incendios en minutos* (interview with Franco Rodríguez Viau). https://www.innovaciondigital360.com/entrevistas/satellites-on-fire-prevencion-incendios/ — InnovaciónDigital360. 2025-12-25.
+- [S33] *Córdoba firma con Satellites on Fire para detección temprana de incendios*. https://www.descubre.vc/noticia/c-rdoba-firma-con-satellites-on-fire-para-detecci-n-temprana-de-incendios-2025-08-17 — Descubre.vc (no author given; cites La Voz). 2025-08-17.
+- [S34] *Córdoba impulsa innovación con startup para detectar incendios forestales*. https://ecosistemastartup.com/?p=42476 — Equipo Ecosistema Startup (cites La Voz). 2025-08-17.
+- [S35] *Advanced Baseline Imager Scan Mode Information*. https://www.nesdis.noaa.gov/advanced-baseline-imager-scan-mode-information (redirected from goes-r.gov/users/abiScanModeInfo.html) — NOAA NESDIS. n.d. (describes Mode 6 from 2 Apr 2019).
+- [S36] Agustín Jamele, *Franco Rodríguez Viau: "Hay más de 100 inversores que nos dijeron que no antes de levantar US$ 2,7 millones"*. https://www.forbesargentina.com/innovacion/franco-rodriguez-viau-hay-mas-100-inversores-nos-dijeron-antes-levantar-us-27-millones-n92724 — Forbes Argentina. 2026-06-20.
+
+---
+
+## Revision log (round 2)
+
+Changes made on 2026-12-11 in response to `judge/round_1.md`:
+
+1. **Bundle evidence.** §4.1 now quotes the key JS-bundle strings verbatim: source labels, the category map, the grouping logic, the radius constants and the violet colour. It also notes that the hashed file cannot be re-checked after a redeploy.
+2. **sr-goes.** A December 2025 CEO interview [S32] names "sr-goes-v2" and the 2 km → 375 m super-resolution, and describes the smoke model as adapted YOLO-type networks. The labels in §1, §4.1, §4.4 and §6 were updated from INFERRED to REPORTED where this applies.
+3. **FIRMS date.** §5 no longer says geostationary data were added "in 2024". It now says FIRMS served them "by June 2024" [S29] and notes that the unopened 2022 one-pager may give an earlier date.
+4. **Notebook.** §4.2 now says the lat/lon naming is misleading but the output coordinates are correct. It also adds the CC BY-NC-ND warning against copying the notebook.
+5. **Scan modes.** §4.1 adds ABI Mode 6 cadences, including mesoscale 60 s / 30 s [S35], and sets 10 minutes as the planning figure for Argentina.
+6. **Córdoba.** Added the August 2025 Córdoba Ministerio de Seguridad agreement [S33][S34] to §2.2, §3.2 and §8. No primary government source was found.
+7. **Hectares.** Added the Solve 2024 190M vs 200M ha inconsistency to §3.4.
+8. **Milestones.** Rewrote §7 to follow the project's M1–M4 order. SoF's GOES-first order is presented as history only. MODIS was dropped as a future source, and the mask codes now defer to 03 §4.3.
+9. **Gaps.** §8 now lists the exact queries run for patents (INPI, Google Patents, web), video and podcast talks, and Getonbrd/Workana.
+

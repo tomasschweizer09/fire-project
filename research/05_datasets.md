@@ -8,12 +8,12 @@ Citations look like [S12] and point to the [Sources](#sources) list at the end. 
 
 ## 0. Key findings
 
-1. **There is no public labeled dataset for active fire from geostationary satellites (GOES ABI) over South America.** The closest public GOES work is in the US: a 2026 CatBoost model trained on GOES ABI pixels labeled with VIIRS. It released the model weights, but the training pixels are only "available on request" [S9][S10]. For a GOES-based MVP you will have to **build your own labels from VIIRS (FIRMS) detections**, and that is feasible.
-2. **The best ready-made active-fire datasets are high-resolution (Landsat-8 and Sentinel-2), and their labels come from algorithms, not people.** Pereira et al. (Landsat-8) has more than 150k patches and over 200 GB, with a smaller set of hand-checked masks [S1][S2]. Mitra et al. (Sentinel-2, California, 2026) has 2,148 chips and 0.94 GB [S5][S6]. Both are good for learning, but neither matches the GOES-based near-real-time alert task.
+1. **There is no public labeled dataset for active fire from geostationary satellites (GOES ABI) over South America.** The closest public GOES work is in the US: a 2026 CatBoost model trained on GOES ABI pixels labeled with VIIRS. Its data statement says the "primary data" are "openly available in Zenodo", with additional data on request [S9]. But the Zenodo record it points to holds only the trained model, a feature-importance CSV and one PNG (2.2 MB, no license stated), and no training pixels [S10]. The GitHub repo holds only example GOES-18 images and an AOI shapefile [S11]. For a GOES-based MVP you will have to **build your own labels from VIIRS (FIRMS) detections**, and that is feasible.
+2. **The best ready-made active-fire datasets are high-resolution (Landsat-8 and Sentinel-2), and their labels come from algorithms, not people.** Pereira et al. (Landsat-8) has 146,214 patches and about 192 GB (paper body; the abstract rounds this to ">150,000 / >200 GB"), plus a hand-annotated set of 9,044 patches (12 GB) [S2]. Mitra et al. (Sentinel-2, California, 2026) has 2,148 chips and 0.94 GB [S5][S6]. Both are good for learning, but neither matches the GOES-based near-real-time alert task.
 3. **The Suomi NPP satellite stopped delivering data on 2026-11-02 at 15:40 UTC, and this is permanent** [S48]. From now on, VIIRS weak labels come only from NOAA-20 and NOAA-21. Labels from before November 2026 can still use S-NPP from the archive.
 4. **All of Argentina lies inside the South Atlantic Magnetic Anomaly (SAMA) area.** In that area, low-confidence nighttime VIIRS 375 m detections are likely to be false. FIRMS removes them from its near-real-time (NRT) data [S44]. When you build labels from the archive, drop low-confidence nighttime pixels.
-5. **Argentine official fire records cannot serve as event-level ground truth.** The national open data portal has only counts and areas aggregated by province, month or year [S42]. The SNMF daily reports are visual summaries [S43]. **The new MapBiomas Argentina Fuego Collection 1 (Landsat, 30 m, 1999–2025, monthly and annual burned-area maps, CC BY 4.0)** is the best Argentine reference. It launches publicly on 2026-12-11, and its product page already says it can be downloaded [S38][S39]. Córdoba's IDECOR publishes burned-area polygons with dates, but only in a viewer, with no confirmed download [S40][S41].
-6. **For evaluation, a GOES pixel and a VIIRS pixel at "the same" fire are often several km apart.** A 3×3 GOES-pixel buffer is the documented fix. It cuts the measured FDC false-alarm rate from 26–36% to 7–15% [S12]. Section 5.5 proposes a full protocol with numbers.
+5. **Argentine official fire records cannot serve as event-level ground truth.** The national open data portal has only counts and areas aggregated by province, month or year [S42]. The SNMF daily reports are visual summaries [S43]. **The new MapBiomas Argentina Fuego Collection 1 (Landsat, 30 m, 1999–2025, monthly and annual burned-area maps, CC BY 4.0)** is the best Argentine reference. It launches publicly on 2026-12-11, and its product page already says it can be downloaded [S38][S39]. Córdoba's IDECOR publishes official burned-area polygons with dates (2022–2025 annual editions, plus 2026 quarterly updates). They are served through OGC WFS and WMS and can be downloaded "en diversos formatos" [S57][S41].
+6. **For evaluation, a GOES pixel and a VIIRS pixel at "the same" fire are often several km apart.** A 3×3 GOES-pixel buffer is the documented fix. It cuts the measured FDC false-alarm rate from 26–36% to 7–15% (abstract figures; the paper's Section 3.2 gives about 21–26% without a buffer and precision 0.85–0.95 with 3×3) [S12]. **Section 5.5 is the single source for every matching, clustering, time-window and static-mask parameter used in this project.** Other files link to it.
 
 ---
 
@@ -32,11 +32,11 @@ Citations look like [S12] and point to the [Sources](#sources) list at the end. 
 
 | Dataset | Sensor and resolution | Region and time | Size | How labels were made | License | Download (checked 2026-12-09) | Fit for this project |
 |---|---|---|---|---|---|---|---|
-| **Landsat-8 Active Fire** (Pereira et al. 2021) | Landsat-8 OLI, 10 bands, 30 m, 256×256 patches | Global, 11 continental regions; images from Aug–Sep 2020 [S2] | >150,000 patches, >200 GB [S2] | Masks from three published Landsat algorithms (Schroeder et al. 2016, Murphy et al. 2016, Kumar & Roy 2018), combined by intersection or a 2-of-3 vote. Separate manually annotated subset [S1] | CC BY 4.0 [S1] | Google Drive folder (folders `continents`, `manually_annotated` visible) plus `gdown` scripts. The README warns of Drive "too many users" errors [S1] | Medium. Best large public active-fire set, and it includes South America. But Landsat revisits every 16 days and the data is >200 GB (too big for the laptop; use the sample subset or Colab). Good for a learning exercise, not for the GOES alert MVP. |
+| **Landsat-8 Active Fire** (Pereira et al. 2021) | Landsat-8 OLI, 10 bands, 30 m, 256×256 patches | Global, 11 continental regions. Main set: 8,194 scenes from Aug 2020. Manual set: 13 scenes from Sep 2020 [S2] | **146,214 patches, ~192 GB** (masks ~22 GB). Manual set: **9,044 patches, 12 GB** (paper Sec. 1, 2.4, 2.5; the abstract rounds to ">150,000 / >200 GB") [S2]. Per-region zip sizes are not stated [S1] | Masks from three published Landsat algorithms (Schroeder et al. 2016, Murphy et al. 2016, Kumar & Roy 2018), combined by intersection or a 2-of-3 vote. Separate manually annotated subset [S1] | CC BY 4.0 [S1] | Google Drive folder (folders `continents`, `manually_annotated` visible) plus `gdown` scripts. The README warns of Drive "too many users" errors [S1] | Medium. Best large public active-fire set, and it includes South America. But Landsat revisits every 16 days, and the main set is too big for the laptop. The 12 GB manual set (or one region zip) fits on disk; process it in chunks or on Colab. Good for the optional deep-learning track, not for the GOES alert path. 04 cites the same paper; use these figures. |
 | **Sen2Fire** (Xu et al. 2024) | Sentinel-2 L2A, 12 bands, plus Sentinel-5P aerosol index (13 bands), resampled to 10 m, 512×512 | 4 bushfire areas in New South Wales, Australia, 2019–20 season [S4] | 2,466 patches, 6.3 GB zip [S3] | Labels from **MODIS MOD14A1 (1 km)** resampled to 10 m [S3][S4]. Very coarse relative to the imagery, so the labels are blocky. | CC BY 4.0 [S3] | zenodo.org/records/10881058 [S3] | Low–medium. Small and easy to download, but the 1 km labels on a 10 m image are noisy. |
 | **California Sentinel-2 Active-Fire Segmentation** (Mitra, Narimani, Farajpoor 2026) | Sentinel-2 L2A false-colour 3-channel PNG, 20 m, 512×512 | 25 California wildfires, Jul 2020–Aug 2026 [S5] | 2,148 image–mask pairs, 937 MB. 841 chips contain fire. Fire = 0.0766% of pixels [S5][S6] | Automatic "SWIR-rule" hotspot threshold plus constrained region growing. An analyst reviewed 233 test chips (hand masks included). Split **by fire**: 18/3/4 train/val/test [S5][S6] | CC BY 4.0 [S6] | doi.org/10.5281/zenodo.22713948. Code on GitHub [S5][S6] | Medium. Small enough for the laptop, with a good split by fire. Only 3 channels, so it does not teach thermal physics. A good first "train a U-Net on Colab" exercise. |
 | **TS-SatFire** (Zhao, Gerard, Ban 2024) | VIIRS (S-NPP, NOAA-20, NOAA-21) surface reflectance and I/M bands, plus weather, terrain and land cover | Training: contiguous US, Jan 2017–Oct 2021. Active-fire test set: 17 events on several continents, 2018–2022 [S7] | 71 GB, 179 events, 3,552 images [S7] | AF labels from the NASA VIIRS AF product, visually checked against I3–I5/M11. Test AF labels from manually set I4/I5 thresholds. Burned area = union of accumulated AF and NIFC perimeters [S7][S8] | Paper CC BY 4.0. Dataset license not stated [S7][S8] | Kaggle `z789456sx/ts-satfire` (the page did not render for me), GitHub `zhaoyutim/TS-SatFire` [S7][S8] | Medium. The only public time-series dataset at VIIRS scale. Too large for the laptop, but you can take subsets on Kaggle. |
-| **GOES ABI CatBoost (Vanunu et al. 2026)** | GOES ABI (MCMI + ACM cloud mask), CONUS scan mode. The repo's example data is GOES-18 [S11] | Training: SE/S-central US + N Mexico, 2022–2023. Test: 5 regions in 2024 [S9] | Training: 65,877 fire / 1,317,540 non-fire pixels after filtering [S9]. Zenodo holds only the **model** (2.2 MB) [S10] | VIIRS VNP14IMG (non-low confidence) within ±2.5 min of the ABI scan, rasterized to the ABI grid, 3×3 buffer. Fire label goes to the max Fire-Index pixel (Section 4.2) [S9] | Zenodo record: no license stated. Repo license not shown [S10][S11] | Model: zenodo 19047285. Code: github.com/asafvanunu/GOES_wildfire_detection. Training data "on reasonable request" [S9][S10][S11] | **High, as a recipe.** This is the closest published match to a "classic ML on GOES pixels" MVP. The data is not public, but the labeling method is fully described. |
+| **GOES ABI CatBoost (Vanunu et al. 2026)** | GOES ABI (MCMI + ACM cloud mask), CONUS scan mode. The repo's example data is GOES-18 [S11] | Training: SE/S-central US + N Mexico, 2022–2023. Test: 5 regions in 2024. GOES-16 CONUS and GOES-18 PACUS sectors; "not tested on full-disk imagery" [S9] | Training: 65,877 fire / 1,317,540 non-fire pixels after filtering [S9]. Zenodo holds only the **model** (2.2 MB) [S10] | VIIRS VNP14IMG (non-low confidence) within ±2.5 min of the ABI image, rasterized to the ABI grid, 3×3 buffer. The fire label goes to the max Fire-Index pixel (FI defined in [04_methods_ml.md](04_methods_ml.md); recipe in Section 4.2) [S9] | Zenodo record: no license stated, so reusing the `.pkl` model is legally unclear. Repo license not shown [S10][S11] | Model: zenodo 19047285. Code: github.com/asafvanunu/GOES_wildfire_detection (its `data/` folder holds only example GOES-18 images and an AOI shapefile). The paper says primary data are "openly available in Zenodo", but the record holds no training pixels. Additional data on request [S9][S10][S11] | **High, as a recipe.** This is the closest published match to the M4 "classic ML on GOES pixels" step. The training data is not actually public, but the labeling method is fully described. |
 | **Fire-D** (Chen et al.) | NASA airborne (AVIRIS-C, eMAS), GOES, GK2A, others, as GeoTIFF | A few US fire cases (2019, Jan 2025 LA fires) and South Korea (2022) [S14] | v1: 12 GB. v4: 25.8 GB [S13][S14] | Fire and smoke masks from the SIT-FUSE package (self-supervised segmentation), not human labels [S14] | CC BY 4.0 [S13][S14] | Zenodo 11479478 / 15428290 [S13][S14] | Low. Only a few events, and mostly airborne data. |
 
 **Not verified:** a Sentinel-2 benchmark of about 12.5k hand-annotated patches by Fusioka et al. (IEEE JSTARS 2024) appeared in search results. I could not open the paper or find a data release, so I give no figures for it.
@@ -55,15 +55,16 @@ Citations look like [S12] and point to the [Sources](#sources) list at the end. 
 
 | Dataset | Type | Coverage | Resolution / unit | Latency or last release | License / access | Fit |
 |---|---|---|---|---|---|---|
-| **MapBiomas Argentina Fuego, Col. 1** | Burned-area rasters (annual, burn month, cumulative, frequency, last year burned, size class) plus a vector layer of fire objects [S38] | **All of Argentina**, 1999–2025. About 1.01 million fires mapped [S38]. News reports 30 m Landsat and monthly maps [S39] | 30 m (Landsat) | Public launch 2026-12-11 in Bariloche [S39] | CC BY 4.0. Download via plataforma.argentina.mapbiomas.org or GEE script [S38] | **High.** The best Argentine reference for checking past alerts (did a burn scar appear?). Method: per-pixel logistic regression, then SNIC region growing, then BART classification [S38]. Accuracy figures were not on the page I read. |
-| **IDECOR Córdoba burned areas** | Polygons with area, date, centroid, locality, affected land cover, fire brigade jurisdiction [S41] | Córdoba province, 2022–2026, quarterly/annual editions [S40][S41] | Polygon | Quarterly (e.g., Apr–Jun 2026 published 2026-07-22) [S41] | Viewer only (mapascordoba.gob.ar). No download format confirmed. License not stated [S40][S41] | Medium. Event-level records **with dates** for one high-fire province. You would need to ask IDECOR for a file export. |
+| **MapBiomas Argentina Fuego, Col. 1** | Burned-area rasters (annual, burn month, cumulative, frequency, last year burned, size class) plus a vector layer of fire objects [S38] | **All of Argentina**, 1999–2025. About 1.01 million fires mapped [S38]. News reports 30 m Landsat and monthly maps [S39] | 30 m (Landsat) | Public launch 2026-12-11 in Bariloche [S39] | CC BY 4.0. Download via plataforma.argentina.mapbiomas.org or GEE script [S38] | **High.** The best Argentine reference for checking past alerts (did a burn scar appear?). Method: per-pixel logistic regression, then SNIC region growing, then BART classification [S38]. A fire ATBD ("ATBD Fuego Col. 1", uploaded Oct 2026) is listed [S61], but its PDF did not render for me, so "30 m" and "monthly" still rest on the news article [S39]. Accuracy figures were not on the page I read. |
+| **IDECOR Córdoba burned areas** | Official polygons with area, fire date, centroid, locality, fire brigade jurisdiction, watershed, National Fire Plan grid cell [S57][S41] | Córdoba province. Annual editions 2022–2025 (2025: 675 fires, 21,183 ha), plus 2026 quarterly updates [S57][S40][S41] | Polygon | Quarterly (e.g., Apr–Jun 2026 published 2026-07-22) [S41] | **OGC WFS and WMS geoservices, plus downloads "en diversos formatos"**. Viewer: mapascordoba.gob.ar/viewer/mapa/571 (2025) and /640 (2026). The page gives no endpoint URLs or license [S57][S41] | **High for Córdoba.** Event-level records **with dates** for one high-fire province. Use it to check M1–M4 alerts in the Aug–Oct season. Agency context in [08_regional_context.md](08_regional_context.md). |
 | **MCD64A1 v6.1** | Burned-area raster with burn day-of-year and uncertainty | Global, Nov 2000–Sep 2026 in GEE [S27] | 500 m, monthly | About 2 months [S29] | Open (NASA LP DAAC). GEE `MODIS/061/MCD64A1` [S27] | Medium. Global and consistent, but it misses small fires. |
 | **GlobFire (GWIS)** | Fire-event perimeters (daily and final) built from MCD64A1 | Global. GEE has 2001–2021. GWIS shows up to 2023 [S29][S30] | Polygons (500 m base) | Not real time [S29] | CC BY 4.0 (GEE) [S30] | Medium. Ready-made **event IDs with start dates** for Argentina, from MODIS. |
 | **Fire_cci FireCCIS311** | Burned-area pixel + grid | Global, 2019–2024 [S28] | 300 m (Sentinel-3 SYN + VIIRS AF) | Yearly releases | Open via CEDA [S28] | Low–medium. FireCCI51 (MODIS 250 m, 2001–2020) is also available [S28]. |
-| **MTBS** | Burn perimeters and severity | US, 1984–present. ≥1,000 acres in the West, ≥500 acres in the East [S31] | 30 m (Landsat, Sentinel-2 since 2015) | Release schedule not read | Public. Download moved to burnseverity.cr.usgs.gov [S31] | Training-region reference only (large fires). |
-| **CAL FIRE FRAP perimeters** | Perimeters back to 1878. Release firep25_1 (Apr 2026) added 516 fires from 2025 [S32] | California | Polygon | Annual (April) | CC-BY. ArcGIS Hub/FeatureServer [S32] | Training-region reference. The catalog warns of missing fires, duplicates and over-generalized perimeters [S32]. |
-| **WFIGS Interagency Perimeters (NIFC)** | Perimeters with `attr_FireDiscoveryDateTime`, containment date, IRWIN ID [S33] | US. Live service, last edited 2026-12-10 UTC [S33] | Polygon | Near-live | Public ArcGIS FeatureServer [S33] | **High for the US training region**: it has a discovery timestamp, which is the reference for measuring latency (used by Vanunu et al. [S9]). |
-| **Australia Bushfire Historical Extents v3.0** | Burnt-area polygons (bushfires and prescribed burns) from state agencies | All states except NT, 1899-12-30 to 2024-08-29 [S34] | Polygon, 775.7 MB GDB | Completed. "No plans" for a major update [S34] | CC BY 4.0 [S34] | Reference if Australia is the training region. |
+| **MTBS** | Burn perimeters and severity | US, 1984–present. ≥1,000 acres in the West, ≥500 acres in the East [S31] | 30 m (Landsat, Sentinel-2 since 2015) | Release schedule not read | Public. Download moved to burnseverity.cr.usgs.gov [S31] | Only for the optional US external test set (large fires). |
+| **CAL FIRE FRAP perimeters** | Perimeters back to 1878. Release firep25_1 (Apr 2026) added 516 fires from 2025 [S32] | California | Polygon | Annual (April) | CC-BY. ArcGIS Hub/FeatureServer [S32] | Only for the optional US external test set. The catalog warns of missing fires, duplicates and over-generalized perimeters [S32]. |
+| **WFIGS Interagency Perimeters (NIFC)** | Perimeters with `attr_FireDiscoveryDateTime`, containment date, IRWIN ID [S33] | US. Live service, last edited 2026-12-10 UTC [S33] | Polygon | Near-live | Public ArcGIS FeatureServer [S33] | **Optional US external test set.** The training region is southern South America under GOES-East ([08_regional_context.md](08_regional_context.md) §1.8). WFIGS is still the best public source of a per-event **discovery timestamp** for measuring latency (used by Vanunu et al. [S9]). |
+| **Australia Bushfire Historical Extents v3.0** | Burnt-area polygons (bushfires and prescribed burns) from state agencies | All states except NT, 1899-12-30 to 2024-08-29 [S34] | Polygon, 775.7 MB GDB | Completed. "No plans" for a major update [S34] | CC BY 4.0 [S34] | Not needed (Australia is not the training region, per 08 §1.8). |
+| **MapBiomas Fogo (Brazil), Col. 5** | Annual fire-scar maps plus new burn-severity and fire-interval products | Brazil, 1985–2025. Launched 2026-07-21. 2025: 12.7 Mha burned [S60] | 30 m (Landsat + machine learning) [S60] | Annual collections | Free maps and data on the MapBiomas platform [S60]. License and GEE asset IDs for Col. 5 not verified (the product pages returned 404 or unreadable PDFs) | Medium. Delayed confirmation for any Brazilian part of the GOES-19 training area. The news article mentions only annual data, so monthly maps for Col. 5 are unconfirmed. |
 | **EFFIS burnt areas** | Real-time burnt-area database (Shapefile/SpatiaLite) and yearly country totals. Historic perimeters by request form [S35] | Europe/MENA | Polygon | Real-time updates | EFFIS data license [S35] | Low for Argentina. |
 | **wildfires-cems** (LINKS) | Sentinel-2 L2A (12 bands) + burned-area/severity masks rasterized from Copernicus EMS | Mostly Europe | 18.4 GB [S36] | — | CC BY 4.0 [S36] | Low. Burned-area segmentation practice. |
 | **CaBuAr** | Sentinel-2 pre/post-fire images, masks from CAL FIRE | California | 104 GB total [S37] | — | CDLA-permissive-2.0 [S37] | Low. Burned area, and large. |
@@ -83,10 +84,10 @@ These are for predicting fire risk and spread, not for detecting fires. They are
 
 | Use | Best choice | Why |
 |---|---|---|
-| MVP labels for a GOES-based detector (Argentina) | **Build your own from FIRMS VIIRS (NOAA-20/21)**, using the Vanunu et al. recipe [S9][S12] | No public GOES-over-South-America label set exists. |
-| First deep-learning exercise (Colab) | California S2 Active-Fire (0.94 GB) [S6], then a Pereira Landsat-8 subset [S1] | Small, CC BY, split by fire. |
-| Historical confirmation in Argentina | MapBiomas Fuego Col. 1 [S38], GlobFire / MCD64A1 [S27][S30] | National coverage and a free license. |
-| US latency reference (if the US is the training region) | WFIGS perimeters with discovery time [S33] | It has a per-event start timestamp. |
+| M4 labels for the own GOES-19 model (southern South America) | **Build your own from FIRMS VIIRS (NOAA-20/21)**, using the Vanunu et al. recipe adapted to Full Disk (Section 4.2) [S9][S12] | No public GOES-over-South-America label set exists, and the Vanunu training data is not actually public. |
+| Optional deep-learning track (Colab) | California S2 Active-Fire (0.94 GB) [S6], then the Pereira manual set (12 GB) [S2] | Small, CC BY, split by fire. |
+| Historical confirmation in Argentina | MapBiomas Fuego Col. 1 [S38], IDECOR for Córdoba [S57], GlobFire / MCD64A1 [S27][S30] | National and provincial coverage, free. |
+| Optional US external test set (not the training region; 08 §1.8) | WFIGS perimeters with discovery time [S33] | The only public per-event start timestamp, so it is useful for checking latency once. |
 
 ---
 
@@ -97,8 +98,8 @@ These are for predicting fire risk and spread, not for detecting fires. They are
 | datos.gob.ar "Incendios forestales" (Subsecretaría de Ambiente) | 8 CSVs: hotspot counts per year/province/month, reported fires per month/province/region, area affected by jurisdiction 2020–2024. Resources modified Mar 2026, CC BY 4.0 [S42] | **No.** Aggregated only, no coordinates [S42] | Only for sanity checks (e.g., monthly totals). The older dataset IDs `ambiente-incendios-forestales` and `ambiente_35.0` now return 404 (checked 2026-12-09). |
 | SNMF (Servicio Nacional de Manejo del Fuego) | Daily "graphic summary" report, danger maps, technical occurrence reports, on-request hotspot tracking and burned-area reports [S43] | The page describes a historical database of reported fires (dates, location, area, causes) but no public download [S43] | No, unless the data is obtained by request. **Open question for the user.** |
 | MapBiomas Argentina Fuego Col. 1 | Annual and monthly burned-area rasters + fire-object vectors, 1999–2025, 30 m [S38][S39] | Yes (fire objects, burn month) | **Yes, as delayed confirmation** (month-level timing). |
-| IDECOR Córdoba | Burned-area polygons with date (2022–2026), viewer only [S40][S41] | Yes | Yes, for Córdoba, if an export can be obtained. |
-| INPE Queimadas | South America hotspot CSVs: annual "reference satellite" files 2003–2025 (`AMS_sat_ref`), daily `America_Sul`, and **10-minute files with GOES-19 and NOAA-20 detections** (columns `lat,lon,satelite,data`) [S49][S50]. Free, no registration for most uses [S51] | Hotspots (points) | Yes, as **another set of weak labels** with GOES-19 hotspots for South America. The 10-min folder keeps only about 3 days [S50], so you must archive it yourself. |
+| IDECOR Córdoba | Burned-area polygons with date (2022–2025 annual, 2026 quarterly), via WFS/WMS and file downloads [S57][S41] | Yes | **Yes, for Córdoba** (date-level timing). |
+| INPE Queimadas | South America hotspot CSVs: annual "reference satellite" files 2003–2025 (`AMS_sat_ref`), daily `America_Sul`, and **10-minute files** (columns `lat,lon,satelite,data`). The one file I sampled had GOES-19 and NOAA-20 rows [S49][S50]. 02 saw GOES-19 and MSG-03 in its sample ([02_data_sources.md](02_data_sources.md) §4.6). Free, no registration for most uses [S51] | Hotspots (points) | Possibly, as **another set of weak labels**. **Whether the 10-min feed has points over Argentina (south of ~22°S) is unconfirmed** until 02's gap 3 is checked. The folder keeps only about 3 days [S50], so you must archive it yourself. |
 
 **INFERENCE:** Argentina has no public, event-level ignition record with times. For latency in Argentina, the practical reference is the **first VIIRS detection** of the fire, not the official ignition time (Section 5.4).
 
@@ -112,10 +113,10 @@ These are for predicting fire risk and spread, not for detecting fires. They are
 
 | Product | Pixel | Confidence field | Notes |
 |---|---|---|---|
-| VIIRS 375 m (VNP14IMG / VJ114IMG / VJ214IMG) | 375 m | 0 = low, 1 = nominal, 2 = high [S44] | Low (day) = likely sun glint, anomaly <15 K. Nominal = no glint, >15 K anomaly. High = saturated pixels. Nighttime low-confidence pixels occur **only in the SAMA area (11°E–110°W, 7°N–55°S)** and are removed from NRT [S44]. |
+| VIIRS 375 m (VNP14IMG / VJ114IMG / VJ214IMG) | 375 m | 0 = low, 1 = nominal, 2 = high [S44] | Low (day) = likely sun glint, anomaly <15 K. Nominal = no glint, >15 K anomaly. High = saturated pixels. Nighttime low-confidence pixels occur **only in the SAMA area (11°E–110°W, 7°N–55°S)** and are removed from NRT. The S-NPP [S44] and NOAA-20 [S59] catalog pages say the same thing word for word. **INFERENCE:** NOAA-21 uses the same algorithm, so the same rule applies (not checked on a NOAA-21 page). The VIIRS user guide and the Schroeder et al. 2014 paper could not be opened (earthdata.nasa.gov returns 403), so these definitions come from the Earth Engine copies. |
 | MODIS (MCD14) | 1 km | 0–100% [S45] | Its meaning "may vary in different parts of the world" [S45]. |
 
-**Archive access (FACT):** the FIRMS archive tool gives MODIS C6.1 from 2000-11-01, VIIRS S-NPP 2012-01-20 to **2026-11-02**, NOAA-20 from 2018-04-01, NOAA-21 from 2023-03-01. Formats are CSV, SHP and JSON. You log in with Earthdata or an emailed code. NRT data is replaced by "standard science quality" data with about a **5-month lag** [S47]. The area API takes 1–5 days per query, needs a free MAP_KEY, and allows 5,000 transactions per 10 min [S46]. Details are in [02_data_sources.md](02_data_sources.md).
+**Archive access (FACT):** the FIRMS archive tool gives MODIS C6.1 from 2000-11-01, VIIRS S-NPP 2012-01-20 to **2026-11-02**, NOAA-20 from 2018-04-01, NOAA-21 from 2023-03-01. Formats are CSV, SHP and JSON. You log in with Earthdata or an emailed code. NRT data is replaced by "standard science quality" data with about a **5-month lag**. The archive tool serves only data **older than the last 7 days** [S47], so a test window can be scored from the archive once it is 7 days old. Before that, use the NRT API. The area API takes 1–5 days per query, needs a free MAP_KEY, and allows 5,000 transactions per 10 min [S46]. Details are in [02_data_sources.md](02_data_sources.md).
 
 **Pros:** free, global, consistent since 2012, with 375 m footprints that are much finer than GOES's 2 km nominal. It is the same reference used by the main GOES-ML and validation papers [S9][S12][S52].
 
@@ -123,13 +124,13 @@ These are for predicting fire risk and spread, not for detecting fires. They are
 
 | Problem | Effect on labels | Mitigation (RECOMMENDATION unless cited) |
 |---|---|---|
-| **Sparse in time:** VIIRS sees a place only around its overpasses (NOAA-20/21 now; S-NPP gone [S48]) | Between overpasses a fire seen by GOES has no label. Treating it as "no fire" creates false negatives in the labels. | Only label GOES frames within ±5 min of a VIIRS overpass [S12] (±2.5 min in [S9]). Pixels with no VIIRS scan are **unlabeled, not negative**. |
+| **Sparse in time:** VIIRS sees a place only around its overpasses (NOAA-20/21 now; S-NPP gone [S48]) | Between overpasses a fire seen by GOES has no label. Treating it as "no fire" creates false negatives in the labels. | Only label GOES frames whose **estimated scan time at the pixel** is within ±2.5 min of the VIIRS acquisition (Section 4.2 step 1; window owned by §5.5). Pixels with no VIIRS scan are **unlabeled, not negative**. |
 | **Omission of small or cloud-covered fires** | Real fires labeled negative | Sample negatives away from any detection: Vanunu et al. take negatives outside a 3×3 window of any VIIRS detection [S9]. Also exclude pixels flagged cloudy by the ABI cloud mask. |
 | **Geolocation mismatch GOES vs VIIRS** (parallax, PSF, resampling, no terrain correction) | The VIIRS fire lands in the GOES pixel next to the one that is actually hot. About 12% of FDC detections have VIIRS nearby but not inside [S12] | Use a 3×3 buffer and give the fire label to the **max Fire-Index pixel** inside it [S9][S12]. |
 | **Footprint growth and bow-tie duplicates** at the swath edge | Double counting | Scale the VIIRS footprint by 1/cos(VZA) and remove bow-tie duplicates when VZA ≥ 19° [S12]. |
 | **SAMA nighttime spurious detections** (all of Argentina is inside the box) [S44] | False positives in night labels | Drop `confidence = low` at night when you build labels from archive (SP) data. NRT already drops them [S44]. |
 | **Low-confidence daytime (glint)** | False positives | Drop `confidence = low` (Vanunu et al. exclude low confidence [S9]). |
-| **Static hot sources** (gas flares, industry, volcanoes) | Persistent "fires" that are not wildfires | Mask flare sites from the EOG VIIRS Nightfire flare catalogue (27,229 upstream sites, 2012–2025, CC BY-NC 4.0) [S55]. **INFERENCE:** Neuquén/Vaca Muerta flares will matter; check `country_codes.csv` for Argentina. Also apply a FEDS-style persistence filter [S54]. |
+| **Static hot sources** (gas flares, industry, volcanoes) | Persistent "fires" that are not wildfires | Mask flare sites from the EOG VIIRS Nightfire flare catalogue (27,229 upstream sites, 2012–2025, CC BY-NC 4.0) [S55]. **INFERENCE:** Neuquén/Vaca Muerta flares will matter; check `country_codes.csv` for Argentina. Also apply the persistence rule in §5.5 (≥16 days/year, as in 03) [S54]. |
 | **Agricultural and prescribed burns** | "True" fires that a client may not want alerted | Keep them as fire (physically correct). Tag them later with land cover. |
 | **Single-detection fires** | Low reliability | Vanunu et al. require ≥2 VIIRS detections in the 3×3 window, plus Fire Index >0 [S9]. Detection probability rises with VIIRS count (ABI >95% when ≥11 VIIRS pixels per ABI pixel) [S52]. |
 
@@ -137,7 +138,20 @@ These are for predicting fire risk and spread, not for detecting fires. They are
 
 This is the published procedure [S9][S12], written as steps for Phase 2:
 
-1. **Pick GOES frames.** For each NOAA-20/21 granule over the area of interest (AOI), take the ABI Full Disk scan whose start time is within ±5 min of the VIIRS acquisition time [S12]. **INFERENCE:** over Argentina, use the Full Disk product (every 10 min), not CONUS. Vanunu et al.'s code assumes CONUS scan mode [S11]. Check this with [02_data_sources.md](02_data_sources.md).
+1. **Pick GOES frames using the time the scan actually reaches the pixel, not the file start time.** Over Argentina only the Full Disk sector exists: one frame every 10 min ([02_data_sources.md](02_data_sources.md) §2.2). Vanunu et al. used the CONUS/PACUS sectors (a 5-min cadence, and the US lies in the northern part of the disk) and did not say which timestamp they used [S9]. Their ±2.5 min therefore cannot be copied as "file start ± 2.5 min".
+   - **FACT:** the Full Disk is scanned in 22 swaths, each west to east, stepped **north to south**. Swaths near the equator take longer than polar ones [S58]. One measured GOES-19 Full Disk scan ran 23:30:20–23:39:51 UTC, about 9.5 min ([02_data_sources.md](02_data_sources.md) §2.2).
+   - **INFERENCE (geometry, not measured):** if scan time grows with the disk area already scanned, Argentina is reached late in each scan:
+
+     | Latitude | Fraction of the scan done | ≈ minutes after file start |
+     |---|---|---|
+     | 22°S (Salta / Chaco) | 0.77 | 7.3 |
+     | 35°S (Buenos Aires / La Pampa) | 0.88 | 8.4 |
+     | 50°S (Santa Cruz) | 0.96 | 9.1 |
+     | 55°S (Tierra del Fuego) | 0.98 | 9.3 |
+
+     The error of this approximation is not known. It ignores interleaved CONUS and mesoscale scans and per-swath overheads. Treat it as about ±1 min until it is checked. **Phase 2 check:** look in an ABI L1b file for a per-swath or per-line time variable. If one exists, use it instead of the table.
+   - **Rule (owned by §5.5):** estimated pixel time = file start + f(lat) × (file end − file start), with f interpolated from the table. Keep a frame for **labels** only if |pixel time − VIIRS pixel time| ≤ **2.5 min**. This is the Vanunu CatBoost window [S9], applied to the corrected time. Using "file start ± 5 min" instead would be wrong by 7–9 min over Argentina, more than a whole window.
+   - **Why ±2.5 for labels but ±5 for evaluation (§5.5):** a narrower window means the fire has changed less between the two looks, so labels are cleaner. With frames 10 min apart, ±2.5 min keeps about half of the VIIRS pixels; the rest are "unknown". For **scoring a detector**, ±5 min always finds exactly one frame, so no VIIRS pixel is dropped. This matches the ±5 min used in the FDC evaluation paper (median offset 1 min) [S12].
 2. **Filter VIIRS.** Drop low confidence (day and night). Drop points within a static-source mask.
 3. **Rasterize** VIIRS footprints onto the ABI fixed grid, so each ABI cell gets a count of the VIIRS pixels that intersect it [S12].
 4. **Assign fire labels.** For each ABI cell with ≥2 VIIRS detections in its 3×3 neighbourhood, label as fire the cell with the highest Fire Index FI = (BT3.9 − BT11.2)/(BT3.9 + BT11.2), and require FI > 0 [S9].
@@ -145,12 +159,19 @@ This is the published procedure [S9][S12], written as steps for Phase 2:
 6. **Everything else is "unknown"** and is not used in training.
 7. **Split by time and region, not by pixel.** For example, train on 2023–2024 and test on a later fire season, as Vanunu et al. did with 2022–23 vs 2024 [S9].
 
-**INFERENCE on volume:** Vanunu et al. got 65,877 fire pixels from 4,330 ABI images over two years in the southern US [S9]. An Argentine AOI in Aug–Oct (the peak months, per [S39]) should give thousands of fire pixels per season. That is enough for a random forest or CatBoost.
+**INFERENCE on label count:** Vanunu et al. got 65,877 fire pixels from 4,330 ABI images over two years in the southern US [S9]. An Argentine AOI in Aug–Oct (the peak months, per [S39]) should give thousands of fire pixels per season. That is enough for a random forest or CatBoost.
+
+**INFERENCE on data volume and laptop feasibility (M4):**
+- 02 measured about **7 GB/day** for GOES-19 L1b bands 7 and 14 over all 144 Full Disk frames, so **≈ 49 MB per frame** for both bands ([02_data_sources.md](02_data_sources.md) §6). Add the clear-sky mask (ACMF), whose size I did not check.
+- NOAA-20 and NOAA-21 each cross Argentina about twice a day (early afternoon and around 01:30 local; sun-synchronous orbits, not checked here). A north–south crossing of Argentina takes several minutes, so each crossing matches **1–2 Full Disk frames**. That gives about **4–8 frames/day ≈ 0.2–0.4 GB/day** downloaded.
+- A 92-day season (Aug–Oct) is then about **20–40 GB downloaded**. After cropping to Argentina (~4–5% of the 5,424² grid; see 02) and keeping only bands 7 and 14 plus the mask, about **1–2 GB is stored**.
+- RAM: one full-disk band at 2 km is 5,424 × 5,424 values, about 59 MB as 16-bit or 118 MB as float32.
+- **So the label build fits the laptop (8 GB RAM, 143 GB disk) if each file is downloaded, cropped and deleted one at a time.** Colab is optional, not needed.
 
 ### 4.3 Other label sources
 
-- **INPE GOES-19 hotspots** [S50]. These are a second weak label and a ready-made **baseline to beat**. They are the operational GOES detections over South America. They have the same GOES geolocation issues, so match them with the same buffer.
-- **GOES FDC (the NOAA L2 fire product).** It can serve as a weak label or a baseline (see [03_methods_classical.md](03_methods_classical.md)). Do not use it as ground truth: its nighttime recall was about 0.03 in [S9], and it had 26–36% false alarms without a buffer [S12].
+- **INPE GOES-19 hotspots** [S50]. A possible second weak label and **baseline to beat**, but **only if** the 10-min feed is confirmed to contain points over Argentina (see Section 3). They have the same GOES geolocation issues, so match them with the same buffer.
+- **GOES FDC (`ABI-L2-FDCF`, the M2 source).** It can serve as a weak label or a baseline (codes in [03_methods_classical.md](03_methods_classical.md)). Do not use it as ground truth. At night its recall was "0 in Georgia and Texas, and almost 0 in the other regions" (Sec. 4.2; the abstract rounds this to ≈0.03) [S9]. Its false-alarm rate without a buffer is 26–36% in the abstract and about 21–26% in the body (Sec. 3.2) of [S12].
 - **Burned-area products as delayed confirmation.** An alert counts as **confirmed** if a MapBiomas Fuego scar (burn month = alert month or the next month) or an MCD64A1 pixel (burn date within ±8 days) lies within 2 km. **RECOMMENDATION**, with these reasons: MCD64A1 date uncertainty is per pixel [S27], and GWIS warns that start/end dates can be off by a few days [S29]. This catches fires that VIIRS missed (clouds at overpass), but it misses short grass fires whose scars are below 30 m–500 m detectability or that green up quickly.
 
 ---
@@ -180,7 +201,7 @@ What published studies use:
 | Study | Matching rule | Notes |
 |---|---|---|
 | Vanunu et al. 2026, *Remote Sens.* [S12] | ABI scans within **±5 min** of VIIRS. FDC pixel = TP if VIIRS falls in its **3×3** buffer | 3×3 ≈ 6×6 km in Amazonas, **≈12×12 km in Patagonia**. 7×7 scores higher but can match unrelated fires (~28×28 km), so the authors recommend a smaller window [S12] |
-| Vanunu, Nadler, Karnieli 2026 (arXiv) [S9] | Labels within ±2.5 min. TP if a VIIRS detection is within 3×3. Event analysis: ABI images from **8 h before to 2 h after** the first VIIRS detection, cropped to a **10 km buffer** around the WFIGS polygon | Reports minutes between first detections |
+| Vanunu, Nadler, Karnieli 2026 (arXiv) [S9] | Labels within ±2.5 min (the timestamp convention is not stated; GOES-16 CONUS and GOES-18 PACUS). TP if a VIIRS detection is within 3×3. Event analysis: ABI images from **8 h before to 2 h after** the first VIIRS detection, cropped to a **10 km buffer** around the WFIGS polygon | Reports minutes between first detections. Not tested on Full Disk [S9] |
 | Li et al. 2020, *RSE* [S52] | ABI vs Landsat-8/VIIRS with a **±8 h** window | Wider windows cut omission by up to 33% [S52] |
 | FEDS (Chen et al. 2022) [S54] | Cluster VIIRS pixels into fire objects: join if within **5 km (forest) / 1 km (other)** of an active fire. A fire stays active for **5 days** without new pixels | Table 1 lists other thresholds: 2.5 km/4 d (Loboda & Csiszar), 1,875 m/4 d (Lizundia-Loiola), 2,315 m/11 d (FIRED) [S54] |
 | SmokeyNet (FIgLib) [S19] | Per sequence: first frame predicted positive after the true smoke start | Ground camera, but it shows a clean time-to-detection definition |
@@ -199,7 +220,7 @@ How to compute:
 1. Run the detector on every frame of the test period (for example all 144 Full Disk frames per day over the AOI).
 2. Cluster alerts into events (Section 5.2), so a single false hot spot that flickers for 3 hours counts once.
 3. Remove events inside the static-source mask before scoring, and also report how many were removed.
-4. Classify each remaining event as **confirmed** (matched to VIIRS), **probable** (matched only to delayed burned area or INPE GOES-19), or **unconfirmed**. FP = unconfirmed.
+4. Classify each remaining event as **confirmed** (matched to VIIRS), **probable** (matched only to delayed burned area per §5.5 P12, or to INPE hotspots if their Argentine coverage is confirmed), or **unconfirmed**. FP = unconfirmed.
 5. Divide by days. Also report it per day/night and per month (glint and fire season change the rate).
 
 **Caveat (INFERENCE):** if a VIIRS overpass was cloudy, or no overpass happened in the window, an "unconfirmed" alert may still be a real fire. FP/day is therefore an **upper bound**. The delayed burned-area check reduces this bias.
@@ -213,48 +234,96 @@ There are two different latencies. Report both.
 | **System latency** | t(alert sent) − t(satellite scan start) | Scan start time is in the GOES file name. This measures your pipeline plus NOAA's delivery. See [07_architecture.md](07_architecture.md). |
 | **Detection latency** | t(first alert for the event) − t(reference start of fire) | (a) **Ignition / discovery time** from records: WFIGS `attr_FireDiscoveryDateTime` in the US [S33]. In Argentina only date-level records exist (IDECOR [S41], MapBiomas month [S38]). (b) **First VIIRS detection** of the event, used by Vanunu et al. [S9]. (c) Ground cameras (Kincade Fire: GOES-17 imagery showed the hotspot 52 s after the camera; FDC flagged it 5 min after ignition [S53]). |
 
-Vanunu et al.'s event-level result shows what latency against VIIRS looks like: of 51 historical fires, CatBoost detected 26 before both VIIRS and FDC, while FDC beat both in only 6 [S9]. Reporting "the share of events detected before the first VIIRS detection" plus the median lead time in minutes is therefore a standard, reproducible measure.
+Vanunu et al.'s event-level result shows what latency against VIIRS looks like: of 51 historical fires, CatBoost detected 26 before both VIIRS and FDC, while FDC was first in only 6. That comparison uses FDC "processed + saturated" only. Adding the FDC "high" category makes it **23 vs 9**. In both cases 10 fires were simultaneous and 9 were first seen by VIIRS [S9]. The paper's Figure 10 text gives 22 and 19 instead of 26 and 23, so it is internally inconsistent [S9]. Reporting "the share of events detected before the first VIIRS detection" plus the median lead time in minutes is therefore a standard, reproducible measure.
 
 **Pitfall:** latency should only be measured on **new ignitions**. A fire burning for 3 days is "detected" instantly by everything. A reference event counts as a new ignition only if there was no detection within *r* km in the previous 72 h (**RECOMMENDATION**).
 
-### 5.5 Proposed evaluation protocol for the MVP (RECOMMENDATION)
+### 5.5 Project parameters: matching, clustering, time windows, static mask (RECOMMENDATION; single owner)
 
-These numbers are my choices, set from the studies above. Tune them after the first run.
+**This section is the single source for these parameters across the project** (see `research/plan.md`, "Shared conventions"). Other files (03, 04, 07, 10) should link here instead of restating values. Where an alerting component (e.g. incident grouping in [07_architecture.md](07_architecture.md)) uses different values for speed, it must say so and link here. These numbers are my choices, set from the studies above. Tune them after the first full run and record any change here.
 
-| Item | Value | Reason |
-|---|---|---|
-| Reference detections | FIRMS VIIRS 375 m, NOAA-20 + NOAA-21 (S-NPP only for dates before 2026-11-02), confidence ∈ {nominal, high} | S-NPP has ended [S48]. Low confidence is unreliable, especially in SAMA [S44] |
-| Static-source mask | EOG flare sites [S55] + any ABI pixel with alerts on ≥10 separate days in the previous 12 months, buffered 2 km | Gas flares and industry. The FEDS static filter is a similar idea [S54] |
-| Pixel-level time window | ABI frame within **±5 min** of VIIRS | [S12] |
-| Pixel-level spatial tolerance | **3×3 ABI pixels** (≈6–12 km over Argentina) | [S12]. Larger windows inflate scores |
-| Event clustering (alerts and reference) | link if ≤ **5 km** and ≤ **24 h** apart. An event ends after **72 h** with no new detection | FEDS uses 5 km in forest and 5 days [S54]. Shortened for an alert product |
-| Event match radius *r* | **5 km** from any event pixel | ≈ 3×3 ABI pixels at mid-latitude [S12] |
-| Event match time window | reference detection from **−8 h to +12 h** relative to the alert | [S9] uses −8/+2 h around first VIIRS. Extended to +12 h because VIIRS passes roughly twice a day (**INFERENCE**), so a fire that starts after the afternoon pass is next seen at night |
-| Delayed confirmation | MapBiomas Fuego scar ≤ 2 km in the same/next month, or MCD64A1 within ±8 days | Section 4.3 |
-| New-ignition rule for latency | no reference detection within 5 km in the previous 72 h | Section 5.4 |
-| Latency metrics | median (minutes) of t(first alert) − t(first VIIRS); % of events alerted before first VIIRS; system latency p50/p95 | [S9] |
-| Headline metrics | event-level precision, recall, F1; FP/day and FP/day/100k km²; pixel-level PR-AUC | Sections 5.1–5.3 |
-| Baselines to report alongside | GOES FDC (categories processed + saturated; and + high), INPE GOES-19 hotspots | FDC categories as in [S9]. INPE [S50] |
-| Test set | Held-out **time** (e.g., Aug–Oct 2026 season) and, if training elsewhere, held-out **region = Argentina**. Never split pixels from the same fire across train and test | Splits by fire/time in [S5][S9][S19] |
-| Stratify results by | day/night, month, province/ecoregion, fire size (VIIRS pixel count) | FDC night recall ≈ 0.03 in [S9]. Detection probability depends on fire size [S52] |
+**Notation.** Every GOES detection gets an **estimated pixel time** *t*ₚ = file start + f(lat) × (file end − file start), using f from Section 4.2 step 1. Use *t*ₚ, never the file start time, for every match and every latency. Every GOES detection is placed at its ABI pixel centre. *L*(lat) is the local ABI north–south pixel length over Argentina, from the table in [02_data_sources.md](02_data_sources.md) §2.2: 2.4 km at Salta (24.8°S), 2.6 km at Córdoba, 2.9 km at 35–37°S, 3.1 km at Bariloche, 4.2 km at Río Gallegos, 4.7 km at Ushuaia. Vanunu et al. also give ~4 km pixels for Patagonia [S12].
 
-**Acceptance targets for MVP v1 (RECOMMENDATION, modest on purpose):**
-- The pipeline produces the full table above for a 30-day Argentine test window.
+**A. Reference data and masks**
+
+| ID | Item | Value | Reason |
+|---|---|---|---|
+| P1 | Reference detections | FIRMS VIIRS 375 m, NOAA-20 + NOAA-21 (S-NPP only for dates before 2026-11-02 15:40 UTC). Confidence ∈ {nominal, high}, day and night | S-NPP has ended [S48]. Low confidence is unreliable, especially at night in SAMA [S44][S59]. Archive data only once it is ≥7 days old [S47] |
+| P2 | **Static hot-spot mask (default)** | (a) Any ABI pixel with a fire detection (FDC codes per 03, or the own detector) on **≥16 distinct days in a calendar year** (the MODIS "static land source" rule used in [03_methods_classical.md](03_methods_classical.md) §9.2 step 6). Rebuild yearly from the previous 12 months. (b) EOG VIIRS Nightfire flare sites [S55]. (c) The fixed list in 03 (refineries, steel plants, solar farms, Andean volcanoes). Mask = union of (a)–(c), **buffered by 2 km** | The same rule as 03 removes a cross-file contradiction. **Tuning option:** ≥10 days if flares still leak through. Report how many alerts the mask removes |
+| P3 | Cloud handling for labels | Exclude ABI pixels that the ACMF clear-sky mask flags as cloudy from **negative** labels | A fire under cloud is unknown, not "no fire" |
+
+**B. Pixel-level matching (M4 label building, and pixel scores for M3/M4)**
+
+| ID | Item | Value | Reason |
+|---|---|---|---|
+| P4 | **Label time window** (training labels for M4) | \|*t*ₚ − *t*VIIRS\| ≤ **2.5 min** | Vanunu CatBoost window [S9], applied to the corrected pixel time (Section 4.2 step 1) |
+| P5 | Pixel-scoring time window (evaluating M2/M3/M4 against VIIRS) | \|*t*ₚ − *t*VIIRS\| ≤ **5 min**, i.e. the nearest Full Disk frame | [S12] (median offset 1 min). Always yields one frame, so no reference pixel is dropped |
+| P6 | Pixel spatial tolerance | **3×3 ABI pixels** centred on the detection (in grid units; ≈6×7 km in the north to ≈7×14 km in Tierra del Fuego) | [S12]. 7×7 scores higher but matches unrelated fires [S12] |
+| P7 | Fire label rule | ≥2 VIIRS pixels in the 3×3 window; label the max-FI pixel; FI > 0 | [S9] |
+| P8 | Negative label rule | Outside the 3×3 window of any fire label or VIIRS point; clear sky (P3); 500 per frame; keep 1:20 fire:non-fire | [S9] |
+
+**C. Event-level matching (alerts vs fires; all milestones M1–M4)**
+
+| ID | Item | Value | Reason |
+|---|---|---|---|
+| P9 | **Spatial radius *r*(lat)** (used for clustering, matching and the new-ignition rule) | ***r* = max(5 km, 1.5 × *L*(lat))**. That gives 5 km from the north down to about 45°S, ≈6.3 km at Río Gallegos and ≈7 km at Ushuaia | 1.5 pixels is the centre-to-edge distance of the 3×3 window in P6, so pixel and event rules agree. The 5 km floor is the FEDS forest buffer [S54] and covers the several-km GOES–VIIRS misalignment [S12]. A fixed 5 km would be smaller than the 3×3 window in Patagonia (pixels ≈4 km [S12]) |
+| P10 | Event clustering (alerts and reference separately) | Single-linkage: two detections join if ≤ *r*(lat) apart and ≤ **24 h** apart. An event is closed after **72 h** with no new detection | FEDS: 5 km / 5 days [S54], shortened for an alert product |
+| P11 | Event match time window | Alert event = TP if any reference detection (P1) is within *r*(lat) of any of its pixels and within **−8 h to +12 h** of the event's first alert | [S9] uses −8/+2 h around first VIIRS. Extended to +12 h because each VIIRS satellite passes roughly twice a day (INFERENCE), so a fire that starts after the afternoon pass is next seen at night |
+| P12 | Delayed confirmation (turns "unconfirmed" into "probable") | MapBiomas Fuego scar ≤ 2 km, burn month = alert month or next [S38]. Or IDECOR polygon ≤ 2 km, same date ±1 day (Córdoba) [S57]. Or MCD64A1 burn date ±8 days, ≤ 2 km [S27] | Section 4.3 |
+| P13 | New-ignition rule (for latency) | No reference detection within *r*(lat) in the previous **72 h** | Section 5.4 |
+
+**D. Metrics, baselines and test design**
+
+| ID | Item | Value | Reason |
+|---|---|---|---|
+| P14 | Latency metrics | Detection latency: median (min) of *t*ₚ(first alert) − *t*(first VIIRS) on new ignitions; % of events alerted before first VIIRS. System latency: t(alert sent) − *t*ₚ, p50/p95 | [S9]. 07 owns how system latency is measured end to end |
+| P15 | Headline metrics | Event-level precision, recall, F1; FP/day and FP/day/100,000 km² (Section 5.3); pixel-level PR-AUC (M4) | Sections 5.1–5.3 |
+| P16 | Baselines reported alongside | M1 (FIRMS points); M2 FDC with codes 10, 11, 30, 31 (03's set), also scored with the "high" codes added; INPE 10-min hotspots only if Argentina coverage is confirmed | FDC category comparison as in [S9] (26 vs 6 → 23 vs 9) |
+| P17 | Test set | Held-out **time** (e.g. a full Aug–Oct season not used in training), inside the training region of 08 §1.8 (GOES-East over southern South America). Never put pixels from the same fire in both train and test. Optional: a **US external test set** (WFIGS discovery times [S33]) for one latency check | Splits by fire/time in [S5][S9][S19] |
+| P18 | Stratify results by | Day/night, month, province/ecoregion, latitude band (north of 30°S / 30–45°S / south of 45°S), fire size (VIIRS pixel count) | FDC night recall ≈ 0 [S9]. Detection depends on fire size [S52]. Pixel size grows to the south (02 §2.2) |
+
+**How this applies per milestone:**
+- **M1 (FIRMS passthrough):** the alerts *are* VIIRS points, so score them only with P12 (delayed confirmation), P15 (FP/day) and system latency (P14).
+- **M2 (FDC) and M3 (own classical detector):** full protocol P1–P2 and P5–P18.
+- **M4 (own RF/CatBoost):** P1–P8 for labels, the full protocol for evaluation, compared with M2 and M3 on the same window.
+
+**Acceptance targets (RECOMMENDATION, modest on purpose), for M2 and later:**
+- The pipeline produces the full P14–P18 tables for a 30-day Argentine test window.
 - Event-level precision ≥ 0.5 against VIIRS + delayed confirmation (at least half of the alerts are real).
-- No worse than GOES FDC on event-level F1 over the same window. Beating FDC is a later milestone, as [S9] shows is possible.
-- FP/day is reported. There is no fixed target until the first baseline run shows typical values.
+- M3 and M4 are no worse than M2 (FDC) on event-level F1 over the same window. Beating FDC is the M4 goal, which [S9] shows is possible in the US.
+- FP/day is reported. There is no fixed target until the first M2 run shows typical values.
 
 ---
 
 ## 6. Gaps and open questions
 
 1. **SNMF historical fire database:** the page says it exists (dates, location, area, cause), but I found no download [S43]. **User action:** request it from SNMF or the provinces. This would allow ignition-time latency in Argentina.
-2. **MapBiomas Fuego accuracy:** I did not find the accuracy figures for Argentina Col. 1 (separate "Análisis de precisión" page). Re-check after the 2026-12-11 launch [S38][S39].
-3. **IDECOR export format:** viewer only, so far [S40].
+2. **MapBiomas Fuego accuracy and resolution:** I did not find the accuracy figures for Argentina Col. 1 (separate "Análisis de precisión" page). The fire ATBD PDF [S61] did not render, so "30 m, monthly" rests on [S39]. Re-check after the 2026-12-11 launch [S38][S39].
+3. **Full Disk pixel time over Argentina:** the minutes-after-start table in Section 4.2 is a geometric estimate. Phase 2 should confirm it from an L1b file's time variables, or from NOAA's Mode 6 timeline, before building M4 labels.
 4. **Hall et al. 2023** (GOES-16/17 and Himawari FDC validation, *IJRS* 44(10)) is a key validation paper. Its PDF did not render, so I cite none of its numbers.
 5. **No GOES-over-South-America labeled set exists**, and SmokeViz-style analyst smoke labels do not exist for Argentina (INFERENCE from what I found).
 6. Several pages could not be read (earthdata.nasa.gov FIRMS FAQ and the VIIRS user guide gave 403s; NOAA HMS gave a 403). The VIIRS confidence definitions above come from the Google Earth Engine catalog copy [S44].
-7. TS-SatFire, Next Day Wildfire Spread (Kaggle) and the Pereira Drive folders could not be fully checked for current file sizes. The Drive folder lists its subfolders [S1].
+7. TS-SatFire (license), Next Day Wildfire Spread (size and license; Kaggle pages do not render without a browser), SmokeViz (license), Mesogeos (size) and Pereira per-region zip sizes are still unknown. The Drive folder lists its subfolders [S1].
+8. **Fusioka et al. (IEEE JSTARS 2024, Sentinel-2 benchmark):** still not verified; excluded.
+9. **Brazil:** MapBiomas Fogo Col. 5 GEE asset IDs, license and monthly maps were not verified. INPE burned-area products (AQ1km/AQ30m) were not checked.
+10. **INPE 10-min feed over Argentina:** unconfirmed (see Section 3; 02 gap 3).
+
+---
+
+## Revision log (round 2)
+
+Date 2026-12-11. Targeted edits after judge round 1 and the shared conventions in `research/plan.md`.
+
+- **§5.5 rewritten as the single owner** of matching, clustering, time-window and static-mask parameters, with IDs P1–P18 and how they apply to M1–M4.
+- **Label time window:** added the Full Disk scan timing (north-to-south swaths [S58]; Argentina is reached ≈7–9 min after file start; geometric INFERENCE) and an estimated per-pixel time. Labels now use ±2.5 min on that time; evaluation uses ±5 min. The reasons are in §4.2 step 1.
+- **Spatial radius:** replaced the fixed 5 km with *r* = max(5 km, 1.5 × local ABI N–S pixel), so it matches the 3×3 window in Patagonia.
+- **Static mask default:** ≥16 days/year (same as 03), with ≥10 days as a tuning option.
+- **Vanunu data:** the paper says the data are on Zenodo; the record holds only the model (no license); the repo holds only examples. Added 23 vs 9 with "high" included, night recall "0 / almost 0", and FDC no-buffer false alarms of 26–36% (abstract) vs 21–26% (body). Noted that the model was not tested on Full Disk.
+- **IDECOR:** now WFS/WMS plus downloads; fit "High for Córdoba" [S57].
+- **US:** now an optional external test set, not the training region (08 §1.8). Same for the Australia row.
+- **Pereira:** one count, 146,214 patches / ~192 GB, plus a manual set of 9,044 patches / 12 GB (paper body).
+- **Other additions:** INPE Argentina coverage marked unconfirmed; FIRMS archive 7-day rule; NOAA-20 SAMA rule confirmed [S59]; MapBiomas Fogo Brazil row [S60]; MapBiomas Argentina ATBD listing [S61]; label-build data volume and laptop feasibility (§4.2).
+- New sources S57–S61.
 
 ---
 
@@ -318,3 +387,8 @@ All accessed 2026-12-09.
 - [S54] https://pmc.ncbi.nlm.nih.gov/articles/PMC9151742/ — "California wildfire spread derived using VIIRS satellite observations and an object-based tracking system" — Chen et al. — 2022
 - [S55] https://eogdata.mines.edu/products/vnf/global_gas_flare.html — "Global Gas Flaring (VIIRS Nightfire)" — Earth Observation Group, Colorado School of Mines — n.d.
 - [S56] https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0118432 — "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets" — Saito, Rehmsmeier — 2015-03-04
+- [S57] https://www.idecor.gob.ar/incendios-forestales-y-rurales-en-2025-los-datos-oficiales-del-mapeo-provincial/ — "Incendios forestales y rurales en 2025, los datos oficiales del mapeo provincial" — IDECOR, Gobierno de Córdoba — 2026-02-11 (accessed 2026-12-11)
+- [S58] https://mdpi.com/2072-4292/10/2/177/htm — "From Photons to Pixels: Processing Data from the Advanced Baseline Imager" — Kalluri et al. — 2018 (accessed 2026-12-11)
+- [S59] https://developers.google.com/earth-engine/datasets/catalog/NASA_LANCE_NOAA20_VIIRS_C2 — "VJ114IMGTDL_NRT Daily Raster: VIIRS (NOAA-20) Band 375m Active Fire" — NASA LANCE / Google Earth Engine — n.d. (accessed 2026-12-11)
+- [S60] https://portalamazonia.com/meio-ambiente/relatorio-area-queimada-amazonia/ — "Relatório da OTCA registra menor área queimada na Amazônia brasileira em 41 anos" (MapBiomas Fogo Col. 5) — Portal Amazônia — 2026-08-04 (accessed 2026-12-11)
+- [S61] https://argentina.mapbiomas.org/descargas/documentos-metodologicos-atbd/ — "Documentos metodológicos (ATBD)" (lists "ATBD Fuego Col. 1") — MapBiomas Argentina — n.d. (accessed 2026-12-11)

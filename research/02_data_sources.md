@@ -1,6 +1,7 @@
 # W2: Satellite data sources for wildfire detection over Argentina
 
-**Researcher:** W2 · **Status date:** 2026-12-09 · All sources accessed 2026-12-09 (numbers in square brackets point to [Sources](#sources)).
+**Researcher:** W2 · **Status date:** 2026-12-09, revised 2026-12-11 (round 2, see [Revision log](#revision-log-round-2)) · Sources accessed 2026-12-09 unless marked otherwise (numbers in square brackets point to [Sources](#sources)).
+**This file owns** (per [plan.md](plan.md) "Shared conventions"): satellite status, slots and retirements; pixel size and view angle over Argentina; the product-ID mapping (§1.1). Milestone names M1–M4 follow plan.md. FDC mask codes and thresholds are owned by [03](03_methods_classical.md); hosting and end-to-end latency by [07](07_architecture.md).
 Related files: algorithms, thresholds and minimum detectable fire sizes in [03_methods_classical.md](03_methods_classical.md); ML papers in [04_methods_ml.md](04_methods_ml.md); labeled datasets in [05_datasets.md](05_datasets.md); Python libraries (satpy, goes2go, earthaccess, pystac…) in [06_open_source.md](06_open_source.md); pipeline and push-notification design in [07_architecture.md](07_architecture.md); Argentine agencies (CONAE, SNMF) in [08_regional_context.md](08_regional_context.md).
 
 **Labels:** **[FACT]** stated by the cited source · **[CHECKED]** I verified it myself on 2026-12-09/10 (UTC) with an anonymous HTTP listing of a public bucket or server · **[INFERRED]** my own reasoning or calculation, reasoning given · **[UNVERIFIED]** seen only in a search snippet or on a page I could not open; treat with care.
@@ -9,15 +10,15 @@ Related files: algorithms, thresholds and minimum detectable fire sizes in [03_m
 
 ## 0. TL;DR
 
-1. **Start the alert MVP with NASA FIRMS (VIIRS on NOAA-20 + NOAA-21, 375 m)**: ready-made fire points as CSV through a free API key, ≤3 h latency over Argentina. **Add GOES-19 ABI L2 Fire product (`ABI-L2-FDCF`) from AWS as the second source**: a fire mask for the whole of Argentina every 10 minutes, on a public bucket ~20 s after each scan ends, no account at all. These are the only two sources that are free, current, simple to parse and cover all of Argentina every day.
+1. **M1: start the alert MVP with NASA FIRMS (VIIRS on NOAA-20 + NOAA-21, 375 m)**: ready-made fire points as CSV through a free API key; FIRMS states global data are available "within 3 hours of satellite observation" [29] (provider statement, not measured by me). **M2: add the GOES-19 ABI L2 fire product (`ABI-L2-FDCF`) from AWS as the second source**: a fire mask for the whole of Argentina every 10 minutes, on a public bucket ~20 s after each scan ends, no account at all. These are the only two sources that are free, current, simple to parse and cover all of Argentina every day.
 2. **Changes in 2025–2026 that older tutorials will get wrong:**
    - **GOES-East is GOES-19** (operational since 7 April 2025). GOES-16 distribution was switched off; the `noaa-goes16` fire data end on 2025-04-07 [CHECKED]. GOES-West is GOES-18.
-   - **Suomi-NPP science data delivery ended 2 November 2026, 13:00 UTC** [3, 19] (a NASA forum notice says 1 November [20]). The S-NPP fire product on AWS stops on 2026-11-02 [CHECKED]. FIRMS still lists `VIIRS_SNPP_NRT` as a source [31], but no new data should arrive. Use NOAA-20 and NOAA-21.
+   - **Suomi-NPP science data delivery ended 2 November 2026 at 15:40 UTC, permanently** [55] (13:00 UTC was the time planned in an earlier notice [19]; a NASA forum notice says 1 November [20]). S-NPP is being lowered for reentry through ~12 December 2026 [55]. The S-NPP fire product on AWS stops on 2026-11-02 [CHECKED]. FIRMS still lists `VIIRS_SNPP_NRT` as a source [31], but no new data should arrive. Use NOAA-20 and NOAA-21.
    - **Terra MODIS stopped collecting science data on 1 December 2026**; Terra is powered off in January 2027 [13]. **Aqua MODIS** still works but is drifting to later overpass times and was projected (December 2025) to end science in **September 2027** [14, 15]. Do not build anything new on MODIS.
    - **Sentinel-3C** launched on 15 September 2026 and will replace Sentinel-3A [38]. **Sentinel-2A**'s extra "extension campaign" runs until 31 December 2026 [41].
 3. **Only GOES-East sees Argentina well from geostationary orbit.** From 75.2°W, Argentina is seen at 31–63° viewing angle: ~5 km² pixels in the north, ~10 km² in Tierra del Fuego [INFERRED, §2.2]. Meteosat/MTG (0°), Himawari (140.7°E) and GOES-West (137.2°W) see Argentina at >70° or not at all.
 4. **Polar orbiters** (VIIRS, Sentinel-3 SLSTR, Sentinel-2, Landsat) see much smaller fires but only a few times per day (VIIRS, SLSTR) or every few days (Sentinel-2, Landsat). Use them to **confirm** GOES detections and to build **training labels**.
-5. Every recommended source is free, needs at most a free account, and allows commercial reuse (NOAA/NASA/USGS: no restrictions, attribution requested; Copernicus: free, full and open with a fixed attribution line).
+5. Every recommended source is free, needs at most a free account, and its **data license** allows commercial reuse (NOAA/NASA/USGS: no restrictions, attribution requested; Copernicus: free, full and open with a fixed attribution line). This is about the data, not the platforms: **Google Earth Engine's free tier is for noncommercial use**, so a later paid alert service would need to get the same NOAA data from AWS/GCP instead (EE platform terms and quotas: [07](07_architecture.md), [06](06_open_source.md)).
 
 ---
 
@@ -35,10 +36,29 @@ Related files: algorithms, thresholds and minimum detectable fire sizes in [03_m
 | **Swath** | Width of the strip a polar orbiter images in one pass. |
 | **L1b / L2 / L3** | Processing levels. **L1b** = calibrated measurements per band (the "raw images"). **L2** = a derived product per pixel, e.g. a fire mask. **L3** = gridded and/or combined over time. For the MVP use **L2 fire products**; for your own detector later use **L1b**. |
 | **Latency** | Time from the satellite seeing the scene to the file being downloadable. |
-| **NRT / RT / URT** | NASA terms: near-real-time (≤3 h), real-time (~20–60 min), ultra-real-time (<60 s). RT and URT come from US direct-broadcast antennas and **do not cover Argentina** [31, 35]. |
+| **NRT / RT / URT** | NASA terms: near-real-time (≤3 h), real-time (20–30 min), ultra-real-time (<60 s). RT and URT come from US direct-broadcast antennas and **do not cover Argentina** [31, 35]. |
 | **NetCDF / HDF4 / HDF5** | Self-describing scientific file formats that hold several arrays (bands, masks, latitude/longitude) plus metadata. GOES and NOAA VIIRS products are NetCDF-4; MODIS is HDF4 [17]; NASA VIIRS fire is HDF-EOS5 [22]. Python reads them with `xarray`/`netCDF4`/`h5py` ([06](06_open_source.md)). |
 | **GeoTIFF / COG** | An image file with map coordinates embedded. A Cloud-Optimised GeoTIFF (COG) can be read partially over HTTP, which helps with 8 GB of RAM. |
 | **FRP (fire radiative power)** | Power radiated by the fire in megawatts (MW), estimated from the 3.9 µm signal. A proxy for fire intensity. |
+| **Operational production vs Provisional/Full maturity** | Two different things. *Operational* = the satellite is NOAA's official GOES-East and its products flow to users routinely (GOES-19: declared 4 Apr 2025 [3], operational data from 7 Apr 2025 [8]). *Maturity* (Beta → Provisional → Full) = how far the product's **validation** has got. GOES-19's fire product reached **Provisional** maturity on 5 Mar 2025 [56]; GOES-18's reached **Full** on 4 Jan 2025 [7]. So GOES-19 fire data are operational but still Provisional. |
+
+### 1.1 Product-ID mapping (the names other files should use)
+
+Different agencies give the same fire data different names. Other files link here instead of repeating this.
+
+**GOES fire product, one name:** use **`ABI-L2-FDCF`** ("GOES FDC, full disk"). Aliases that mean the same product: FDC, FDCA, FHS, "Fire/Hot Spot Characterization" [7], "Fire Detection and Characterization" (title of the GOES-19 ReadMe [56]), "ABI L2 Fire product". Siblings: `ABI-L2-FDCC` (CONUS, US only), `ABI-L2-FDCM` (files `FDCM1`/`FDCM2`, mesoscale boxes) [CHECKED, 4]. Earth Engine: `NOAA/GOES/19/FDCF` [8]. File names: `OR_ABI-L2-FDCF-M6_G19_s…_e…_c….nc` [CHECKED, 4]. INPE labels the same detections `GOES-19` [CHECKED, 60].
+
+**Polar-orbiting fire products, by satellite** (FIRMS = API `SOURCE` name [31]; CSV = FIRMS key-free regional file and its `satellite` column [CHECKED, 59]; NASA = LANCE NRT and science products; NOAA = Enterprise fire EDR on AWS [25, 26]):
+
+| Satellite (other name) | FIRMS API `SOURCE` | FIRMS regional CSV (`satellite` value) | NASA NRT product | NASA science product | NOAA product on AWS | INPE `satelite` value [60] | Status Dec 2026 |
+|---|---|---|---|---|---|---|---|
+| **NOAA-21** (JPSS-2) | `VIIRS_NOAA21_NRT` | `noaa-21-viirs-c2/csv/J2_VIIRS_C2_<Region>_24h.csv` (`N21`) | `VJ214IMGTDL_NRT` [UNVERIFIED: catalogue snippet] | `VJ214IMG` (375 m), `VJ214` (750 m) [23] | `VIIRS_EFIRE_VIIRSI_EDR` in `noaa-nesdis-n21-pds` | `NOAA-21` | **primary** [55] |
+| **NOAA-20** (JPSS-1) | `VIIRS_NOAA20_NRT` | `noaa-20-viirs-c2/csv/J1_VIIRS_C2_<Region>_24h.csv` (`N20`) | `VJ114IMGTDL_NRT` [28] | `VJ114IMG`, `VJ114` [22] | `VIIRS_EFIRE_VIIRSI_EDR` in `noaa-nesdis-n20-pds` | `NOAA-20` | **secondary** [55] |
+| Suomi-NPP | `VIIRS_SNPP_NRT`, `VIIRS_SNPP_SP` | — (not checked) | `VNP14IMGTDL_NRT` (name by analogy) | `VNP14IMG`, `VNP14` [22] | same folder in `noaa-nesdis-snpp-pds` (ends 2026-11-02) [CHECKED, 27] | — | **ended 2 Nov 2026**; archive only |
+| Aqua (MODIS) | `MODIS_NRT`, `MODIS_SP` | — | `MCD14DL` (NRT text, link on [29]) | `MYD14` [17]; archive `MCD14ML` [17] | — | `AQUA_M-T`, `AQUA_M-M` | until ~Sep 2027 [14] |
+| Terra (MODIS) | inside `MODIS_*` | — | — | `MOD14` [17] | — | — | **ended 1 Dec 2026** [13] |
+
+Earth Engine copy of NOAA-20 NRT: `NASA/LANCE/NOAA20_VIIRS/C2` [28]. Names in this table are the ones Phase 2 should use.
 
 ---
 
@@ -50,7 +70,7 @@ Related files: algorithms, thresholds and minimum detectable fire sizes in [03_m
 |---|---|---|---|---|
 | GOES-East | **GOES-19** (ABI) | 75.2°W | Operational East [1]; operational data production since 7 Apr 2025 [8] | **Yes (31–63° view angle)** |
 | GOES-West | **GOES-18** (ABI) | 137.2°W | Operational West [1] | No (80–85° view angle) [INFERRED, §2.2] |
-| Backups | GOES-16, GOES-17 | storage (GOES-16 → 104.7°W) | On-orbit backups [1]; GOES-16 data distribution turned off after the GOES-19 switch [3] | — |
+| Backups | GOES-16, GOES-17 | storage (GOES-16 "will drift to the storage location at 104.7°W" [3]) | On-orbit backups [1]; GOES-16 data distribution turned off after the GOES-19 switch [3] | — |
 | 0° | Meteosat-12 (MTG-I1, FCI) + Meteosat SEVIRI | 0° | Meteosat-12 fully operational since 4 Dec 2024 [10] | No (71–86° view angle) [INFERRED] |
 | 140.7°E | Himawari-9 (AHI) | 140.7°E | — | No: Argentina is ~146° of longitude away, beyond the visible disk [INFERRED, geometry] |
 | South America own GEO imager | none | — | Neither INPE nor CONAE operates a geostationary imager [INFERRED: none found; see [08](08_regional_context.md)] | — |
@@ -117,16 +137,16 @@ Cross-check: NOAA/CIMSS Next-Generation Fire System alerts for US fires seen by 
 
 The bucket also holds `ABI-L2-ACMF` (cloud mask), `ABI-L2-LSTF` (land surface temperature), `ABI-L2-ADPF` (aerosol/smoke detection) and `ABI-L2-CMIPF`/`MCMIPF` (ready-made brightness temperatures for all bands) — useful extra features later [CHECKED, top-level listing].
 
-**Argentina crop [INFERRED].** Argentina's bounding box (~21.8–55.1°S, 53.6–73.6°W) is under ~10% of the full-disk pixels. Files are whole NetCDF objects, so you download the full disk and crop in memory:
+**Argentina crop [INFERRED, my calculation; inputs CHECKED].** Argentina's bounding box (~21.8–55.1°S, 53.6–73.6°W) is a window of about **1,010 columns × 1,255 rows** on the 2 km full-disk grid, i.e. **~4.3% of the 5,424 × 5,424 pixels** (columns ≈ 2,753–3,762, rows ≈ 3,857–5,112, counted from 0 at the top-left). Method: the standard GOES fixed-grid projection, with the constants read from the projection attributes of a real GOES-19 FDCF file (`s20263440400205`): semi-major axis 6,378,137 m, semi-minor axis 6,356,752.31414 m, perspective-point height 35,786,023 m, projection origin −75.0°, x/y scale ±5.6 × 10⁻⁵ rad and offsets ∓0.151844 rad [CHECKED, 4]. The judge's independent calculation gave the same window (round 1, C14). The box also contains parts of Chile, Bolivia, Paraguay, Uruguay and Brazil, so Argentina itself is fewer pixels. Files are whole NetCDF objects, so the simplest route is to download the full disk and crop in memory (partial-read options are for [07](07_architecture.md)):
 - **Fire product only:** ~275 MB/day downloaded, a few MB/day kept. Each 1.9 MB file opens easily in 8 GB RAM.
-- **Own detector on L1b bands 7 + 14 (+6 by day):** ~7–10 GB/day downloaded, ~1 GB/day kept after cropping. One full-disk 2 km band is 5424 × 5424 ≈ 29 M pixels (~120 MB as float32): fine one band at a time.
+- **Own detector on L1b bands 7 + 14 (+6 by day):** ~7–10 GB/day downloaded (~210–300 GB/month), ~0.3–0.4 GB/day kept after cropping to the ~4.3% window (see §6 Step 3 for why to sample days instead). One full-disk 2 km band is 5424 × 5424 ≈ 29 M pixels (~120 MB as float32): fine one band at a time.
 
 **What is inside the fire file and how to read the mask [7, 8].**
 - Variables: **Mask**, **Power** (FRP, MW), **Temp** (fire temperature, K), **Area** (fire area, m²), **DQF** (data quality flag).
-- Mask codes: 10 processed fire, 11 saturated, 12 cloud-contaminated, 13 high probability, 14 medium, 15 low. **30–35 = the same classes "temporally filtered"**, i.e. a fire was also seen in the same pixel within the last 12 h [7].
-- NOAA recommends **codes 10, 11, 30, 31** for users with low tolerance for false alarms [7].
-- Known issues that matter for Argentina [7]: false alarms from water clouds "usually … at higher latitudes" (Patagonia); solar-power plants; bare ground next to vegetation; **missing rectangular output blocks "most often observed in South America"** when large areas have band 7 − band 14 differences > 10 K; locations **not terrain-corrected**, so Andean fires appear offset.
-- Maturity: GOES-18 fire product reached **Full Validation** on 4 Jan 2025 [7]. GOES-19 reached **Provisional** maturity in March 2025 according to a NOAA ReadMe I could only see as a search snippet (its host `noaasis.noaa.gov` did not resolve) [UNVERIFIED]. NOAA's rule is Full maturity after ~2 years of provisional/operational use with no major anomalies [7], so GOES-19 should reach Full around 2027 [INFERRED].
+- Mask codes: 10 processed fire, 11 saturated, 12 cloud-contaminated, 13 high probability, 14 medium, 15 low. **30–35 = the same classes "temporally filtered"**, i.e. a fire was also seen within ±1 pixel in the last 12 h [7, 56]. Which codes to alert on is owned by [03](03_methods_classical.md) (summary: NOAA recommends **10, 11, 30, 31** for users with low tolerance for false alarms [7]).
+- **GOES-19 caveat [56]:** the GOES-19 ReadMe says the temporal filtering "is not functioning as designed and only considers the fire pixels of each scan mode separately", so codes 30–35 "should be treated the same as other fire pixels". In practice, for GOES-19 a code 30/31 does not by itself prove the fire was seen before; keep your own persistence check (rule owned by [07](07_architecture.md) §1.4).
+- Known issues that matter for Argentina. The GOES-18 ReadMe [7] lists two **separate** gap problems: (a) blocks are missing because processing takes too long where large areas have band 7 − band 14 differences > 10 K, "most often observed in South America" (its item 6); (b) random rectangular gaps caused by upstream L1b problems (its item 7; also item 1 in the GOES-19 ReadMe [56]). Other issues [7, 56]: false alarms from water clouds, "usually … at higher latitudes" (Patagonia) and at high solar zenith angles; surface heterogeneity (bare ground next to vegetation, power-plant cooling lakes, urban areas, coastlines), recurring in the same places; band 7/14 co-registration errors that make false alarms follow geographic features by day; locations **not terrain-corrected**, so Andean fires appear offset.
+- Maturity: GOES-18 fire product reached **Full Validation** on 4 Jan 2025 [7]. **GOES-19 reached Provisional maturity on 5 Mar 2025** (ReadMe dated 6 Mar 2025, the newest GOES-19 fire ReadMe I found) [56]. NOAA's rule is Full maturity after ~2 years of provisional/operational use with no major anomalies [7], so GOES-19 should reach Full around 2027 [INFERRED]. See the glossary for "Provisional" vs "operational".
 
 **Verdict.** Best latency of any free source for Argentina, no account, small files. Weaknesses: coarse pixels (misses small fires), more false alarms than VIIRS, data gaps and offsets over Patagonia and the Andes.
 
@@ -154,7 +174,7 @@ Himawari's AHI fire products (e.g. JAXA wildfire product, FRP-PIXEL in FIRMS [34
 
 ### 3.1 VIIRS on NOAA-20 and NOAA-21 (and the end of Suomi-NPP)
 
-**Status.** NOAA tells users to switch to **NOAA-21 (primary) and NOAA-20 (secondary)** after S-NPP delivery ended on 2 Nov 2026 13:00 UTC; the cessation is permanent and covers VIIRS and direct broadcast [19]. A NASA/LP DAAC forum notice gives 1 Nov 2026 13:00 UTC and says existing S-NPP collections stay in the LAADS archive for now; NASA notes the three VIIRS units pass within ~50 min of each other, so losing S-NPP "is expected to have little effect on daily coverage" [20]. On AWS the S-NPP fire folder ends at `2026/11/02` while NOAA-21 is current to the hour [CHECKED, 26, 27].
+**Status.** NOAA tells users to switch to **NOAA-21 (primary) and NOAA-20 (secondary)**. S-NPP delivery ended on **2 Nov 2026 at 15:40 UTC** ("took effect today at 15:40 UTC", NOAA Update #4, issued 18:00 UTC), and the outage is "Permanent"; 13:00 UTC was the time planned in Update #2 and was moved in Updates #3/#4 [55]. The cessation covers VIIRS and direct broadcast [19, 55]. From 1 Dec 2026 S-NPP is lowered in steps until about 12 Dec for reentry over the South Pacific [55]. A NASA/LP DAAC forum notice gives 1 Nov 2026 13:00 UTC and says existing S-NPP collections stay in the LAADS archive for now; NASA notes the three VIIRS units pass within ~50 min of each other, so losing S-NPP "is expected to have little effect on daily coverage" [20]. On AWS the S-NPP fire folder ends at `2026/11/02` while NOAA-21 is current to the hour [CHECKED, 26, 27].
 
 **Bands used for fire [21, 22].**
 
@@ -179,13 +199,13 @@ NASA's 375 m product uses I1–I5 plus M13; the 750 m product uses M5, M7, M11, 
 |---|---|---|---|---|---|
 | `VJ114IMG` (NOAA-20), `VJ214IMG` (NOAA-21), `VNP14IMG` (S-NPP, ended) | NASA Land SIPS, Collection 2 (`.002`) | 375 m | 6 min | HDF-EOS5 / NetCDF-4 | LAADS DAAC, Earthdata (free Earthdata Login) [22, 23] |
 | `VJ114`, `VNP14` | NASA | 750 m | 6 min | same | same [22] |
-| `*_NRT` versions (e.g. `VJ114IMG_NRT`) | NASA LANCE | 375/750 m | 6 min | same | LANCE, ≤3 h [36] |
+| `*_NRT` versions (e.g. `VJ114IMGTDL_NRT`; see §1.1) | NASA LANCE | 375/750 m | 6 min | same | LANCE, "within 3 hours" [29] |
 | **FIRMS points** `VIIRS_NOAA20_NRT`, `VIIRS_NOAA21_NRT` | NASA FIRMS | 375 m | per detection | **CSV / SHP / KML / JSON** | FIRMS API (§4.1) [31] |
 | `EFIRE-VIIRSI` (NOAA Enterprise I-band active fire EDR, v1r3) | NOAA NESDIS | 375 m | ~85 s | NetCDF-4 | AWS `noaa-nesdis-n21-pds/VIIRS_EFIRE_VIIRSI_EDR/YYYY/MM/DD/`, `noaa-nesdis-n20-pds/...` [CHECKED, 25] |
 | M-band active fire (NOAA, 750 m, operational in NDE since 15 Mar 2016) | NOAA | 750 m | swath | NetCDF | NOAA CLASS [24] |
 | `NASA/LANCE/NOAA20_VIIRS/C2` | Earth Engine (from FIRMS) | 375 m raster | daily | EE image | data 2023-10-08 → 2026-12-08 when checked; bands `Bright_ti4`, `Bright_ti5`, `frp`, `confidence`, `DayNight` [28]. No NOAA-21 collection found. |
 
-**NOAA's own VIIRS fire files on AWS [CHECKED, 25].** Bucket `noaa-nesdis-n21-pds` (and `-n20-`, `-snpp-`), region `us-east-1`, anonymous; SNS topic `arn:aws:sns:us-east-1:709902155096:NewNOAA21Object`. On 2026-12-09 there were ~1,000 fire granules for the day, 0.5–1.4 MB each; the granule observed 23:36:10–23:37:33 UTC was on S3 at 23:53:45 UTC → **~15–20 min latency**, much faster than FIRMS NRT. Since 14 Sept 2026 some JPSS products on AWS keep only a **90-day rolling archive** [25] — download what you need for training. NOAA STAR labels its fire pages "experimental use only" [24].
+**NOAA's own VIIRS fire files on AWS [CHECKED, 25].** Bucket `noaa-nesdis-n21-pds` (and `-n20-`, `-snpp-`), region `us-east-1`, anonymous; SNS topic `arn:aws:sns:us-east-1:709902155096:NewNOAA21Object`. On 2026-12-09 there were ~1,000 fire granules for the day, 0.5–1.4 MB each; the granule observed 23:36:10–23:37:33 UTC was on S3 at 23:53:45 UTC → **~15–20 min latency**, much faster than FIRMS NRT. **Archive retention:** since 14 Sep 2026 "a subset" of JPSS products on AWS has a 90-day rolling retention, but the registry explicitly **exempts the fire product `VIIRS_EFIRE_VIIRSI_EDR`** and the VIIRS I1–I5 SDRs (plus `VIIRS-IMG-GEO-TC`, DNB, ATMS and CrIS SDRs), which are "provided continually"; the registry does not name the products that *are* subject to the 90-day rule, and says the exempt list "may change over time" [25, re-read 2026-12-11]. So the fire EDR and the I-band inputs for your own detector stay available. NOAA STAR labels its fire pages "experimental use only" [24].
 
 **Volumes [INFERRED].** FIRMS CSV for Argentina: from a few KB to ~1 MB per day even in peak season (one ~150-byte row per fire pixel). NOAA EFIRE: ~1 GB/day globally; an Argentina subset is ~15–30 granules/day ≈ 20–40 MB/day. L1b I4+I5 swaths for Argentina would be a few GB/day — only needed for your own detector.
 
@@ -204,7 +224,8 @@ NASA's 375 m product uses I1–I5 plus M13; the 750 m product uses M5, M7, M11, 
 - **Bands [37]:** S7 3.742 µm (1 km), S8 10.854 µm (1 km), S9 12.02 µm (1 km); **F1** (3.742 µm) and **F2** (10.854 µm) are fire channels with extended dynamic range (F1 used where S7 saturates above 311 K); S5/S6 SWIR (1.6/2.25 µm, 500 m).
 - **Fire product `SL_2_FRP`:** fire detections and FRP on the 1 km grid, plus a SWIR-based file on the 500 m grid (SWIR detection at night only); global, land and water; **NRT version produced by EUMETSAT, delivered < 3 h after acquisition**; NTC version by ESA; NetCDF files (`FRP_in.nc`, …) [37]. A EUMETSAT notice describes the NRT FRP as "preliminary operational" and mostly a night-time product [UNVERIFIED: notice PDF returned 404].
 - **Access:** Copernicus Data Space Ecosystem (free account; free tier 4 concurrent downloads, 20 MB/s, 12 TB per rolling 30 days; Sentinel Hub 10,000 processing units/month) [43]; EUMETSAT Data Store (free account). **License:** free, full and open; credit "Copernicus Sentinel data [Year]" or "Contains modified Copernicus Sentinel data [Year]" [44].
-- **Use here:** a third independent fire source at ~1 km with a mid-morning (~10:00) and late-evening overpass, complementing VIIRS's ~13:30/01:30 [INFERRED from orbit design; crossing time not verified this session]. Useful for cross-confirmation and labels, not first priority.
+- **Orbit and revisit [57]:** sun-synchronous, 814.5 km, descending equator crossing at **10:00 mean local solar time** (so a ~10:00 day pass and a ~22:00 night pass); SLSTR nadir swath ~1,400 km (oblique ~740 km); revisit at the equator 1.9 days with one satellite and **0.9 days with two** (3A + 3B). At Argentine latitudes swaths overlap more, so expect roughly one look per day from the pair, day or night [INFERRED from [57]].
+- **Use here:** a third independent fire source at ~1 km with a mid-morning and late-evening overpass, complementing VIIRS's ~13:30/01:30. Useful for cross-confirmation and labels, not first priority.
 
 ### 3.4 Sentinel-2 MSI (Copernicus)
 
@@ -220,6 +241,7 @@ NASA's 375 m product uses I1–I5 plus M13; the 750 m product uses M5, M7, M11, 
 
 - **Landsat 9** (launched 2021, 705 km, 16-day repeat, ~10:12 crossing) flies 8 days offset from **Landsat 8** → **8-day combined revisit** [45]. Bands: 6 (SWIR1 1.57–1.65 µm, 30 m), 7 (SWIR2 2.11–2.29 µm, 30 m), 10/11 (TIR 10.6–11.19 / 11.5–12.51 µm, 100 m) [45].
 - **FIRMS Landsat fire points (`LANDSAT_NRT`) are "US/Canada only"** [31] — not available for Argentina.
+- **Latency:** USGS says Level-1 products are available "4 to 6 hours after acquisition" for Landsat 8 and 9 (Real-Time tier; reprocessed into Tier 1/2 after 3–10 days) [58]. Same figure as [07](07_architecture.md).
 - **Access:** USGS EarthExplorer (free account; data free, no restrictions, credit requested [46]); AWS `usgs-landsat` is **Requester Pays** (you pay AWS transfer; us-west-2) [46] — avoid on a zero budget; Earth Engine and Microsoft Planetary Computer have free copies (not verified this session; see [06](06_open_source.md)).
 - **Future:** "Landsat Next" was restructured; NASA released a **Landsat 10** spacecraft RFP on 14 July 2026 with launch readiness **no later than December 2031** and award expected 30 Dec 2026 [47]. Nothing new before ~2032.
 - **Use here:** like Sentinel-2: training labels and validation, not alerts.
@@ -244,18 +266,19 @@ NASA's 375 m product uses I1–I5 plus M13; the 750 m product uses M5, M7, M11, 
 - **Sources in the API (`SOURCE` values)** [31]: `VIIRS_NOAA21_NRT`, `VIIRS_NOAA20_NRT`, `VIIRS_SNPP_NRT` (**no new data after 2 Nov 2026**), `MODIS_NRT` (**Aqua only after 1 Dec 2026**), standard-processing `*_SP` versions for history, and `LANDSAT_NRT` (US/Canada only).
 - **Endpoint** [31]: `https://firms.modaps.eosdis.nasa.gov/api/area/csv/[MAP_KEY]/[SOURCE]/[west,south,east,north]/[DAY_RANGE]` with optional `/[YYYY-MM-DD]`; `DAY_RANGE` 1–5. Argentina box ≈ `-73.6,-55.1,-53.6,-21.8` [INFERRED from Argentina's extent]. The `country` and `countries` endpoints were marked "currently unavailable" on 2026-12-09 [30] — use the bounding box.
 - **MAP_KEY:** free, by e-mail; **5,000 transactions per 10 minutes**; multi-day requests count as several transactions; higher limits on request [32]. Polling every 5–10 minutes uses a tiny fraction of the limit [INFERRED].
-- **Latency for Argentina:** NRT, "within 3 hours of satellite observation" [29, 36]. RT (20–30 min) and URT (<60 s) come from US antennas (Wisconsin, Virginia, Puerto Rico, Hawaii, California) and do not cover Argentina [35]; RT/URT records are removed after 6 h or when NRT arrives [31].
+- **Key-free regional files (simplest v0 / M1 test) [CHECKED, 59]:** `https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-21-viirs-c2/csv/J2_VIIRS_C2_South_America_24h.csv` and `.../noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_America_24h.csv` download with no MAP_KEY. On 2026-12-11 05:31 UTC they were ~0.6 MB each (~7,300–7,700 rows for South America), columns `latitude,longitude,bright_ti4,scan,track,acq_date,acq_time,satellite,confidence,version,bright_ti5,frp,daynight`, `version` = `2.0NRT`; ~170 rows per satellite fell inside the Argentina bounding box (December, a low season). HTTP `Last-Modified` was 04:41–04:43 UTC; the rows actually spanned ~40 h (03:04 UTC on 9 Dec to 19:27 UTC on 10 Dec), so "24h" is approximate. **Refresh cadence is not stated** on any page I could open; poll the `Last-Modified` header.
+- **Latency for Argentina:** NRT. The FIRMS home page (re-read 2026-12-11) states "Globally these data are available within 3 hours of satellite observation" [29]; the 2022 LANCE one-pager says the same [36]. Label: **provider statement, not measured** (same label as [07](07_architecture.md)). The FIRMS FAQ and LANCE pages on earthdata.nasa.gov still return HTTP 403 to my fetches. Indirect evidence: INPE's 10-min feed publishes NOAA-20/21 points 2.3–3.8 h after observation (§4.6), consistent with a ~3 h NRT chain [INFERRED]. RT (20–30 min) and URT (<60 s) come from US antennas (Wisconsin, Virginia, Puerto Rico, Hawaii, California) and do not cover Argentina [35]; RT/URT records are removed after 6 h or when NRT arrives [31].
 - **Geostationary in FIRMS:** a provisional "Filtered Geostationary" map layer (GOES FDC, Meteosat and Himawari FRP-PIXEL), ~30 min latency, high-confidence detections only [34]. Not listed among API sources [31]. Use the AWS GOES files directly instead.
 - **Other recent FIRMS additions:** static thermal anomalies layer (Feb 2025) to help separate vegetation fires from industrial heat sources; VIIRS global burned area (Sep 2025) [33] — both useful as filters/labels.
 - **Cost / license:** free; NASA open data; follow LANCE citation/disclaimer guidance [28, 32].
 
 ### 4.2 GOES ABI L2 Fire/Hot Spot Characterization (FDC/FHS)
 
-Covered in §2.2: product `ABI-L2-FDCF` on `noaa-goes19` / `gcp-public-data-goes-19` / EE `NOAA/GOES/19/FDCF`; 2 km, 10 min, NetCDF, ~1.9 MB/file; latency ≈ 20 s after scan end; use mask codes 10, 11, 30, 31 [3, 7, 8, CHECKED].
+Covered in §2.2 (aliases in §1.1): product `ABI-L2-FDCF` on `noaa-goes19` / `gcp-public-data-goes-19` / EE `NOAA/GOES/19/FDCF`; 2 km, 10 min, NetCDF, ~1.9 MB/file; latency ≈ 20 s after scan end; mask codes 10, 11, 30, 31 (owned by [03](03_methods_classical.md); GOES-19 temporal-filter caveat in §2.2) [3, 7, 8, 56, CHECKED].
 
 ### 4.3 VIIRS active fire (375 m and 750 m)
 
-Covered in §3.1. Fastest free VIIRS route for Argentina: **NOAA EFIRE on AWS (~15–20 min)**; simplest: **FIRMS CSV (≤3 h)**; archive/research: NASA `VJ114IMG`/`VJ214IMG` on LAADS.
+Covered in §3.1 (IDs in §1.1). Fastest free VIIRS route for Argentina: **NOAA EFIRE on AWS (~15–20 min, exempt from the 90-day retention)**; simplest: **FIRMS CSV ("within 3 hours" [29])**; archive/research: NASA `VJ114IMG`/`VJ214IMG` on LAADS.
 
 ### 4.4 MODIS MOD14/MYD14
 
@@ -268,14 +291,16 @@ Covered in §3.3. NRT < 3 h, 1 km, Copernicus Data Space / EUMETSAT [37, 43].
 ### 4.6 INPE Programa Queimadas (Brazil)
 
 - **10-minute CSV feed [CHECKED, 52]:** `https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/10min/` holds files `focos_10min_YYYYMMDD_HHMM.csv` (columns `lat,lon,satelite,data`), one every 10 min, ~4 KB each, no login. A sample file (2026-12-09 23:40 UTC) contained **GOES-19** and **MSG-03** (Meteosat) detections for South America, observed at 23:15–23:20 UTC and published ~20 min later. Sibling folders `diario/`, `mensal/`, `anual/` hold daily/monthly/yearly files.
-- The sample contained no points south of 22°S, so I could not confirm that the 10-min feed covers Argentina [CHECKED for one file only; open question].
+- **Argentina coverage: confirmed (gap 3 settled) [CHECKED, 52, 60].** All 144 10-min files of 2026-12-10 (12,523 points) contained 171 points south of 22°S, reaching 40.7°S; 166 of them fall inside the Argentina box. The first sample file simply had no Argentine fires. The daily South America file for the same day (`diario/America_Sul/focos_diario_20261210.csv`, with extra columns `municipio,estado,pais,…,bioma,frp`) lists **157 points with `pais` = Argentina** (GOES-19 72, NOAA-21 48, NOAA-20 34, Aqua 3), from Jujuy (79), Entre Ríos, Chaco, San Juan, Corrientes, Río Negro, Neuquén and others, between 22.8°S and 40.7°S.
+- **Satellites in the 10-min feed (2026-12-10):** GOES-19, **NOAA-20 and NOAA-21** (as [05](05_datasets.md) found), Aqua MODIS (`AQUA_M-T`, `AQUA_M-M`), METOP-B/C and MSG-03. Which satellites appear depends on the time of day, which explains why my first sample had only GOES-19 and MSG-03.
+- **Delay in the feed [INFERRED: file-name time − observation time, 2026-12-10]:** GOES-19 ~20 min (median); MSG-03 ~25 min; Aqua ~1–1.5 h; METOP ~1.7–2 h; NOAA-21 2.3–3.4 h; NOAA-20 2.9–3.8 h. So INPE is fast for GOES only; for VIIRS it is slower than NOAA EFIRE on AWS (§3.1).
 - **Cost/terms:** INPE states all its fire data and services are free to anyone [53]; no explicit dataset license found (the gov.br footer license CC BY-ND 3.0 applies to the website text, not necessarily to the data) [53] — check before commercial reuse.
 - INPE's "reference satellite" for long-term statistics was Aqua MODIS; secondary sources say INPE chose Suomi-NPP VIIRS as successor [UNVERIFIED], which itself ended in Nov 2026 — INPE's current reference is an open question for [08](08_regional_context.md).
-- **Use here:** a free, pre-filtered second opinion on GOES detections over northern Argentina; also a South-American-tuned example of how an agency filters GOES fire points.
+- **Use here:** a free, pre-filtered second opinion on GOES detections over Argentina (now confirmed down to at least 40.7°S), already tagged with Argentine province names in the daily files; also a South-American-tuned example of how an agency filters GOES fire points. One day checked; how far south INPE's GOES filtering reaches in Patagonia in summer is still untested.
 
 ### 4.7 CONAE (Argentina)
 
-CONAE's **"Consultas Interactivas: Incendios"** catalogue [54] serves hotspots (and burned areas) from Aqua/Terra MODIS and NOAA-20/S-NPP VIIRS, filterable by Argentine province/department, date and confidence, exportable as **CSV or Shapefile**; registration link present; the latest hotspot on 2026-12-09 was dated 09/12/2026 [54]. NOAA-21 is not listed as a source, and two of the four listed sources (Terra, S-NPP) have just ended [INFERRED from §3]. A search snippet says CONAE's VIIRS product is based on NASA FIRMS and is NRT within 3 h [UNVERIFIED: user manual PDF could not be parsed]. **Use here:** a local cross-check and a source of province/department-tagged historical labels; see [08](08_regional_context.md).
+CONAE's **"Consultas Interactivas: Incendios"** catalogue [54] serves hotspots (and burned areas) from Aqua/Terra MODIS and NOAA-20/S-NPP VIIRS, filterable by Argentine province/department, date and confidence, exportable as **CSV or Shapefile**; registration link present; the latest hotspot on 2026-12-09 was dated 09/12/2026 [54]. NOAA-21 is not listed as a source, and two of the four listed sources (Terra, S-NPP) have just ended [INFERRED from §3]. A search snippet says CONAE's VIIRS product is based on NASA FIRMS and is NRT within 3 h [UNVERIFIED: user manual PDF could not be parsed]. **Terms:** the catalogue page states no license; registration requires ticking "Acepto los Términos y Condiciones", but the linked PDF (`registro.conae.gov.ar/docs/TERMINOS_Y_CONDICIONES_.pdf`) returned HTTP 404 on 2026-12-11 [61]. License therefore unknown; ask `atencion.usuario@conae.gov.ar` before republishing CONAE data. **Use here:** a local cross-check and a source of province/department-tagged historical labels; see [08](08_regional_context.md).
 
 ### 4.8 EUMETSAT LSA SAF FRP-PIXEL
 
@@ -292,13 +317,13 @@ Latency = capture → downloadable file. "Looks/day" = how often a given point i
 | **GOES-19 ABI** | 2–2.2 × 2.4–4.7 km (5–10 km²) | 144 | B7 3.9, B14 11.2, B6 2.2, B5 1.6 µm | **≤10 min** (≈20 s after scan end) [CHECKED] | `ABI-L2-FDCF` (mask, FRP) | AWS `noaa-goes19`, GCP mirror, EE `NOAA/GOES/19/FDCF` | **none** | free; open, attribution requested [3] | NetCDF-4 | ~275 MB (fire) / ~7–10 GB (L1b B6+7+14) | GOES-19 East since 7 Apr 2025; G19 fire product Provisional |
 | GOES-18 ABI | 14–50 km² | 144 | same | same | same | `noaa-goes18` | none | free | NetCDF | — | not useful for Argentina |
 | Meteosat-12 FCI / SEVIRI (LSA SAF) | 15–80 km² | 96–144 | 3.8, 10.5 µm | ~20–45 min | `MTFRPPIXEL` (demo) | LSA SAF | free registration | CC BY 4.0 | HDF5/NetCDF | — | not useful for Argentina |
-| **VIIRS NOAA-20 + NOAA-21** | 0.375 km (≤0.8 km at edge) | ~4 | I4 3.74, I5 11.45, M13 4.05 µm | FIRMS NRT ≤3 h; NOAA EFIRE on AWS ~15–20 min [CHECKED] | FIRMS CSV; `VJ114IMG`/`VJ214IMG`; NOAA EFIRE | FIRMS API; AWS `noaa-nesdis-n2x-pds`; LAADS; EE (NOAA-20) | MAP_KEY (FIRMS), Earthdata Login (LAADS), none (AWS) | free; open | CSV / NetCDF / HDF5 | <1 MB (FIRMS); ~20–40 MB (EFIRE) | **S-NPP ended 2 Nov 2026**; NOAA-21 primary |
+| **VIIRS NOAA-20 + NOAA-21** | 0.375 km (≤0.8 km at edge) | ~4 | I4 3.74, I5 11.45, M13 4.05 µm | FIRMS NRT "within 3 h" (stated [29]); NOAA EFIRE on AWS ~15–20 min [CHECKED] | FIRMS CSV; `VJ114IMG`/`VJ214IMG`; NOAA EFIRE | FIRMS API; AWS `noaa-nesdis-n2x-pds`; LAADS; EE (NOAA-20) | MAP_KEY (FIRMS), Earthdata Login (LAADS), none (AWS) | free; open | CSV / NetCDF / HDF5 | <1 MB (FIRMS); ~20–40 MB (EFIRE) | **S-NPP ended 2 Nov 2026**; NOAA-21 primary |
 | MODIS Aqua (Terra ended) | 1 km (to ~2×5 km at edge) | ~2 | B21/22 3.9, B31 11 µm | ≤3 h | `MYD14`, FIRMS `MODIS_NRT` | FIRMS, LAADS | MAP_KEY / Earthdata | free | HDF4 / CSV | <1 MB (FIRMS) | **Terra ended 1 Dec 2026; Aqua ~Sep 2027** |
-| Sentinel-3 SLSTR | 1 km (500 m SWIR) | ~1–2 per satellite | S7/F1 3.74, S8/F2 10.85, S6 2.25 µm | <3 h (NRT) | `SL_2_FRP` | Copernicus Data Space, EUMETSAT | free account | free, full, open + credit line [44] | NetCDF | small (FRP) | 3C launched Sep 2026, replaces 3A |
+| Sentinel-3 SLSTR | 1 km (500 m SWIR) | ~1 (3A+3B, day or night; 0.9-day revisit at equator [57]) | S7/F1 3.74, S8/F2 10.85, S6 2.25 µm | <3 h (NRT) | `SL_2_FRP` | Copernicus Data Space, EUMETSAT | free account | free, full, open + credit line [44] | NetCDF | small (FRP) | 3C launched Sep 2026, replaces 3A |
 | Sentinel-2 MSI | 20 m (SWIR) | 1 per ~5 days (daytime) | B11 1.61, B12 2.19, B8A 0.865 µm | hours | none official | CDSE, AWS `sentinel-cogs`, EE | none (AWS) / free (CDSE) | free, full, open | JP2 / COG | GBs if downloading tiles | 2A extension ends 31 Dec 2026 |
-| Landsat 8/9 | 30 m SWIR, 100 m TIR | 1 per ~8 days (daytime) | B6 1.6, B7 2.2, B10/11 TIR | hours (not verified) | FIRMS Landsat = US/Canada only | USGS EE; AWS requester-pays | free USGS account | free; no restrictions | COG | GBs | Landsat 10 ≤ Dec 2031 |
-| INPE Queimadas 10-min | (GOES/MSG points) | 144 | — | ~20 min [CHECKED, 1 file] | CSV points | HTTPS directory | none | free; license unclear | CSV | KBs | Argentina coverage unconfirmed |
-| CONAE catalogue | MODIS/VIIRS points | ~4–6 | — | not stated | CSV/SHP points | web query | registration link | free (terms not checked) | CSV/SHP | KBs | lists ended sensors |
+| Landsat 8/9 | 30 m SWIR, 100 m TIR | 1 per ~8 days (daytime) | B6 1.6, B7 2.2, B10/11 TIR | 4–6 h (Level-1) [58] | FIRMS Landsat = US/Canada only | USGS EE; AWS requester-pays | free USGS account | free; no restrictions | COG | GBs | Landsat 10 ≤ Dec 2031 |
+| INPE Queimadas 10-min | GOES-19, NOAA-20/21, Aqua, METOP, MSG points | 144 | — | GOES ~20 min; VIIRS ~2.3–3.8 h [CHECKED, 1 day] | CSV points | HTTPS directory | none | free; license unclear | CSV | KBs | **covers Argentina** (to ≥40.7°S, 1 day checked) |
+| CONAE catalogue | MODIS/VIIRS points | ~4–6 | — | not stated | CSV/SHP points | web query | registration link | free; terms PDF returned 404 [61] | CSV/SHP | KBs | lists ended sensors |
 | FireSat | ~5 m-class fires | ≥2 (2026), hourly by 2029 | 6 IR channels | unknown | unknown | unknown | — | unknown | — | — | commissioning since Jul 2026 |
 | OroraTech | ~200 m | up to 2 | 3.4–4.2, 10.4–12.5 µm | active fire <1 h | yes | commercial; NASA CSDA (US users) | contract | paid / EULA | — | — | out of budget |
 
@@ -308,19 +333,22 @@ Latency = capture → downloadable file. "Looks/day" = how often a given point i
 
 **Given:** 8 GB RAM laptop, zero budget, beginner, "end-to-end first" (see the About-me block in the Phase 1 prompt).
 
-**Step 1 — FIRMS VIIRS (NOAA-20 + NOAA-21) via the area API.** Why first:
+Steps use the milestone names from [plan.md](plan.md): M1 FIRMS, M2 GOES FDC, M3 own classical detector, M4 own classic-ML model.
+
+**Step 1 (M1) — FIRMS VIIRS (NOAA-20 + NOAA-21) via the area API** (or, for a first test with no key, the regional 24 h CSV files in §4.1). Why first:
 - one HTTP request returns a small CSV of fire points already filtered by NASA's validated 375 m algorithm; no satellite file formats, no geometry, no cloud masking;
 - free MAP_KEY; 5,000 transactions/10 min is far more than needed [32];
 - runs comfortably on the laptop or a free scheduler ([07](07_architecture.md));
-- cost: latency ≤3 h and only ~4 looks/day (early afternoon and ~1–2 am) [29, 36, INFERRED].
+- cost: latency "within 3 hours" as stated by FIRMS [29] (not measured) and only ~4 looks/day (early afternoon and ~1–2 am) [INFERRED].
 - Watch-outs: request `VIIRS_NOAA20_NRT` and `VIIRS_NOAA21_NRT` (not `VIIRS_SNPP_NRT`); filter out low-confidence points; use FIRMS's static-thermal-anomaly layer or your own list to drop industrial hot spots [33].
 
-**Step 2 (same or next milestone) — GOES-19 `ABI-L2-FDCF` from `noaa-goes19`.** Why second:
+**Step 2 (M2) — GOES-19 `ABI-L2-FDCF` from `noaa-goes19`.** Why second:
 - every 10 min, available ~20 s after each scan, no account, ~1.9 MB per file [CHECKED];
 - first detection of most large fires will come from GOES, hours before the next VIIRS pass [INFERRED];
-- keep only mask codes 10/11/30/31, crop to Argentina, and require persistence (e.g. 2 consecutive scans) or VIIRS confirmation to cut false alarms; expect more problems south of ~45°S and in the Andes [7].
+- keep only the mask codes chosen in [03](03_methods_classical.md) (10/11/30/31), crop to Argentina (~1,010 × 1,255-pixel window, §2.2), and apply the persistence rule in [07](07_architecture.md) §1.4 or VIIRS confirmation to cut false alarms. On GOES-19, codes 30/31 are not a reliable persistence signal (§2.2 caveat [56]). Expect more problems south of ~45°S and in the Andes [7].
 
-**Step 3 (later) — own detector.** Download GOES-19 L1b bands 7 and 14 (≈7 GB/day; crop and discard) and VIIRS NOAA EFIRE/FIRMS detections as labels; this is where classical thresholding ([03](03_methods_classical.md)) and then ML ([04](04_methods_ml.md)) come in. Sentinel-2/Landsat are for building higher-resolution labels and validating, not for alerts.
+**Step 3 (M3, then M4) — own detector.** Download GOES-19 L1b bands 7 and 14 (+6 by day) and VIIRS NOAA EFIRE/FIRMS detections as labels; this is where classical thresholding ([03](03_methods_classical.md), M3) and then classic ML ([04](04_methods_ml.md), M4) come in. Sentinel-2/Landsat are for building higher-resolution labels and validating, not for alerts.
+- **Data budget [INFERRED from §2.2 sizes]:** bands 6 + 7 + 14 are ~7–10 GB/day to download, i.e. **~210–300 GB/month** — more than the laptop's 143 GB free disk and a lot for a home connection, even though only ~4.3% of each file is kept (≈0.3–0.4 GB/day after cropping). So build training data from **sampled days or scenes** (e.g. GOES scans within a few minutes of VIIRS overpasses on selected fire days; matching rules in [05](05_datasets.md) §5.5), not from a continuous 24/7 download. Crop each file and delete the original straight away.
 
 **Do not start with:** MODIS (retiring), S-NPP (ended), Meteosat/Himawari/GOES-West (cannot see Argentina properly), Landsat via AWS requester-pays (costs money), OroraTech (paid), FireSat (no public access yet).
 
@@ -328,14 +356,16 @@ Latency = capture → downloadable file. "Looks/day" = how often a given point i
 
 ## 7. Open issues and gaps
 
-1. **GOES-19 fire product maturity** (Provisional vs Full) — NOAA ReadMe host unreachable; re-check `https://www.star.nesdis.noaa.gov/` or the OSPO GOES status page (returned HTTP 403 to my fetches).
-2. **Real FIRMS NRT latency over Argentina** — only the "≤3 h" statement was found; measure in Phase 2 by comparing `acq_time` with download time.
-3. **INPE 10-min feed south of 22°S** — one file checked; download a few during a fire event in Argentina.
+1. **GOES-19 fire product maturity** — resolved in round 2: Provisional since 5 Mar 2025 [56]. Still open: whether a Full-maturity ReadMe has been issued since (none found at the STAR documents path); whether the temporal-filter bug (§2.2) has been fixed.
+2. **Real FIRMS NRT latency over Argentina** — only the provider's "within 3 hours" statement [29]; measure in Phase 2 by comparing `acq_time` with download time.
+3. **INPE 10-min feed south of 22°S** — resolved in round 2 (§4.6): Argentine points present, one day checked.
 4. **INPE's current reference satellite** after Aqua/S-NPP changes — unknown.
 5. **FireSat / EFA data-access terms** for South American users — not published; follow EFA "Data Access" and "Early Adopters" pages.
 6. **Earthdata (earthdata.nasa.gov) pages returned HTTP 403** to every fetch, so the FIRMS FAQ, the VIIRS 375 m user guide, the LANCE page and the MODIS→VIIRS Earthdata notices were not read directly; equivalent facts were taken from FIRMS, LAADS, the FIRMS wiki and NASA Science pages.
-7. **Sentinel-2/Landsat latency** — no official committed figure found.
+7. **Sentinel-2 latency** — no official committed 2025–2026 figure found (Landsat resolved: 4–6 h [58]).
 8. **Pixel-size table (§2.2)** is my calculation, not a NOAA table; it agrees with CIMSS values at ≤48° viewing angle [9].
+9. **FIRMS regional CSV refresh cadence** — not stated on any page I could open.
+10. **CONAE data license** — terms PDF returned 404 [61].
 
 ---
 
@@ -396,4 +426,34 @@ All accessed 2026-12-09 (bucket checks ran 2026-12-09 23:xx–2026-12-10 00:xx U
 51. NASA CSDA — "Vendor: OroraTech". https://science.nasa.gov/earth-science/csda/vendor-ororatech/ — updated 28 Oct 2026.
 52. INPE Programa Queimadas — data server directory `focos/csv/10min/` (and sample file `focos_10min_20261209_2340.csv`). https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/10min/ — checked 2026-12-10.
 53. Governo do Brasil (gov.br) — "Obter dados de queimadas". https://www.gov.br/pt-br/servicos/obter-dados-de-queimadas — n.d.
-54. CONAE — "Consultas Interactivas: Incendios" (catálogo de focos de calor). https://catalogos5.conae.gov.ar/catalogofocos/ — n.d. (latest hotspot 09/12/2026).
+54. CONAE — "Consultas Interactivas: Incendios" (catálogo de focos de calor). https://catalogos5.conae.gov.ar/catalogofocos/ — n.d. (latest hotspot 09/12/2026; re-read 2026-12-11 for terms).
+55. NOAA NESDIS OSPO — "Update #4: Cessation of Suomi National Polar-orbiting Partnership (S-NPP) Data to Users November 02, 2026 1540 UTC and Decommissioning". https://www.nesdis.noaa.gov/news/update-4-cessation-of-suomi-national-polar-orbiting-partnership-s-npp-data-users-november-02-2026-1540-utc-and-decommissioning-issued-november-2-2026-1800-utc — 2 Nov 2026 (accessed 2026-12-11).
+56. NOAA (AWG FHS team) — "GOES-19 ABI Fire Detection and Characterization Release, Provisional Data Quality, Read-Me for Data Users". https://star.nesdis.noaa.gov/atmospheric-composition-training/documents/G19_ABI_FDC_ReadMe.pdf — 6 Mar 2025 (accessed 2026-12-11).
+57. ESA / Copernicus SentiWiki — "S3 Mission". https://sentiwiki.copernicus.eu/web/s3-mission — n.d. (accessed 2026-12-11).
+58. USGS — "Landsat Collection 2 Level-1 Data". https://www.usgs.gov/landsat-missions/landsat-collection-2-level-1-data — n.d. (accessed 2026-12-11).
+59. NASA FIRMS — key-free regional active-fire CSV files, NOAA-21 and NOAA-20 VIIRS C2, South America, last 24 h. https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-21-viirs-c2/csv/J2_VIIRS_C2_South_America_24h.csv ; https://firms.modaps.eosdis.nasa.gov/data/active_fire/noaa-20-viirs-c2/csv/J1_VIIRS_C2_South_America_24h.csv — checked 2026-12-11 05:31 UTC.
+60. INPE Programa Queimadas — daily South America file `diario/America_Sul/focos_diario_20261210.csv` and the 144 files `10min/focos_10min_20261210_*.csv`. https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/diario/America_Sul/ — checked 2026-12-11.
+61. CONAE — user registration page (link to "Términos y Condiciones" PDF, which returned HTTP 404). https://registro.conae.gov.ar/registracion/view/ — n.d. (accessed 2026-12-11).
+
+Re-read on 2026-12-11 for round 2: [3] (GOES-16 storage longitude), [25] (90-day retention exemptions), [29] (FIRMS latency statement). Source [4] also covers the projection attributes read from file `OR_ABI-L2-FDCF-M6_G19_s20263440400205_e20263440409513_c20263440409580.nc` (checked 2026-12-11).
+
+---
+
+## Revision log (round 2)
+
+Date 2026-12-11. Targeted edits after judge round 1 (`research/judge/round_1.md`); no rewrite.
+
+| # | Judge item | Change | Evidence |
+|---|---|---|---|
+| 1 | 90-day archive (§3.1) | Now says `VIIRS_EFIRE_VIIRSI_EDR` and VIIRS I1–I5 SDRs are **exempt**; the registry does not name the products subject to the rule | [25] re-read |
+| 2 | GOES-16 at 104.7°W (§2.1) | Citation moved to [3] with its exact wording | [3] re-read |
+| 3 | FIRMS "≤3 h" (§0, §3.1, §4.1, §5, §6) | Cited to the current FIRMS home page; labelled "provider statement, not measured", in line with 07; INPE feed delays used as indirect evidence | [29], [60] |
+| 4 | S-NPP end time (C4) | 15:40 UTC (Update #4); 13:00 UTC noted as the earlier planned time; reentry by ~12 Dec | [55] new |
+| 5 | Argentina crop (C14) | "<10%" → ~1,010 × 1,255 px, ~4.3%, with projection constants read from a real file; daily kept-volume corrected | [4] |
+| 6 | Product-ID mapping + FDC alias line (Naming) | New §1.1; glossary row on Provisional maturity vs operational production | [7, 8, 17, 22, 23, 25, 28, 29, 31, 55, 56, 59, 60] |
+| 7 | INPE coverage, gap 3 (C18) | Settled: Argentine points present (157 on 2026-12-10, to 40.7°S); NOAA-20/21 also in the feed; per-satellite delays added | [60] new |
+| 8 | Known issues split (§2.2 #4) | Gap problems split into the timeout case and the L1b case | [7], [56] |
+| 9 | G19 maturity (§2.2 #7) | UNVERIFIED snippet replaced by the GOES-19 ReadMe; **new finding:** the G19 temporal filter (codes 30–35) is not working as designed | [56] new |
+| 10 | Others | RT = 20–30 min (C19); persistence rule now links to 07 §1.4 (C12); M1–M4 names; Earth Engine platform noncommercial note; S3 orbit/revisit; Landsat 4–6 h; L1b monthly budget; key-free FIRMS CSVs; CONAE terms checked (PDF 404) | [57], [58], [59], [61] |
+
+Not resolved: Sentinel-2 timeliness figure; FIRMS CSV refresh cadence; CONAE license; measured FIRMS latency.
