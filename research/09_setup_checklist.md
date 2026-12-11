@@ -19,7 +19,7 @@ Milestone names (M1a, M1b, M2…) are defined in [`10_phase2_plan.md`](10_phase2
 | 9 | GitHub Actions secrets and Pages | M1b, M2b | 10 min | $0 | none |
 | 10 | Laptop power settings | M1b (if the laptop is the host) | 2 min | $0 (electricity) | none |
 | 11 | Choose your areas of interest | M1b | 15 min (thinking) | $0 | none |
-| 12 | (Optional) NASA Earthdata Login | M4, only if needed | 5 min | $0 | usually immediate |
+| 12 | (Optional) NASA Earthdata Login | M4, only if needed | 5 min | $0 | not verified by the research |
 | 13 | (Optional) An always-on VM | M2+ | 30–60 min | $0 (Oracle) or ~€5.50+/month (Hetzner) | Oracle may need card + phone checks |
 | 14 | (Optional) Kaggle and Colab | optional DL track | 10 min | $0 | none |
 
@@ -31,7 +31,7 @@ Milestone names (M1a, M1b, M2…) are defined in [`10_phase2_plan.md`](10_phase2
 
 ### 1. Put Git on your PowerShell PATH (5 min)
 
-**What and why.** Git is installed (`C:\Program Files\Git\cmd\git.exe`), but on 2026-12-09 the PowerShell used by Claude Code could not find the `git` command. Phase 2 will run git often, so fix this once.
+**What and why.** Git is installed (`C:\Program Files\Git\cmd\git.exe`), but during the Phase 1 session (2026-12-09) the PowerShell used by Claude Code could not find the `git` command. This is an observation from that session, not a research finding: if `git --version` already works for you, there is nothing to fix. Phase 2 will run git often, so check once.
 
 **How.**
 1. Open a new PowerShell window and type `git --version`.
@@ -46,7 +46,7 @@ Milestone names (M1a, M1b, M2…) are defined in [`10_phase2_plan.md`](10_phase2
 1. In PowerShell run the official installer from [docs.astral.sh/uv](https://docs.astral.sh/uv/):
    `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
 2. Close and reopen PowerShell, then run `uv --version`.
-3. Run `uv python install 3.13`.
+3. Run `uv python install 3.13`, then `uv python list` and check that a 3.13 version is listed as installed.
 
 You don't need to create the project yet; Phase 2's first task does that.
 
@@ -65,9 +65,9 @@ A free code editor that makes it easier to read the files Claude writes, see Git
 **What and why.** Alerts arrive as Telegram messages from a "bot" (an automated account) that only you talk to. Telegram's Bot API is free and is just an HTTPS request ([07 §1.5](07_architecture.md)).
 
 **How.**
-1. Install Telegram on your phone (it needs a phone number) and, optionally, Telegram Desktop on the laptop.
+1. Install Telegram on your phone (it needs a phone number) and, optionally, Telegram Desktop on the laptop (https://telegram.org/apps).
 2. In Telegram, search for **@BotFather** (the official bot with a blue check mark), send `/newbot`, choose a name and a username ending in `bot`.
-3. BotFather replies with a **token** like `123456789:AA…`. This is a password: never paste it into a file other than `.env`, a chat with Claude, or a public place.
+3. BotFather replies with a **token** like `123456789:AA…`. This is a password. Put it **only** in `.env` (step 7). Never paste it into a chat (including with Claude), a code file, a screenshot or anywhere public.
 4. Open a chat with your new bot and send it any message (for example "hola").
 5. In a browser, open `https://api.telegram.org/bot<TOKEN>/getUpdates` (replace `<TOKEN>`). Find `"chat":{"id":` followed by a number. That number is your **chat ID**.
 
@@ -100,7 +100,7 @@ A free code editor that makes it easier to read the files Claude writes, see Git
 
 ### 8. healthchecks.io account (5 min)
 
-**What and why.** A free "dead man's switch": the pipeline pings a URL every run; if pings stop, healthchecks.io e-mails you. The free plan has 20 checks ([07 §1.7](07_architecture.md)). **How:** sign up at healthchecks.io, create one check (period 15 min, grace 30 min), copy its ping URL into `.env` as `HEALTHCHECK_URL=...`.
+**What and why.** A free "dead man's switch": the pipeline pings a URL every run; if pings stop, healthchecks.io e-mails you. The free plan has 20 checks ([07 §1.7](07_architecture.md)). **How:** sign up at healthchecks.io, create one check (period 15 min, grace 30 min), copy its ping URL into `.env` as `HEALTHCHECK_URL=...`. When M2 moves the schedule to every 10 minutes, change the period to 10 min.
 
 ### 9. GitHub Actions secrets and Pages (10 min)
 
@@ -116,7 +116,7 @@ Settings → System → Power → set **"When plugged in, put my device to sleep
 
 ### 11. Choose your areas of interest (15 min)
 
-Argentina has ~40–150 new fire spots per day even in December, and several times more in August–September. Individual messages for each would be unreadable ([07 §1.5](07_architecture.md)). Decide which provinces or places (for example, Córdoba sierras, the Paraná Delta, Andean Patagonia) get **individual** alerts; everything else goes into one daily digest. You can change this later in `config/settings.toml`.
+In early December 2026 there were ~40–150 new ~10 km fire cells per day in a box around Argentina (an upper bound, since the box includes parts of neighbouring countries), and the August–September peak is likely several times higher. Individual messages for each would be unreadable ([07 §1.5](07_architecture.md)). Decide which provinces or places (for example, Córdoba sierras, the Paraná Delta, Andean Patagonia) get **individual** alerts; everything else goes into one daily digest. You can change this later in `config/settings.toml`.
 
 ---
 
@@ -134,7 +134,7 @@ If GitHub Actions delays or the terms become a problem, move the same code to a 
 
 ### 14. (Optional, deep-learning track) Kaggle and Google Colab (10 min)
 
-Free GPUs for training neural networks, which your laptop can't do. Colab needs a Google account; Kaggle needs a Kaggle account (Kaggle may ask for phone verification to enable GPUs; not verified by the research). Neither publishes a guaranteed quota: Colab sessions last at most ~12 h; Kaggle is commonly reported at ~30 GPU-hours/week ([07 §2.1 K](07_architecture.md)). Not needed for M1–M4.
+Free GPUs for training neural networks, which your laptop can't do. Colab (https://colab.research.google.com) needs a Google account; Kaggle (https://www.kaggle.com) needs a Kaggle account (Kaggle may ask for phone verification to enable GPUs; not verified by the research). Neither publishes a guaranteed quota: Colab sessions last at most ~12 h; Kaggle is commonly reported at ~30 GPU-hours/week ([07 §2.1 K](07_architecture.md)). Not needed for M1–M4.
 
 ---
 
