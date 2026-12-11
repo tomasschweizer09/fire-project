@@ -14,7 +14,9 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 - [x] Tools: Git, uv, Python 3.13, project packages (`pyproject.toml`)
 - [x] Visual explainer with real GOES-19 / VIIRS / Sentinel-2 data and a first toy model
 - [x] Stage 1.1 dataset v1 (60 overpasses, 528 fires, 9/9 checks; `results/dataset_v1/README.md`)
-- [ ] Stage 1.2–1.4 baselines, random forest / CatBoost, honest test
+- [x] Stage 1.2 split by date (7/7 checks; `results/split_v1/README.md`)
+- [x] Stage 1.3 baselines: NOAA F1 0.17, threshold rule 0.06 on test (`results/baselines_v1/README.md`)
+- [ ] Stage 1.4 random forest / CatBoost, honest test
 
 Update this list when a step is finished.
 

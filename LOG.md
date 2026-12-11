@@ -20,8 +20,8 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 |---|---|---|---|
 | 0 | Research, tools, explainer | Research judged ≥ 4/5 on every criterion; Python works | ✅ done |
 | 1.1 | Dataset v1 | ≥ 50 overpasses, ≥ 50 separate fires, labels line up, fits in memory (full list: `results/dataset_v1/README.md`) | ✅ done, 9/9 checks |
-| 1.2 | Train/test split | Split by date; no fire in both sides | ⬜ |
-| 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ⬜ |
+| 1.2 | Train/test split | Split by date; no fire in both sides | ✅ done, 7/7 checks |
+| 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ✅ done (to beat: NOAA F1 0.17, rule F1 0.06); 1 sanity check ❌, explained |
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ⬜ |
 | 2 | Better data (more dates, more inputs, Colab) | to be set at the start of Stage 2 | ⬜ |
 | 3 | Combine sources | to be set | ⬜ |
@@ -40,6 +40,58 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **F1**: one score combining precision and recall (1.0 = perfect).
 - **Baseline**: a simple method we must beat (NOAA's own product, or a threshold rule). Without it, a score means nothing.
 - **Overfitting**: when a model memorises its training data and does worse on new data.
+- **Leak**: when something from the test set sneaks into training (e.g. the same fire on both sides). Scores then look better than they really are.
+- **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-11: Steps 1.2 and 1.3, train/test split and baselines
+
+**What we did.**
+- **Split (1.2):** training = overpasses in January, August and September 2026; test = February and October. February adds Patagonia and summer fires to the test, October the northern spring. The plan suggested "October + one held-out fire"; taking all of February gives a bigger and more varied test.
+- A fire that burns across the boundary stays only on the side holding most of it; its tiles on the other side are dropped. Code: `pipeline/s1_2_split.py`, `src/fires/events.py`.
+- **Baselines (1.3):** scored NOAA's own fire product and a simple threshold rule on the test set, with the 3×3-pixel tolerance. The rule's two thresholds (day, night) were picked on the training set only. Code: `pipeline/s1_3_baselines.py`, `src/fires/scoring.py` (step 1.4 will reuse it, so the model is scored exactly the same way).
+
+**Why.** Plan steps 1.2 and 1.3: without an honest exam and a score to beat, a model score means nothing.
+
+**Two leaks found and fixed along the way.**
+1. The first "same fire" rule used fixed ~100 km map cells. The Chubut fire (42.5°S 71.5°W) sat on a cell border, so it counted as two fires: one in train, one in test. Now pixels within 50 km and 14 days of each other, chained, are one fire.
+2. I had dropped the February tiles where VIIRS saw the Chubut fire, but kept the ones where only NOAA saw it. Those showed up as NOAA "false alarms" in the test. Now any fire-free tile within 50 km and 14 days of a fire on the other side is dropped too (26 tiles).
+
+**Checks, split (targets written before running): 7 of 7 ✅**
+
+| Check | Result | Target |
+|---|---|---|
+| ✅ Fires on both sides | 0 (19 crossed the boundary and were fixed) | 0 |
+| ✅ Test overpasses | 24 | ≥ 15 |
+| ✅ Test day / night | 12 / 12 | ≥ 5 each |
+| ✅ Test fire pixels | 683 | ≥ 300 |
+| ✅ Test includes Patagonia | 32 fire pixels south of 37°S | ≥ 20 |
+| ✅ Train fire pixels | 1,463 | ≥ 1,000 |
+| ✅ Fire pixels dropped | 8.4% | < 25% |
+
+Note: Patagonia passes, but only just. The big Chubut fire stayed in training, so the test has little Patagonia. Stage 2 (more dates) will fix that.
+
+**Scores on the test set: the numbers to beat**
+
+| Method | Precision | Recall | F1 | Recall on large fires (≥ 50 MW) |
+|---|---|---|---|---|
+| NOAA product | 0.65 | 0.10 | **0.17** | 0.62 |
+| Threshold rule (`d_anom` > 26.8 K by day, > 10.2 K at night) | 0.15 | 0.04 | **0.06** | 0.29 |
+
+- Recall is low for everyone, as expected from step 1.1: most VIIRS fires are small (median ~7 MW) and invisible to a 2 km GOES pixel. On **large** fires NOAA finds 62%.
+- **At night NOAA raised only 4 alarms (0 correct) for 215 VIIRS fire pixels.** That's the clearest gap a model could fill.
+- The simple rule is far behind NOAA. So the real target for step 1.4 is NOAA's F1 of 0.17, not the rule's.
+
+**Sanity check: ❌ NOAA precision 0.65, target ≥ 0.70** (published studies: 0.85–0.95 with the same 3×3 tolerance).
+- It's **not** misaligned labels: widening the tolerance to 5×5 changes nothing. Inside fire tiles NOAA is right 93% (test) to 97% (train) of the time, which matches the studies.
+- All of NOAA's "wrong" alarms are in tiles where only NOAA saw fire (25 in test). Each is either a real NOAA false alarm or a fire VIIRS missed (cloud, timing, too small). With two satellites we can't tell which; a third source (Sentinel-2, Stage 3) could.
+- The test has only 82 NOAA alarms, so this number moves by about ±0.05 by chance (training months: 0.77).
+- Decision: keep going. NOAA and our model are scored on the same tiles, so the comparison stays fair.
+
+**Look at this.** `results/split_v1/README.md` (incl. the list of fires that crossed the boundary) and `results/baselines_v1/README.md`.
+
+**Your call.** Nothing blocking. Next: step 1.4, random forest. It's trained on the training months and tuned without touching the test set, then scored once on the test.
 
 ---
 

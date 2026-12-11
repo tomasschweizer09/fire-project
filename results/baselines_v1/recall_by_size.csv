@@ -1,0 +1,7 @@
+method,fire size,fire pixels,recall
+NOAA FDC,small (< 10 MW),427,0.02810304449648712
+NOAA FDC,medium (10-50 MW),201,0.10945273631840796
+NOAA FDC,large (≥ 50 MW),55,0.6181818181818182
+Threshold rule,small (< 10 MW),427,0.00702576112412178
+Threshold rule,medium (10-50 MW),201,0.03482587064676617
+Threshold rule,large (≥ 50 MW),55,0.2909090909090909
