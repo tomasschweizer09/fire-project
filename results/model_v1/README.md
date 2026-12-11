@@ -8,7 +8,8 @@ Code: `src/fires/modeling.py`, `pipeline/s1_4_experiments.py`, `pipeline/s1_4_te
 The final model is a **hybrid**. By day it uses NOAA's own fire alarms unchanged. At night it raises an alarm
 where NOAA does **or** where a random forest trained on our data does. On the test months (February and
 October 2026, never used for any choice) it scores **F1 0.30 vs NOAA's 0.17**. The difference is +0.12, with a
-95% interval of +0.04 to +0.28, so it's better beyond chance. All of the gain is at night: NOAA found **none**
+95% interval of +0.04 to +0.28: better beyond chance on this test (threshold held fixed; only 24 overpasses in
+2 months, and the night gain rests on the 12 night overpasses, mostly February). All of the gain is at night: NOAA found **none**
 of the 215 VIIRS night-fire pixels in the test, and the hybrid found 30% of them, with 59% of its night alarms
 correct.
 
@@ -51,10 +52,11 @@ Full table: `experiments.md`. Judge reports: `judge/round_1.md`, `judge/round_2.
 2. **Protocol v2.** Each month's threshold is now chosen on the other two months, and folds are purged by whole
    fire events. The bootstrap vs NOAA and the 10× weighting of fire-free tiles were added. Under these rules, no
    all-day model beat NOAA beyond chance. The random forest dropped to 0.32, and to 0.25 with another seed,
-   because a threshold learned on August–September floods January (summer, hot ground) with false alarms by day.
-3. **Round 2, one change at a time.** Every tree model clearly beat NOAA **at night** (+0.25 to +0.36, intervals
+   probably because a threshold learned on August–September floods January (summer, likely hot ground) with false
+   alarms by day (not checked pixel by pixel).
+3. **Round 2, one change at a time.** Every tree model clearly beat NOAA **at night** (+0.18 to +0.36, intervals
    above 0) and never by day. Leaving out `vza` (view angle, which mostly says *where* a pixel is) didn't hurt,
-   so the model isn't just learning places. Separate day/night models, more fire-free examples and "fire within
+   so the model doesn't seem to rely on location (a hint, not proof). Separate day/night models, more fire-free examples and "fire within
    1 pixel" as the target all did worse.
 4. **Round 3, the hybrid.** Use each method where it's strong: NOAA by day, NOAA or forest at night. CV F1 0.39
    vs 0.27, +0.12 [+0.06, +0.21], the same with three seeds (0.39 / 0.39 / 0.39), positive in every month.
@@ -64,6 +66,8 @@ Full table: `experiments.md`. Judge reports: `judge/round_1.md`, `judge/round_2.
 
 ## What the forest looks at (feature importance, share of the forest's decisions)
 
+Note: the forest was trained on day and night pixels but is only used at night, so this mixes both.
+
 `d_anom` 0.21 · `t7_anom` 0.19 · `t7_sd` 0.14 · `sza` 0.13 · `t7` 0.11 · `t14` 0.11 · `d` 0.10.
 The top three compare a pixel with its neighbours, as in the classic contextual fire algorithms
 (`research/03_methods_classical.md`).
@@ -72,7 +76,9 @@ The top three compare a pixel with its neighbours, as in the classic contextual 
 
 - **Small test.** 24 overpasses, 683 fire pixels; that's why the interval is wide (+0.04 to +0.28).
 - **The gain is at night only.** By day the model is NOAA. Daytime fire detection needs more inputs (Stage 2).
-- **October is hard for everyone** (F1 0.12 vs 0.05). Many small fires in the north.
+- **October is hard for everyone** (F1 0.12 vs 0.05). Its VIIRS fires are smaller (median ~4 MW vs ~9 MW in
+  February).
+- **Large-fire recall rests on few fires** (55 fire pixels ≥ 50 MW in the test): 0.69 vs 0.62 is not a proven difference.
 - **Recall is low for any GOES method**: most VIIRS fires are tiny (median ~7 MW), invisible to a 2 km pixel.
   On large fires the hybrid finds 69%.
 - **Tile sampling.** The dataset is tiles around fires plus a few fire-free tiles, not whole images. Precision
@@ -91,4 +97,7 @@ The top three compare a pixel with its neighbours, as in the classic contextual 
 2. **More dates** (2025–2026 seasons) so Patagonia and summer are well covered in both training and test.
 3. **More inputs for the day:** ABI band 6 (2.2 µm), band 15 (12.3 µm), cloud mask, and the same pixel 10–20
    minutes earlier (a new hot spot is a much stronger signal than a hot pixel).
-4. **Check NOAA's night behaviour:** why does FDC raise almost no night alarms over Argentina in Feb/Oct 2026?
+4. **Check NOAA's night behaviour:** why did FDC raise almost no night alarms in Feb/Oct 2026 (4 alarms, 0
+   correct), when on the training months its night F1 was 0.15?
+5. **Not yet tried:** keeping whole NOAA-only tiles as hard negatives (`hard_tiles`), and checking how the
+   night-score distribution shifts between months.

@@ -43,7 +43,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Leak**: when something from the test set sneaks into training (e.g. the same fire on both sides). Scores then look better than they really are.
 - **Cross-validation (CV)**: train on two of the three training months, predict the third, rotate. Lets us compare models without touching the test set.
 - **Threshold**: the model gives every pixel a fire score from 0 to 1; above the threshold, it raises an alarm.
-- **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck.
+- **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
 
@@ -65,19 +65,19 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 | Check | Result | Target |
 |---|---|---|
-| ✅ Beats NOAA beyond chance | F1 **0.30 vs 0.17**, difference +0.12 [+0.04, +0.28] | interval above 0 |
+| ✅ Beats NOAA beyond chance (on this test: 24 overpasses, threshold fixed) | F1 **0.30 vs 0.17**, difference +0.12 [+0.04, +0.28] | interval above 0 |
 | ✅ Finds night fires | night recall **0.30** (NOAA 0.00: 0 of 215) | ≥ 0.10 |
 | ✅ Alarms mostly right | precision 0.62 (NOAA 0.65) | ≥ 0.40 |
 | ✅ Same scoring as step 1.3 | NOAA F1 0.1725, identical | equal |
 
-- Large fires (≥ 50 MW): the hybrid finds 69%, NOAA 62%.
+- Large fires (≥ 50 MW): the hybrid finds 69%, NOAA 62% (only 55 such fire pixels, so not a proven difference).
 - As judge 2 predicted, the test score (0.30) is below cross-validation (0.39): the test months are harder.
 - The old target, "beat the simple rule (0.06)", was easy. The real bar was NOAA, and it's beaten too.
 
 **What we learned.**
-- **GOES + a random forest adds real value at night**, where NOAA's product is almost silent over Argentina. By day, our 8 inputs aren't enough to beat NOAA.
+- **GOES + a random forest adds real value at night**, where NOAA's product was almost silent in the test months (4 night alarms, none correct; on the training months its night F1 was 0.15). By day, our 8 inputs aren't enough to beat NOAA.
 - The forest's most used inputs compare a pixel with its neighbours (`d_anom`, `t7_anom`, `t7_sd`), like the classic fire algorithms.
-- Leaving out the view angle (`vza`, which mostly says *where* the pixel is) didn't hurt, so the model isn't just memorising places.
+- Leaving out the view angle (`vza`, which mostly says *where* the pixel is) didn't hurt, a hint that the model isn't just memorising places.
 - Being honest cost about 0.1 F1 on paper (0.42 → 0.32 for the plain forest). Without the judge we would have believed a number that wasn't real.
 
 **Look at this.** `results/model_v1/README.md` (everything in one page), `results/model_v1/experiments.md` (all 19 experiments, failures included), `results/model_v1/judge/` (the two judge reports).
