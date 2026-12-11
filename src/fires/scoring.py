@@ -4,6 +4,9 @@ GOES and VIIRS often put the same fire one pixel apart, so:
 - an alarm is correct (true positive) if VIIRS saw fire in it or in one of its 8 neighbours (column label_near);
 - a VIIRS fire pixel is found if there is an alarm in it or in one of its 8 neighbours.
 Used by the baselines (step 1.3) and the models (step 1.4), so every method is scored the same way.
+
+Known asymmetry (same for every method): label_near was computed on the whole image, so an alarm on a tile's
+edge counts as correct if VIIRS saw fire just outside the tile; for recall, only alarms inside the tiles count.
 """
 import numpy as np
 import pandas as pd

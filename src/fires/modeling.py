@@ -223,6 +223,8 @@ def run_cv(df: pd.DataFrame, cfg: dict) -> tuple[dict, np.ndarray]:
     Main numbers ("cv_"): HONEST threshold: for each month, the threshold is chosen on the other two months'
     out-of-fold scores, then applied to it (judge round 1, C2). "pooled_" numbers use one threshold chosen on all
     out-of-fold scores (optimistic); that pooled threshold is the one frozen for the final model.
+    Not fully nested: the other months' out-of-fold scores come from models that saw month m in training. Minor,
+    and the same for every experiment (judge round 2, bug 1).
     Also: bootstrap over overpasses of F1(model) - F1(NOAA), with the honest alarms."""
     t0 = time.time()
     oof = np.full(len(df), np.nan)

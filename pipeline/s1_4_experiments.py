@@ -56,7 +56,7 @@ EXPERIMENTS = {
     "R2-10": (2, "CatBoost depth 8 with balanced class weights (fairer booster)",
               {**BASE, "model": "catboost", "params": {"depth": 8, "auto_class_weights": "Balanced"}}),
     # Round 3: models beat NOAA only at night, so: NOAA by day, NOAA OR model at night
-    "R3-01": (3, "Hybrid: NOAA by day; at night NOAA or the R2-04 forest (no vza), best night model in round 2",
+    "R3-01": (3, "Hybrid: NOAA by day; at night NOAA or the R2-04 forest (no vza), one of the best night models in round 2 (within seed noise)",
               {**RF, "features": NO_VZA, "hybrid": True}),
     "R3-02": (3, "Hybrid with seed 1 (is it stable?)", {**RF, "features": NO_VZA, "hybrid": True, "seed": 1}),
     "R3-03": (3, "Hybrid with seed 2 (is it stable?)", {**RF, "features": NO_VZA, "hybrid": True, "seed": 2}),
@@ -94,7 +94,11 @@ def write_markdown(t: pd.DataFrame):
 
     def g(r, k):
         v = getattr(r, k, np.nan)
-        return "" if pd.isna(v) else f"{v:+.2f} [{getattr(r, k + '_lo'):+.2f}, {getattr(r, k + '_hi'):+.2f}]"
+        if pd.isna(v):
+            return ""
+        if k == "cv_day_vs_noaa" and "'hybrid': True" in str(r.config):
+            return "= NOAA (by design)"
+        return f"{v:+.2f} [{getattr(r, k + '_lo'):+.2f}, {getattr(r, k + '_hi'):+.2f}]"
 
     w = f"cv_f1_w{RANDOM_TILE_WEIGHT}"
     lines = [
@@ -108,7 +112,8 @@ def write_markdown(t: pd.DataFrame):
         f"- **F1 w{RANDOM_TILE_WEIGHT}:** each alarm on a random fire-free tile counts {RANDOM_TILE_WEIGHT} times, because the",
         "  dataset holds only a few such tiles per overpass while a real image has many (judge round 1, C1).",
         "- **vs NOAA:** F1(model) − F1(NOAA) on the same pixels, with a 95% interval from a bootstrap over overpasses.",
-        "  If the interval is all above 0, the model is better beyond chance.",
+        "  If the interval is all above 0, the model is better beyond chance, given this threshold and these 3 months",
+        "  (the interval leaves out threshold uncertainty and month-to-month change). Hybrids copy NOAA by day.",
         "- NOAA scores higher on these training months (F1 0.27) than on the test months (0.17). Compare rows here",
         "  with R1-00, not with the step 1.3 numbers.",
         "- AP: area under the precision-recall curve, top 10% of scores only. Large fires: VIIRS FRP ≥ 50 MW.", "",
