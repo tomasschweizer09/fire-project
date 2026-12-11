@@ -41,7 +41,9 @@ def score(df: pd.DataFrame, alarm: np.ndarray) -> dict:
 
 
 def best_threshold(df: pd.DataFrame, s: np.ndarray, n=200) -> tuple[float, dict]:
-    """Threshold on score s with the best F1 on df (use on TRAINING data only)."""
+    """Threshold on score s with the best F1 on df (use on TRAINING data only).
+    Searches thresholds between the 99th and 99.999th percentile of s, i.e. at most the top 1% of pixels raise
+    alarms. Fire is ~0.07% of pixels, so in practice the best F1 lies inside that range."""
     s = np.asarray(s, dtype="float64")
     fire = df.label.values == 1
     near = df.label_near.values == 1

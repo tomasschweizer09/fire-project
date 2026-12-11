@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 from fires.config import DATA, RESULTS
+from fires.events import event_ids
 from fires.features import FEATURES
 from fires.scoring import best_threshold, neighbour_max, score
 
@@ -57,15 +58,22 @@ def tiles_near_fires(df: pd.DataFrame, tile_mask: np.ndarray, fire: pd.DataFrame
 
 
 def cv_folds(df: pd.DataFrame):
-    """Yield (month, fit_index, val_index). Folds = months. Fit tiles within 50 km / 14 days of a fire pixel of
-    the validation month are purged, so one fire is never on both sides."""
+    """Yield (month, fit_index, val_index, n_purged_tiles). Folds = months. Two purges, so one fire is never on
+    both sides (judge round 1, bug 1):
+    - fit tiles holding any pixel of a fire event (fires.events, chained 50 km / 14 days) seen in the
+      validation month;
+    - fit tiles within 50 km / 14 days of a validation fire pixel (also catches fire-free and NOAA-only tiles)."""
+    fire = df[df.label.values == 1]
+    ev = event_ids(fire)
+    key = pd.MultiIndex.from_arrays([df.pass_id, df.tile])
     for m in sorted(df.month.unique()):
         val = df.month.values == m
-        val_fire = df[val & (df.label.values == 1)]
-        purge = tiles_near_fires(df, ~val, val_fire)
-        key = pd.MultiIndex.from_arrays([df.pass_id, df.tile])
+        val_events = set(ev[fire.month.values == m])
+        fit_fire = fire[(fire.month.values != m) & ev.isin(val_events).values]
+        purge = set(zip(fit_fire.pass_id, fit_fire.tile))
+        purge |= tiles_near_fires(df, ~val, fire[fire.month.values == m])
         purged = key.isin(list(purge)) if purge else np.zeros(len(df), bool)
-        yield m, np.where(~val & ~purged)[0], np.where(val)[0], len(purge)
+        yield int(m), np.where(~val & ~purged)[0], np.where(val)[0], len(purge)
 
 
 def training_rows(df: pd.DataFrame, idx: np.ndarray, cfg: dict, seed=0) -> np.ndarray:
@@ -82,7 +90,7 @@ def training_rows(df: pd.DataFrame, idx: np.ndarray, cfg: dict, seed=0) -> np.nd
 
 
 def make_model(cfg: dict):
-    name, p = cfg["model"], cfg.get("params", {})
+    name, p, seed = cfg["model"], cfg.get("params", {}), cfg.get("seed", 0)
     if name == "logreg":
         from sklearn.linear_model import LogisticRegression
         from sklearn.pipeline import make_pipeline
@@ -90,13 +98,13 @@ def make_model(cfg: dict):
         return make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000, **p))
     if name == "rf":
         from sklearn.ensemble import RandomForestClassifier
-        return RandomForestClassifier(n_jobs=-1, random_state=0, **{"n_estimators": 300, "min_samples_leaf": 5, **p})
+        return RandomForestClassifier(n_jobs=-1, random_state=seed, **{"n_estimators": 300, "min_samples_leaf": 5, **p})
     if name == "hgb":
         from sklearn.ensemble import HistGradientBoostingClassifier
-        return HistGradientBoostingClassifier(random_state=0, **p)
+        return HistGradientBoostingClassifier(random_state=seed, **p)
     if name == "catboost":
         from catboost import CatBoostClassifier
-        return CatBoostClassifier(verbose=0, random_seed=0, thread_count=-1, **{"iterations": 500, **p})
+        return CatBoostClassifier(verbose=0, random_seed=seed, thread_count=-1, allow_writing_files=False, **{"iterations": 500, **p})
     raise ValueError(name)
 
 
@@ -106,7 +114,7 @@ def fit_predict(df: pd.DataFrame, fit_idx: np.ndarray, pred_idx: np.ndarray, cfg
     pred_df = df if pred_df is None else pred_df
     feats = cfg.get("features", FEATURES)
     target = cfg.get("target", "label")
-    rows = training_rows(df, fit_idx, cfg, seed)
+    rows = training_rows(df, fit_idx, cfg, cfg.get("seed", seed))
     out = np.zeros(len(pred_idx))
     models = []
     for night in ([None] if not cfg.get("day_night") else [False, True]):
@@ -124,7 +132,8 @@ def fit_predict(df: pd.DataFrame, fit_idx: np.ndarray, pred_idx: np.ndarray, cfg
 
 
 def tolerant_ap(df: pd.DataFrame, s: np.ndarray, n=300) -> float:
-    """Average precision (area under the precision-recall curve) with the 3×3 tolerance, over n thresholds."""
+    """Average precision (area under the precision-recall curve) with the 3×3 tolerance, over n thresholds.
+    Truncated: only thresholds within the top 10% of scores (recall beyond that is not counted)."""
     s = np.asarray(s, dtype="float64")
     fire = df.label.values == 1
     nmax = neighbour_max(df, s)[fire]
@@ -143,8 +152,15 @@ def tolerant_ap(df: pd.DataFrame, s: np.ndarray, n=300) -> float:
     return float(ap)
 
 
+RANDOM_TILE_WEIGHT = 10  # judge round 1, C1: each random fire-free tile stands for ~5-20 unseen quiet tiles
+
+
 def metrics_at(df: pd.DataFrame, alarm: np.ndarray, prefix="") -> dict:
-    """Scores overall, by day/night and recall on large fires."""
+    """Scores overall, by day/night, per month, recall on large fires, and a 'weighted' F1 where each alarm on a
+    random fire-free tile counts RANDOM_TILE_WEIGHT times (closer to a whole image; see judge round 1, C1).
+    Note: day/night subsets are scored on their own pixels, so a fire split by the day/night line can lose a
+    neighbour; this is the same for every method."""
+    alarm = np.asarray(alarm, bool)
     out = {}
     for name, m in [("", np.ones(len(df), bool)), ("day_", ~df.night.values), ("night_", df.night.values)]:
         sub = df[m].reset_index(drop=True)
@@ -154,27 +170,93 @@ def metrics_at(df: pd.DataFrame, alarm: np.ndarray, prefix="") -> dict:
     found = neighbour_max(df, alarm.astype(float))[fire] > 0
     big = df.frp_viirs.values[fire] >= LARGE_MW
     out[f"{prefix}recall_large"] = float(found[big].mean()) if big.any() else np.nan
+    w = np.where(df.tile_kind.values == "random", RANDOM_TILE_WEIGHT, 1)
+    pw = (w * (alarm & (df.label_near.values == 1))).sum() / max((w * alarm).sum(), 1)
+    r = out[f"{prefix}recall"]
+    out[f"{prefix}f1_w{RANDOM_TILE_WEIGHT}"] = 2 * pw * r / (pw + r) if pw + r > 0 else 0.0
+    out[f"{prefix}alarms_random_tiles"] = int((alarm & (df.tile_kind.values == "random")).sum())
+    for mo in sorted(df.month.unique()):
+        sub = df.month.values == mo
+        out[f"{prefix}f1_month{int(mo)}"] = score(df[sub].reset_index(drop=True), alarm[sub])["f1"]
     return out
 
 
+def choose_threshold(df: pd.DataFrame, s: np.ndarray, day_night: bool) -> dict:
+    """Best-F1 threshold(s) on (df, s): {False: day, True: night}; the same value twice if not day_night."""
+    if not day_night:
+        t, _ = best_threshold(df, s)
+        return {False: t, True: t}
+    out = {}
+    for night in (False, True):
+        m = df.night.values == night
+        out[night], _ = best_threshold(df[m].reset_index(drop=True), s[m])
+    return out
+
+
+def apply_threshold(df: pd.DataFrame, s: np.ndarray, thr: dict, cfg: dict | None = None) -> np.ndarray:
+    """Alarms from scores. With cfg['hybrid']: NOAA's alarms by day; at night NOAA's alarms OR the model's."""
+    model = s > np.where(df.night.values, thr[True], thr[False])
+    if cfg and cfg.get("hybrid"):
+        noaa = df.fdc_fire.values == 1
+        return np.where(df.night.values, model | noaa, noaa)
+    return model
+
+
+def choose(df: pd.DataFrame, s: np.ndarray, cfg: dict) -> dict:
+    """Thresholds for a config. Hybrid: only the night threshold matters; it is chosen on night pixels, for the
+    best F1 of (model OR NOAA) at night."""
+    if not cfg.get("hybrid"):
+        return choose_threshold(df, s, cfg.get("dn_threshold", False))
+    m = df.night.values
+    sub = df[m].reset_index(drop=True)
+    # NOAA's night alarms always count: give them a score above every model score, so the threshold search
+    # scores the union (model OR NOAA)
+    s_union = s[m].copy()
+    s_union[sub.fdc_fire.values == 1] = np.nanmax(s[m]) + 1
+    t, _ = best_threshold(sub, s_union)
+    return {False: np.inf, True: t}
+
+
 def run_cv(df: pd.DataFrame, cfg: dict) -> tuple[dict, np.ndarray]:
-    """Out-of-fold scores for every training row, threshold chosen on them, and the metrics."""
+    """Out-of-fold scores for every training row and the metrics.
+
+    Main numbers ("cv_"): HONEST threshold: for each month, the threshold is chosen on the other two months'
+    out-of-fold scores, then applied to it (judge round 1, C2). "pooled_" numbers use one threshold chosen on all
+    out-of-fold scores (optimistic); that pooled threshold is the one frozen for the final model.
+    Also: bootstrap over overpasses of F1(model) - F1(NOAA), with the honest alarms."""
     t0 = time.time()
     oof = np.full(len(df), np.nan)
     purged = {}
     for m, fit_idx, val_idx, n_purged in cv_folds(df):
         oof[val_idx], _ = fit_predict(df, fit_idx, val_idx, cfg)
         purged[m] = n_purged
-    thr, _ = best_threshold(df, oof)
-    alarm = oof > thr
-    res = {"threshold": thr, "cv_ap": tolerant_ap(df, oof), **metrics_at(df, alarm, "cv_")}
-    # per-fold F1 at the pooled threshold: shows how much the score moves between months
+    alarm = np.zeros(len(df), bool)
     for m in sorted(df.month.unique()):
-        sub = df.month.values == m
-        res[f"cv_f1_month{m}"] = score(df[sub].reset_index(drop=True), alarm[sub])["f1"]
+        val = df.month.values == m
+        others = df[~val].reset_index(drop=True)
+        thr_m = choose(others, oof[~val], cfg)
+        alarm[val] = apply_threshold(df[val], oof[val], thr_m, cfg)
+    thr = choose(df, oof, cfg)
+    res = {"threshold": thr[False], "threshold_night": thr[True], "cv_ap": tolerant_ap(df, oof),
+           **metrics_at(df, alarm, "cv_")}
+    pooled = metrics_at(df, apply_threshold(df, oof, thr, cfg), "pooled_")
+    res.update({k: pooled[k] for k in ("pooled_precision", "pooled_recall", "pooled_f1")})
+    res.update(compare_noaa(df, alarm, "cv_"))
     res["purged_tiles"] = str(purged)
     res["seconds"] = round(time.time() - t0, 1)
     return res, oof
+
+
+def compare_noaa(df: pd.DataFrame, alarm: np.ndarray, prefix="") -> dict:
+    """Bootstrap F1(model) - F1(NOAA), all / day / night."""
+    noaa = df.fdc_fire.values == 1
+    out = {}
+    for name, m in [("", np.ones(len(df), bool)), ("day_", ~df.night.values), ("night_", df.night.values)]:
+        sub = df[m].reset_index(drop=True)
+        b = bootstrap_diff(sub, alarm[m], noaa[m])
+        out.update({f"{prefix}{name}vs_noaa": b["diff"], f"{prefix}{name}vs_noaa_lo": b["lo"],
+                    f"{prefix}{name}vs_noaa_hi": b["hi"]})
+    return out
 
 
 def _f1(arr: dict) -> np.ndarray:
