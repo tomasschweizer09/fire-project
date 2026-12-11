@@ -5,15 +5,16 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 ## Phases
 
 1. **Research and planning.** Prompt: `prompts/phase1_research_prompt.md`. Output goes in `research/`.
-2. **Implementation.** Built from `research/10_phase2_plan.md` (prompt still to be written).
+2. **Implementation.** Model-first since 2026-12-11: follow `research/11_model_plan.md` (stages 1–4). `research/10_phase2_plan.md` (alert-first) is kept for reference. Visual explainer: `explainer/index.html`.
 
 ## Status
 
 - [x] Phase 1 prompt written
 - [x] Phase 1 run: research, judge rounds, synthesis (finished 2026-12-11; 2 judge rounds, average 4.48; start with `research/00_executive_summary.md`)
-- [ ] Setup checklist done (`research/09_setup_checklist.md`)
-- [ ] Phase 2 prompt written
-- [ ] MVP v1 working
+- [x] Tools: Git, uv, Python 3.13, project packages (`pyproject.toml`)
+- [x] Visual explainer with real GOES-19 / VIIRS / Sentinel-2 data and a first toy model
+- [ ] Stage 1.1 dataset v1
+- [ ] Stage 1.2–1.4 baselines, random forest / CatBoost, honest test
 
 Update this list when a step is finished.
 

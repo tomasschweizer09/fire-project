@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How fire detection from satellites works — a visual explainer</title>
+<style>
+  :root { --ink:#1f2933; --muted:#52606d; --line:#d9e2ec; --bg:#f7f9fb; --accent:#d9480f; --ok:#2f9e44; --bad:#e03131; --miss:#f08c00; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color:var(--ink); background:#fff; }
+  header { background:#1f2933; color:#fff; padding:40px 24px 32px; }
+  header h1 { margin:0 0 8px; font-size:30px; }
+  header p { margin:0; color:#cbd2d9; max-width:820px; }
+  nav { position:sticky; top:0; background:#fff; border-bottom:1px solid var(--line); padding:8px 24px; z-index:5; font-size:14px; overflow-x:auto; white-space:nowrap; }
+  nav a { color:var(--muted); text-decoration:none; margin-right:16px; }
+  nav a:hover { color:var(--accent); }
+  main { max-width:1080px; margin:0 auto; padding:0 24px 80px; }
+  section { padding:36px 0 12px; border-bottom:1px solid var(--line); }
+  h2 { font-size:24px; margin:0 0 6px; }
+  h2 small { display:block; font-size:14px; color:var(--muted); font-weight:normal; }
+  h3 { font-size:18px; margin:24px 0 6px; }
+  .tldr { background:var(--bg); border-left:4px solid var(--accent); padding:12px 16px; margin:12px 0 18px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:14px 16px; background:#fff; }
+  .card h4 { margin:0 0 6px; font-size:16px; }
+  figure { margin:16px 0; }
+  figure img { max-width:100%; border:1px solid var(--line); border-radius:6px; }
+  figcaption { font-size:14px; color:var(--muted); margin-top:4px; }
+  table { border-collapse:collapse; width:100%; font-size:15px; margin:10px 0; }
+  th, td { border-bottom:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--bg); }
+  .flow { display:flex; flex-wrap:wrap; align-items:stretch; gap:6px; margin:14px 0; }
+  .flow div { flex:1 1 150px; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; font-size:14px; }
+  .flow div b { display:block; font-size:15px; }
+  .flow span { align-self:center; color:var(--muted); font-size:20px; }
+  .tag { display:inline-block; font-size:12px; padding:1px 6px; border-radius:4px; background:#e3f2e6; color:#1b5e20; margin-left:4px; }
+  .tag.rep { background:#e7f0ff; color:#1c4ea0; }
+  .tag.inf { background:#fff3d6; color:#7a4b00; }
+  .game { display:grid; grid-template-columns:420px 1fr; gap:22px; align-items:start; }
+  canvas { image-rendering:pixelated; border:1px solid var(--line); border-radius:6px; width:404px; height:404px; }
+  .ctrl label { display:block; font-weight:600; margin-top:12px; }
+  .ctrl input[type=range] { width:100%; }
+  .metrics { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; margin-top:12px; }
+  .metric { background:var(--bg); border-radius:8px; padding:8px 10px; text-align:center; }
+  .metric b { display:block; font-size:22px; }
+  .legend span { display:inline-block; width:12px; height:12px; border-radius:2px; margin:0 4px 0 10px; vertical-align:middle; }
+  button, select { font:inherit; padding:6px 12px; border:1px solid #9aa5b1; border-radius:6px; background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+  .note { font-size:14px; color:var(--muted); }
+  .steps { counter-reset:s; list-style:none; padding:0; }
+  .steps li { counter-increment:s; position:relative; padding:10px 12px 10px 52px; margin:8px 0; background:var(--bg); border-radius:8px; }
+  .steps li::before { content:counter(s); position:absolute; left:12px; top:10px; width:28px; height:28px; border-radius:50%; background:var(--ink); color:#fff; text-align:center; line-height:28px; font-weight:700; }
+  .steps li.done::before { background:var(--ok); content:"✓"; }
+  code { background:var(--bg); padding:1px 4px; border-radius:4px; font-size:14px; }
+  @media (max-width:900px) { .grid2, .game { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>How fire detection from satellites works</h1>
+  <p>A visual explainer for this project, built from <b>real satellite data</b>: GOES-19 images of fires in Chubut and Formosa
+  in 2026, NASA's VIIRS fire detections, a Sentinel-2 image, and a small random forest trained and tested right here on this laptop.</p>
+</header>
+<nav>
+  <a href="#sof">1. Satellites On Fire</a>
+  <a href="#see">2. How a satellite sees fire</a>
+  <a href="#two">3. Two kinds of satellite</a>
+  <a href="#train">4. How training works</a>
+  <a href="#game">5. Be the model</a>
+  <a href="#result">6. A real model, tested</a>
+  <a href="#howmany">7. How many fires? Which region?</a>
+  <a href="#plan">8. How we proceed</a>
+</nav>
+<main>
+
+<!-- 1 -->
+<section id="sof">
+  <h2>1. How Satellites On Fire detects fires <small>Short version. Details and sources: research/01_satellites_on_fire.md</small></h2>
+  <div class="tldr">They don't own satellites. They <b>download free fire detections</b> that NASA, NOAA and ESA already publish, <b>add their own machine-learning model</b> on top of one satellite (GOES), clean up false alarms, and send alerts by WhatsApp.</div>
+  <div class="flow">
+    <div><b>Satellites</b>GOES (every 10 min), VIIRS, MODIS, Sentinel-3, Landsat… <span class="tag">confirmed</span></div><span>→</span>
+    <div><b>Ready-made fire points</b>NASA/NOAA already run fire-detection algorithms and publish "fire here" points <span class="tag">confirmed</span></div><span>→</span>
+    <div><b>Their own AI ("sr-goes")</b>A neural network that sharpens blurry 2 km GOES images to 375 m to spot fires earlier <span class="tag rep">reported</span></div><span>→</span>
+    <div><b>Filter + alert</b>Remove duplicates and known false alarms, send to clients. Their app admits 10–15% of alerts may be false <span class="tag">confirmed</span></div>
+  </div>
+  <p><b>Your intuition is right, with a twist.</b> Their AI <i>is</i> a model trained on satellite pictures with labels ("fire here" / "no fire"), train and test like any ML project.
+  But most of the work is <b>combining</b> existing detections; the AI layer sits on top of that. Nobody outside the company knows its exact design; the most likely recipe <span class="tag inf">inferred</span> is the same one shown on this page: GOES pixels as input, VIIRS fire points as labels.</p>
+</section>
+
+<!-- 2 -->
+<section id="see">
+  <h2>2. How a satellite "sees" a fire <small>Real GOES-19 data</small></h2>
+  <div class="tldr">Satellites don't take photos of flames. They measure <b>heat</b> in different "colours" of infrared light (called <b>bands</b>). A fire is much hotter than the ground, and it shows up far more strongly in the <b>3.9 µm band</b> than in the <b>11 µm band</b>. That difference is the fire signal.</div>
+  <figure><img src="img/overview_fulldisk.png" alt="GOES-19 full disk view of South America">
+    <figcaption>GOES-19 sits 36,000 km above the equator and photographs the whole of the Americas every 10 minutes. Each pixel is about 2 km wide (bigger in the south, because Argentina is seen at a slant).</figcaption></figure>
+  <figure><img src="img/scene_formosa_2026-09-27.png" alt="Formosa fire in four views">
+    <figcaption>One fire in Formosa, 27 Sep 2026, cropped to about 200 × 200 km. <b>Left:</b> the 11 µm band looks like a normal heat camera: the river and warm ground, no obvious fire.
+    <b>Second:</b> the 3.9 µm band, where fires light up. <b>Third:</b> the difference between the two. That's the number almost every fire detector uses.
+    <b>Right:</b> what NASA's sharper VIIRS satellite saw at almost the same time (red), and what NOAA's own GOES fire algorithm flagged (cyan).</figcaption></figure>
+  <p class="note">"K" is Kelvin, a temperature scale: 300 K ≈ 27 °C. Brightness temperatures above ~340 K in band 7 are rare without fire or very hot ground.</p>
+</section>
+
+<!-- 3 -->
+<section id="two">
+  <h2>3. Why there are two alternatives: two kinds of satellite</h2>
+  <div class="tldr">There is no satellite that is both <b>sharp</b> and <b>frequent</b>. You pick one, and that choice decides what kind of model you build.</div>
+  <figure><img src="img/sentinel2_0.png" alt="Sentinel-2 image of the Chubut fire with GOES pixel grid">
+    <figcaption>The Chubut fire on 29 Jan 2026, seen by <b>Sentinel-2</b> (20 m pixels). The white grid is the size of <b>GOES</b> pixels: GOES sees everything inside the cyan box as <b>one single number</b>.</figcaption></figure>
+  <div class="grid2">
+    <div class="card"><h4>A. GOES (blurry but every 10 minutes) + random forest / CatBoost</h4>
+      <ul>
+        <li>Pixel ≈ 2 km. A fire is only a slightly warmer pixel.</li>
+        <li>Sees every fire in Argentina within minutes, day and night.</li>
+        <li>Model works <b>pixel by pixel</b> on a table of numbers, the same kind of model you already know (random forest).</li>
+        <li>Trains on your laptop's CPU in minutes. No GPU needed.</li>
+        <li>Labels: you build them yourself from NASA's VIIRS points (shown in section 4).</li>
+        <li><b>Useful for:</b> early detection. This is what Satellites On Fire's AI does.</li>
+      </ul></div>
+    <div class="card"><h4>B. Sentinel-2 / Landsat (sharp but every ~5 days) + deep learning</h4>
+      <ul>
+        <li>Pixel = 10–30 m. You can see the fire front, smoke and burn scar like a photo.</li>
+        <li>Passes over a place only every few days, daytime only, and arrives hours later.</li>
+        <li>Model looks at <b>whole images</b> (a neural network called a U-Net), which is new to you.</li>
+        <li>Needs a GPU, so it trains in the cloud (Google Colab / Kaggle, free).</li>
+        <li>Ready-made labelled datasets exist, so it's faster to get a first trained model.</li>
+        <li><b>Useful for:</b> mapping burned areas and learning deep learning. Too slow for early warning.</li>
+      </ul></div>
+  </div>
+  <p><b>Recommendation:</b> A as the main track (it matches the goal, your experience and your laptop); B later as an optional learning project.</p>
+</section>
+
+<!-- 4 -->
+<section id="train">
+  <h2>4. How training works (option A)</h2>
+  <div class="tldr">Training = showing the model thousands of examples where we already know the answer, so it learns the pattern. The answer ("label") for each GOES pixel comes from a <b>sharper satellite (VIIRS)</b> that passed over at the same time.</div>
+  <div class="flow">
+    <div><b>1. Get GOES images</b>Download the 3.9 µm and 11 µm bands at the moment VIIRS passed.</div><span>→</span>
+    <div><b>2. Get labels</b>VIIRS fire points from NASA. Each GOES pixel containing a VIIRS fire = "fire", the rest = "no fire".</div><span>→</span>
+    <div><b>3. Make a table</b>One row per pixel: temperatures, their difference, how it compares with its neighbours… plus the label.</div><span>→</span>
+    <div><b>4. Train</b>The random forest learns which combinations of numbers mean "fire".</div><span>→</span>
+    <div><b>5. Test</b>Run it on <b>different fires it never saw</b> and count hits, misses and false alarms.</div>
+  </div>
+  <div class="grid2">
+    <figure><img src="img/scatter_train.png" alt="Scatter of pixels">
+      <figcaption>Every dot is one GOES pixel. Fire pixels (orange) sit higher: hot at 3.9 µm and a big 3.9 − 11 µm difference. But they overlap with no-fire pixels, so a single rule won't separate them perfectly. That's why we let a model combine several clues.</figcaption></figure>
+    <div>
+      <h3>What a training table looks like</h3>
+      <table id="tableDemo"><tr><th>T7 (K)</th><th>T7−T14</th><th>vs neighbours</th><th>label</th></tr></table>
+      <p class="note">Real rows from the Formosa scene. A random forest is a vote of many decision trees, each a chain of questions like "is T7−T14 above 12 K? Is this pixel 8 K hotter than its neighbours?". It learns those questions and thresholds from the table.</p>
+      <h3>What the model found most useful</h3>
+      <div id="importances"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="game">
+  <h2>5. Be the model: write a rule, then test it on a fire you never saw</h2>
+  <div class="tldr">Move the sliders to build your own fire rule on the two <b>training</b> fires. Then press <b>"Test on new fire"</b>. This is exactly what training and testing mean, with a model that has only two knobs.</div>
+  <div class="game">
+    <div>
+      <canvas id="cv" width="101" height="101"></canvas>
+      <div class="legend note"><span style="background:var(--ok)"></span>correct fire <span style="background:var(--bad)"></span>false alarm <span style="background:var(--miss)"></span>missed fire</div>
+    </div>
+    <div class="ctrl">
+      <div><select id="scene"></select> <button id="testBtn" class="primary">Test on new fire →</button></div>
+      <label>Model: <select id="mode">
+        <option value="rule">My rule (sliders)</option>
+        <option value="rf">Random forest (trained on the 2 training fires)</option>
+        <option value="fdc">NOAA's operational GOES fire product</option>
+      </select></label>
+      <div id="sliders">
+        <label>Fire if T7 − T14 is at least <span id="dv"></span> K</label>
+        <input type="range" id="dmin" min="0" max="40" step="0.5" value="10">
+        <label>…and T7 is at least <span id="tv"></span> K</label>
+        <input type="range" id="tmin" min="280" max="380" step="1" value="310">
+      </div>
+      <div class="metrics">
+        <div class="metric"><b id="mP">–</b>precision<br><span class="note">of my alarms, how many were real</span></div>
+        <div class="metric"><b id="mR">–</b>recall<br><span class="note">of real fires, how many I caught</span></div>
+        <div class="metric"><b id="mF">–</b>F1<br><span class="note">one score combining both</span></div>
+      </div>
+      <p id="counts" class="note"></p>
+      <p class="note"><b>Try:</b> lower the sliders and recall goes up but false alarms explode; raise them and you miss fires. Every detector, from NOAA's to Satellites On Fire's, balances this same trade-off.
+      Scores here are strict (pixel must match exactly). GOES and VIIRS pixels don't line up perfectly, so some "false alarms" right next to a fire are really label noise.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="result">
+  <h2>6. A real random forest, trained and tested on this laptop</h2>
+  <div class="tldr">Trained on <span id="ntrain"></span> pixels from 2 fires (Chubut and Formosa 27 Sep), tested on a third fire (Formosa 28 Sep) it never saw. Training took seconds on this laptop's CPU.</div>
+  <figure><img src="img/test_prediction.png" alt="Test fire predictions">
+    <figcaption>The test fire. Green = correct, red = false alarm, yellow = missed. Left: our random forest. Right: NOAA's official algorithm.</figcaption></figure>
+  <table id="resTable"></table>
+  <h3>What this teaches</h3>
+  <ul>
+    <li><b>Overfitting.</b> On its own training fires the model looks perfect (recall 1.00). On the new fire it does much worse. A model always looks better on data it has seen, which is why you <b>never judge a model on its training data</b>.</li>
+    <li><b>Two fires are far too few.</b> With so little data, our model is worse than NOAA's algorithm on the test fire. A real version trains on thousands of fires over many months. Published work did exactly that and beat NOAA's product in the US.</li>
+    <li><b>Conditions matter.</b> NOAA's product caught far fewer fire pixels in Chubut (Andes, viewed at a steep angle, forest) than in Formosa (flat Chaco, more direct view). Same physics, different background and viewing angle.</li>
+    <li><b>Labels are imperfect.</b> Our "truth" is another satellite's algorithm (VIIRS), which also misses fires and is offset by a few km from GOES.</li>
+  </ul>
+</section>
+
+<!-- 7 -->
+<section id="howmany">
+  <h2>7. How many fires do you need? Does a model only work where it was trained?</h2>
+  <div class="grid2">
+    <div class="card"><h4>How many fires?</h4>
+      <p>Fires are not scarce: in just <b>January + September 2026</b>, NASA's VIIRS satellites recorded <b>~68,000 fire points in Argentina</b> (from the INPE file used for this page).</p>
+      <p>What matters for testing is the number of <b>separate fires</b> (200 pixels of one fire teach about one fire). Rough statistics:</p>
+      <ul><li>~100 separate test fires → recall known to about ±10 points</li><li>~400 → about ±5 points</li></ul>
+      <p>Also make sure the test fires are <b>varied</b> (day/night, north/Patagonia, grass/forest, small/large) and report results for each group.</p></div>
+    <div class="card"><h4>Is a model tied to its region?</h4>
+      <p><b>Partly.</b> The physics is the same everywhere: fire is hot. But the model learns <b>numbers</b>, and those change with:</p>
+      <ul><li><b>Viewing angle:</b> GOES sees Formosa at ~31° but Chubut at ~49° (computed from the files used here), so Patagonian pixels are bigger and a fire is more diluted inside them.</li>
+      <li><b>Background:</b> hot bare ground in Patagonia, sun-heated rock, industrial flares.</li>
+      <li><b>Season and sun:</b> reversed between hemispheres.</li></ul>
+      <p>So we train on the same satellite and the region where we'll use it (southern South America under GOES-East, centred on Argentina), give the model the viewing angle as an input, and test each region separately.</p></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section id="plan">
+  <h2>8. How we proceed (model first)</h2>
+  <ol class="steps">
+    <li class="done"><b>Set up the tools.</b> Git, uv and Python 3.13 installed; packages for satellite data and ML installed in the project's <code>.venv</code>. Everything ran on native Windows.</li>
+    <li class="done"><b>Explore real data.</b> This page: GOES images, VIIRS labels, a first model.</li>
+    <li><b>Build the real training dataset.</b> Many fire-season days (2025–2026, GOES-19 era) at the moments VIIRS passed over Argentina. Crop, compute features, attach VIIRS labels, save one table (Parquet file).</li>
+    <li><b>Baselines.</b> Score NOAA's product and a simple threshold rule on the same data, so you know what "good" looks like.</li>
+    <li><b>Train</b> a random forest, then CatBoost, and tune it on a validation part of the data.</li>
+    <li><b>Test on real cases it never saw:</b> five held-out Argentine fires (Corrientes 2022, Paraná Delta 2022, Córdoba 2024, La Pampa 2024–25, Chubut 2026) plus a whole held-out season. Report precision, recall and F1 by region and day/night.</li>
+    <li><b>Improve:</b> add time history (is this pixel hotter than 10 minutes ago?), more fires, the viewing angle. Optional later: deep learning (option B) and turning the model into alerts.</li>
+  </ol>
+  <h3>Where everything runs</h3>
+  <div class="flow">
+    <div><b>Your laptop</b>Write and test code (VS Code + Claude Code). Small experiments like this page. Training the random forest (needs well under 8 GB RAM).</div><span>⇄</span>
+    <div><b>GitHub (your repo)</b>Stores the <b>code</b> and results. <i>commit</i> = save a snapshot locally; <i>push</i> = upload it. Data is never stored here (too big).</div><span>⇄</span>
+    <div><b>Google Colab / Kaggle (cloud, free)</b>Pulls the code from GitHub. Good for the <b>heavy download step</b> (fast internet, no laptop disk used) and, later, for deep learning (free GPU). Saves the small results table to Google Drive.</div>
+  </div>
+  <table>
+    <tr><th>Question</th><th>Answer</th></tr>
+    <tr><td>Language / program</td><td>Python, edited in VS Code with Claude Code; packages managed with uv. In the cloud: Jupyter notebooks (Colab/Kaggle).</td></tr>
+    <tr><td>Is 8 GB RAM enough?</td><td>For option A, yes. One cropped GOES image is a few MB and a training table of ~400,000 rows is well under 1 GB. The real limit is <b>downloading</b> (each full GOES band file is ~25 MB and we need thousands), which is why that step is a good fit for the cloud.</td></tr>
+    <tr><td>Do we need GitHub?</td><td>Yes, to share code between the laptop and Colab. Your repo is public, so never commit passwords or keys (they go in <code>.env</code>). So far everything is only committed locally; pushing is your call.</td></tr>
+    <tr><td>Cost</td><td>$0. All data is free (NOAA, NASA, INPE, ESA). Colab/Kaggle free tiers have no guaranteed quotas but are enough for this.</td></tr>
+  </table>
+  <p class="note">How this page was made: scripts in <code>explainer/build/</code> (run with <code>uv run python -I -X utf8 explainer/build/s1_find_fires.py</code> etc.). Raw downloads are in <code>data/explainer/</code>, which git ignores.</p>
+</section>
+
+<section id="sources">
+  <h2>Data and sources</h2>
+  <ul class="note">
+    <li>GOES-19 ABI Full Disk radiances (bands 7 and 14) and fire product ABI-L2-FDCF: NOAA Open Data on AWS, bucket <code>noaa-goes19</code> (https://registry.opendata.aws/noaa-goes/). Fire codes 10/11/30/31 and their caveats: research/03_methods_classical.md.</li>
+    <li>VIIRS fire points (NOAA-20, NOAA-21): INPE monthly South America file, https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/mensal/America_Sul/ (Jan and Sep 2026); NASA FIRMS 24 h files, https://firms.modaps.eosdis.nasa.gov/active_fire/.</li>
+    <li>Sentinel-2 L2A scene S2C_18GYT_20260129: Copernicus / ESA via Earth Search on AWS, https://earth-search.aws.element84.com/v1.</li>
+    <li>Satellites On Fire, published work (Vanunu et al.) and held-out fires: research/01_satellites_on_fire.md, research/04_methods_ml.md, research/08_regional_context.md.</li>
+    <li>Fire counts needed (±10 / ±5 points): our own estimate from the binomial standard error, not a published figure.</li>
+  </ul>
+</section>
+</main>
+
+<script src="data.js"></script>
+<script>
+const D = window.FIRE_DATA;
+const scenes = [...D.train.map(s => ({...s, split:"train"})), ...D.test.map(s => ({...s, split:"test"}))];
+const $ = id => document.getElementById(id);
+const fmt = x => (x === null || isNaN(x)) ? "–" : x.toFixed(2);
+
+// scene selector
+scenes.forEach((s, i) => { const o = document.createElement("option"); o.value = i; o.textContent = (s.split === "train" ? "TRAIN: " : "TEST: ") + s.name; $("scene").appendChild(o); });
+$("scene").value = 0;
+
+function predict(s, mode, dmin, tmin) {
+  const n = s.t7.length, p = new Uint8Array(n);
+  for (let i = 0; i < n; i++) {
+    if (mode === "rule") p[i] = (s.d[i] >= dmin && s.t7[i] >= tmin) ? 1 : 0;
+    else if (mode === "rf") p[i] = s.rf[i] >= 0.5 ? 1 : 0;
+    else p[i] = s.fdc[i];
+  }
+  return p;
+}
+function score(s, p) {
+  let tp = 0, fp = 0, fn = 0;
+  for (let i = 0; i < p.length; i++) { const y = s.label[i]; if (p[i] && y) tp++; else if (p[i] && !y) fp++; else if (!p[i] && y) fn++; }
+  const P = tp / (tp + fp), R = tp / (tp + fn), F = 2 * P * R / (P + R);
+  return { tp, fp, fn, P, R, F };
+}
+function draw() {
+  const s = scenes[+$("scene").value], mode = $("mode").value;
+  const dmin = +$("dmin").value, tmin = +$("tmin").value;
+  $("dv").textContent = dmin; $("tv").textContent = tmin;
+  $("sliders").style.opacity = mode === "rule" ? 1 : 0.35;
+  const p = predict(s, mode, dmin, tmin);
+  const cv = $("cv"); cv.width = s.w; cv.height = s.h;
+  const ctx = cv.getContext("2d"), img = ctx.createImageData(s.w, s.h);
+  const vals = s.t7.filter(v => v > 0).slice().sort((a, b) => a - b);
+  const lo = vals[Math.floor(vals.length * 0.01)], hi = vals[Math.floor(vals.length * 0.995)];
+  for (let i = 0; i < s.t7.length; i++) {
+    let g = Math.max(0, Math.min(1, (s.t7[i] - lo) / (hi - lo))) * 200 + 20;
+    let c = [g, g, g];
+    const y = s.label[i];
+    if (p[i] && y) c = [47, 158, 68]; else if (p[i] && !y) c = [224, 49, 49]; else if (!p[i] && y) c = [240, 140, 0];
+    img.data.set([...c, 255], i * 4);
+  }
+  ctx.putImageData(img, 0, 0);
+  // metrics: on the selected scene
+  const m = score(s, p);
+  $("mP").textContent = fmt(m.P); $("mR").textContent = fmt(m.R); $("mF").textContent = fmt(m.F);
+  let txt = `${s.split === "train" ? "Training" : "TEST"} fire: ${m.tp} correct, ${m.fp} false alarms, ${m.fn} missed (out of ${m.tp + m.fn} VIIRS fire pixels). View angle ≈ ${s.vza}°. GOES scan ${s.goes_start} UTC.`;
+  if (mode === "rule") {
+    let tp = 0, fp = 0, fn = 0;
+    scenes.filter(x => x.split === "train").forEach(x => { const r = score(x, predict(x, "rule", dmin, tmin)); tp += r.tp; fp += r.fp; fn += r.fn; });
+    const P = tp / (tp + fp), R = tp / (tp + fn);
+    txt += ` Both training fires together: F1 ${fmt(2 * P * R / (P + R))}.`;
+  }
+  $("counts").textContent = txt;
+}
+["scene", "mode", "dmin", "tmin"].forEach(id => $(id).addEventListener("input", draw));
+$("testBtn").onclick = () => { $("scene").value = scenes.findIndex(s => s.split === "test"); draw(); };
+draw();
+
+// training-table demo: 3 fire rows + 3 no-fire rows from the Formosa 27 Sep scene
+(() => {
+  const s = D.train[1], rows = [];
+  const fire = [], no = [];
+  for (let i = 0; i < s.t7.length; i++) (s.label[i] ? fire : no).push(i);
+  const pick = (arr, k) => arr.filter((_, j) => j % Math.floor(arr.length / k) === 0).slice(0, k);
+  const w = s.w, nb = i => { const r = Math.floor(i / w), c = i % w, v = []; for (let a = -3; a <= 3; a++) for (let b = -3; b <= 3; b++) { const rr = r + a, cc = c + b; if (rr >= 0 && rr < s.h && cc >= 0 && cc < w) v.push(s.t7[rr * w + cc]); } v.sort((x, y) => x - y); return s.t7[i] - v[Math.floor(v.length / 2)]; };
+  [...pick(fire, 3), ...pick(no, 3)].forEach(i => rows.push(`<tr><td>${s.t7[i].toFixed(1)}</td><td>${s.d[i].toFixed(1)}</td><td>${nb(i) >= 0 ? "+" : ""}${nb(i).toFixed(1)} K</td><td>${s.label[i] ? "🔥 fire" : "no fire"}</td></tr>`));
+  $("tableDemo").insertAdjacentHTML("beforeend", rows.join(""));
+})();
+
+// importances
+$("importances").innerHTML = D.importances.map(([n, v]) =>
+  `<div style="display:flex;align-items:center;gap:8px;font-size:14px"><div style="width:190px">${n}</div><div style="background:var(--accent);height:12px;width:${Math.round(v * 500)}px;border-radius:3px"></div><div>${(v * 100).toFixed(0)}%</div></div>`).join("") +
+  `<p class="note">The most useful clues compare a pixel with its neighbours: "is this pixel much hotter than the ones around it?". That's the same idea NOAA's algorithm uses.</p>`;
+
+// results table
+$("ntrain").textContent = D.n_train_pixels.toLocaleString() + " (" + D.n_train_fire + " fire)";
+let rt = `<tr><th>Fire</th><th>Used for</th><th>Random forest: precision / recall / F1</th><th>NOAA product: precision / recall / F1</th></tr>`;
+Object.entries(D.results).forEach(([name, r], i) => {
+  rt += `<tr><td>${name}</td><td>${i < D.train.length ? "training" : "<b>test</b>"}</td><td>${fmt(r.rf.precision)} / ${fmt(r.rf.recall)} / ${fmt(r.rf.f1)}</td><td>${fmt(r.fdc.precision)} / ${fmt(r.fdc.recall)} / ${fmt(r.fdc.f1)}</td></tr>`;
+});
+$("resTable").innerHTML = rt;
+</script>
+</body>
+</html>
