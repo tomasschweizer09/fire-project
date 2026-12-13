@@ -32,8 +32,8 @@ Update this list when a step is finished.
 - **Target region:** Argentina. Training region (decided in Phase 1): GOES-East imagery of southern South America, centred on Argentina, with VIIRS weak labels (`research/08_regional_context.md` §1.8).
 - **Laptop:** Windows 11 Home, i5-8250U, 8 GB RAM, about 143 GB free disk.
   - The GPU (MX150, about 2 GB VRAM) can't train models.
-- **Infrastructure (cloud-first, decided 2026-12-13):** heavy work runs on Kaggle; the laptop only controls it. Code on GitHub, pixel tables in a private Kaggle dataset, training in a Kaggle notebook that clones the repo (`kaggle/README.md`, `research/12_stage2_plan.md` "Infrastructure"). Kaggle token in `%USERPROFILE%\.kaggle`, never in git.
   - Crop or chunk satellite data to stay within 8 GB of RAM.
+- **Infrastructure (cloud-first, decided 2026-12-13):** heavy work runs on Kaggle; the laptop only controls it. Code on GitHub, pixel tables in a private Kaggle dataset, training in a Kaggle notebook that clones the repo (`kaggle/README.md`, `research/12_stage2_plan.md` "Infrastructure"). Kaggle token in `%USERPROFILE%\.kaggle`, never in git.
 - **Budget:** close to zero. Use free data and free tiers.
 - **Time:** a few hours a week for now. Keep tasks small and finishable in one short session.
 - **Experience:**
