@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Hook (UserPromptSubmit, PreToolUse): stops Claude when the 5-hour or 7-day
-# usage window is at or above the cap (default 85%). Reads the file written by
+# Hook (UserPromptSubmit, PreToolUse): stops Claude when the 5-hour
+# usage window is at or above the cap (default 85%). The weekly window is
+# ignored on purpose (owner decision 2026-12-13). Reads the file written by
 # usage_statusline.sh. Windows whose reset time has passed are ignored.
 # Override: set FIRES_USAGE_CAP_OFF=1, or create .claude/usage_cap_off.
 cat > /dev/null
@@ -12,6 +13,7 @@ cap=${FIRES_USAGE_CAP:-85}
 now=$(date +%s)
 while read -r w pct rst; do
   [ -z "$pct" ] && continue
+  [ "$w" = five_hour ] || continue
   rst=${rst%.*}
   [ "${rst:-0}" -gt 0 ] && [ "$rst" -le "$now" ] && continue
   p=${pct%.*}

@@ -20,4 +20,4 @@ if [ -n "$new" ]; then
   printf '%s' "$new" > "$state.tmp" && mv -f "$state.tmp" "$state"
 fi
 cap=${FIRES_USAGE_CAP:-85}
-printf '%s(cap %s%%)\n' "${out:-usage: n/a  }" "$cap"
+printf "%s(5h cap %s%%)\n" "${out:-usage: n/a  }" "$cap"
