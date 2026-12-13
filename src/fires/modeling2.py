@@ -26,8 +26,10 @@ def selected():
     return pd.read_csv(SEL, parse_dates=["t_med"])
 
 
-def load(split, features, max_passes=None):
-    """Concatenate the tables of one split (only passes whose table exists). Applies the Corrientes rules."""
+def load(split, features, max_passes=None, rest_frac=1.0, seed=0):
+    """Concatenate the tables of one split (only passes whose table exists). Applies the Corrientes rules.
+    rest_frac < 1 (training only): keep each row that isn't near a fire / NOAA alarm with this chance and divide
+    its weight by it (still unbiased, less memory)."""
     S = selected()
     S = S[S.split == split]
     paths = [(r.pass_id, S2 / "tables" / f"{r.pass_id}.parquet", r.t_med) for r in S.itertuples()]
@@ -42,6 +44,11 @@ def load(split, features, max_passes=None):
             d = d[~inbox]
         if split == "corrientes":
             d = d[inbox]
+        if rest_frac < 1.0:
+            rng = np.random.default_rng(seed + len(parts))
+            k = d.cand.values | (rng.random(len(d)) < rest_frac)
+            d = d[k].copy()
+            d.loc[~d.cand, "w"] = d.loc[~d.cand, "w"] / rest_frac
         d["t_med"] = t
         parts.append(d)
     df = pd.concat(parts, ignore_index=True)
@@ -51,27 +58,29 @@ def load(split, features, max_passes=None):
     return df
 
 
-def honest_val(df, s, part="all"):
-    """Cross-fitted threshold score on validation (see module doc). Returns (metrics dict, threshold on all val)."""
+def honest_val(df, s, part="all", fixed=None):
+    """Cross-fitted threshold score on validation (see module doc).
+    Returns (metrics, threshold tuned on all validation, Scorer of the cross-fitted yes/no alarms).
+    The returned Scorer scores the alarms each half got from the *other* half's threshold; use it with t = 0.5 for
+    bootstraps, so intervals and the reported F1 come from the same alarms.
+    fixed: use this threshold instead of tuning (yes/no methods such as NOAA's product)."""
+    s = np.asarray(s, "float64")
     month = pd.to_datetime(df.t_med).dt.month.values
     half = (month % 2).astype(bool)
-    counts = None
+    alarm = np.zeros(len(df))
     for h in (True, False):
-        tune, held = df[half == h], df[half != h]
-        st, sh = Scorer(tune, s[half == h]), Scorer(held, s[half != h])
-        t, _ = st.best_threshold(part)
-        c = sh.counts(t)
-        counts = c if counts is None else {k: {m: counts[k][m] + c[k][m] for m in c[k]} for k in c}
-    full = Scorer(df, s)
-    t_all, _ = full.best_threshold(part)
-    return {k: Scorer.metrics(v) for k, v in counts.items()}, t_all, full
+        t = fixed if fixed is not None else Scorer(df[half == h], s[half == h]).best_threshold(part)[0]
+        alarm[half != h] = s[half != h] > t
+    sc = Scorer(df, alarm)
+    t_all = fixed if fixed is not None else Scorer(df, s).best_threshold(part)[0]
+    return sc.score(0.5), t_all, sc
 
 
 def lgb_train(tr, features, params=None, neg_weight=1.0, seed=0):
     import lightgbm as lgb
     p = {"objective": "binary", "learning_rate": 0.05, "num_leaves": 63, "min_data_in_leaf": 200,
          "feature_fraction": 0.8, "bagging_fraction": 0.8, "bagging_freq": 1, "lambda_l2": 1.0,
-         "verbose": -1, "seed": seed, "num_threads": 4}
+         "verbose": -1, "seed": seed, "num_threads": 4, "deterministic": True, "force_row_wise": True}
     p.update(params or {})
     y = tr.label.values
     w = tr.w.values * np.where(y == 1, 1.0, neg_weight)

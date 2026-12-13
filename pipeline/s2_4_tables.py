@@ -1,11 +1,13 @@
 """Stage 2.3/2.4: turn each GOES cube into a table of pixel rows with labels, features and weights.
 
-Per pass (only pixels VIIRS observed within ±5 min, see src/fires/labels2.py):
-  - candidates, weight 1: every pixel that could plausibly raise an alarm (t7_anom, d_anom or dd_10_anom > 2 K,
-    band-6 anomaly > 0.05 by day, any NOAA FDC fire code) and every pixel within 2 pixels of a VIIRS fire;
-  - a random 2% of the remaining observed pixels, weight 50.
-With these weights the table stands for the whole observed image (each row's weight = 1 / chance of being kept),
-so false alarms are counted for the whole image (src/fires/scoring2.py). Step 2.4 checks this on full images.
+Per pass (only pixels VIIRS observed within ±5 min, see src/fires/labels2.py), each observed pixel is kept with a
+probability p and gets weight w = 1/p ("importance sampling"):
+  - p = 1 for every pixel within 2 pixels of a VIIRS fire and every NOAA FDC fire pixel;
+  - otherwise p depends on a = max(t7_anom, d_anom, dd_10_anom), how fire-like the pixel looks:
+    p = 1 if a >= 10 K, 0.2 if a >= 6 K, 0.04 if a >= 4 K, else 0.004.
+With these weights the table stands for the whole observed image, so false alarms are counted for the whole image
+(src/fires/scoring2.py) without bias; only the noise of the estimate grows. Step 2.4 checks it on full images.
+(First version kept every pixel with an anomaly > 2 K: 15-18% of all pixels, ~220 million rows. Too big for 8 GB.)
 
 Pixels next to an "ignore" pixel (low-confidence or static-source VIIRS points) are left out, so an alarm on an
 industrial hot spot is neither rewarded nor punished; static sources are handled in Stage 3.
@@ -34,9 +36,8 @@ from fires.config import DATA  # noqa: E402
 
 S2 = DATA / "stage2"
 OUT = S2 / "tables"
-CAND_K = 2.0
-CAND_R6 = 0.05
-RANDOM_RATE = 0.02
+TIERS = ((10.0, 1.0), (6.0, 0.2), (4.0, 0.04))   # (anomaly K at least, keep probability)
+P_REST = 0.004
 _c = {}
 
 
@@ -72,11 +73,14 @@ def build_table(pid, pts):
     cl = np.where(label > 0, cl, 0)
     frp = lab["frp_viirs"]
     cl_frp = np.bincount(cl.ravel(), weights=frp.ravel())
-    cand = use & ((f["t7_anom"] > CAND_K) | (f["d_anom"] > CAND_K) | (f["dd_10_anom"] > CAND_K)
-                  | ((f["r6_anom"] > CAND_R6) & (sza < 85)) | (f["fdc_fire"] > 0) | near2)
+    a = np.maximum(np.maximum(f["t7_anom"], f["d_anom"]), f["dd_10_anom"])
+    prob = np.full(use.shape, P_REST, "float32")
+    for k, pk in reversed(TIERS):
+        prob[a >= k] = pk
+    cand = use & (near2 | (f["fdc_fire"] > 0))
+    prob[cand] = 1.0
     rng = np.random.default_rng(zlib.crc32(pid.encode()))  # reproducible (hash() changes per process)
-    rnd = use & ~cand & (rng.random(use.shape) < RANDOM_RATE)
-    keep_rows = cand | rnd
+    keep_rows = use & (rng.random(use.shape) < prob)
     rr, cc = np.nonzero(keep_rows)
     d = {"pass_id": pid, "row": rr.astype("int16"), "col": cc.astype("int16"),
          "lat": lat[rr, cc], "lon": lon[rr, cc], "vza": _c["vza"][rr, cc],
@@ -84,7 +88,7 @@ def build_table(pid, pts):
          "n_viirs": lab["n_viirs"][rr, cc], "frp_viirs": frp[rr, cc],
          "cluster": np.where(cl[rr, cc] > 0, cl[rr, cc], -1).astype("int32"),
          "cluster_frp": cl_frp[cl[rr, cc]].astype("float32"),
-         "cand": cand[rr, cc], "w": np.where(cand[rr, cc], 1.0, 1 / RANDOM_RATE).astype("float32"),
+         "cand": cand[rr, cc], "w": (1.0 / prob[rr, cc]).astype("float32"),
          "day": bool(p.day)}
     for k in features2.ALL:
         d[k] = f[k][rr, cc]
@@ -92,7 +96,7 @@ def build_table(pid, pts):
     df.to_parquet(OUT / f"{pid}.parquet", index=False)
     return {"status": "ok", "use_px": int(use.sum()), "fire_px": int(label.sum()),
             "fires": int(len(np.unique(cl)) - 1), "cand_px": int(cand.sum()), "rows": len(df),
-            "cand_share": round(float(cand.sum() / max(use.sum(), 1)), 4),
+            "cand_share": round(float(keep_rows.sum() / max(use.sum(), 1)), 4),
             "points_good": lab["points_good"], "points_good_observed": lab["points_good_observed"],
             "fdc_alarms_use": int((use & (f["fdc_fire"] > 0)).sum())}
 

@@ -23,7 +23,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.2 | Train/test split | Split by date; no fire in both sides | ✅ done, 7/7 checks |
 | 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ✅ done (to beat: NOAA F1 0.17, rule F1 0.06); 1 sanity check ❌, explained |
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
-| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 plan written (2.0) |
+| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 downloading (2,024 passes) |
 | 3 | Combine sources | to be set | ⬜ |
 | 4 | Deep learning | to be set | ⬜ |
 
@@ -46,6 +46,45 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-13 (afternoon): Stage 2.1–2.3, labels, orbit model, new downloader, full download started
+
+**What we did.**
+- **Labels (2.1):** downloaded 13.5 million VIIRS fire points (2019–2026) for southern South America. Grouped them into 25,600 satellite passes.
+- **Where VIIRS looked:** the fire files list fires only, never the ground the satellite covered. So I wrote a small orbit model (`src/fires/orbit.py`) that works it out for every pass. Now "no fire point" counts as "no fire" only where VIIRS actually looked. That's what makes whole-image scoring honest.
+- **New downloader (2.2):** for each pass it reads, only for our region, 4 GOES bands at the matching scan, bands 7 and 14 from 10 and 20 minutes earlier, and NOAA's fire product. It saves them as one compact "cube" (about 16 MB with the sea masked out).
+- **Selection (2.3):** 2,024 passes. 1,100 for training (2019–2023), 400 for validation (2024 to mid-2025), 500 for the locked test (mid-2025 to Nov 2026, GOES-19), and 24 for the Corrientes 2022 fire as a named test. There are 14-day gaps between the sides.
+- **Full download started** at 15:08 as two Windows processes that keep running without this session. About 10–11 hours.
+
+**Why.** Plan steps 2.1–2.3 (`research/12_stage2_plan.md`).
+
+**Checks (targets set before running).**
+
+| Check | Result | Target |
+|---|---|---|
+| ✅ Passes per year and satellite | at least 1,297 | ≥ 1,000 |
+| ✅ Fire points inside the area the orbit model says VIIRS saw | 99.5% | ≥ 99% |
+| ✅ Fire point times match the orbit model (±90 s) | 99.6% | ≥ 99% |
+| ✅ NASA (FIRMS) and INPE fire files agree on 2025 | 97.5% / 99.9% | ≥ 90% |
+| ✅ Trial: fire pixels warmer than their neighbours | +5.6 K | ≥ +1 K |
+| ✅ Trial: earlier images (−10, −20 min) found | 10 of 10 passes | ≥ 95% |
+| ✅ Trial: fire points lost to the sea mask | 0 | ≤ 0.5% |
+| ✅ Trial: fire points inside the "VIIRS looked" area | 93% | ≥ 50% |
+| ✅ Trial: time inputs react to fire | +0.03 K vs 0.00 | fire > non-fire |
+
+The last one passes only barely: most fires VIIRS sees have been burning for a while and don't change much in 10 minutes. We'll see in step 2.5 whether the time inputs help.
+
+**What went wrong and got fixed (before it could matter).**
+- The first orbit calibration used VIIRS pixel size as a distance ruler, which it isn't: up to 11% of points fell outside. Fixed.
+- Three downloader bugs caught by the trial run (grid check, scan search window, a pass marked finished too early).
+- The first pixel tables kept 17% of all pixels, which would be 220 million rows, too big for 8 GB. Each pixel is now kept with a probability that rises with how fire-like it looks, and given a matching weight. The scores stay unbiased, and the tables are 10 times smaller.
+- The model-runner smoke test showed the uncertainty interval was computed on different alarms than the reported score. Fixed.
+
+**Look at this.** `results/dataset_v2/README.md` and `results/dataset_v2_trial/trial_example.png` (white = where VIIRS looked; red = fire pixels).
+
+**Your call.** Nothing needed. Please leave the laptop on and connected tonight. If it restarts, the download can resume where it stopped.
 
 ---
 

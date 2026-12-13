@@ -1,9 +1,8 @@
 """Stage 2 scoring: whole images, per pixel and per fire, with the same 3×3 tolerance as Stage 1.
 
-Each pass is stored as a table of pixel rows (pipeline/s2_4_tables.py):
-  - every "candidate" pixel (anything that could plausibly raise an alarm, and every pixel within 2 pixels of a
-    VIIRS fire), weight 1;
-  - a random sample of the other observed pixels, weight = 1 / sampling rate.
+Each pass is stored as a table of pixel rows (pipeline/s2_4_tables.py), every row with a weight w = 1 / (chance it was
+kept): pixels near VIIRS fires and NOAA alarms are always kept (w = 1); others are kept more often the more
+fire-like they look. So:
 Precision counts alarms with these weights, so it estimates the false alarms of the *whole* image. Recall and
 per-fire detection use the fire pixels and their neighbours, which are all present.
 Columns needed: pass_id, row, col, label, label_near, w, cluster (fire cluster id within the pass, -1 = none),
@@ -85,8 +84,13 @@ class Scorer:
         return {k: self.metrics(v) for k, v in self.counts(t, pass_weights).items()}
 
     def best_threshold(self, part="all", n=300):
-        """Best-F1 threshold (use on validation data only)."""
-        cand = np.unique(np.quantile(self.s[self.s > np.quantile(self.s, 0.5)], np.linspace(0, 0.99999, n)))
+        """Best-F1 threshold (use on validation data only). Candidates: midpoints between distinct scores if
+        there are few (e.g. yes/no scores), else n quantiles spread over the top 5% of rows (log-spaced)."""
+        u = np.unique(self.s)
+        if len(u) <= n:
+            cand = (u[:-1] + u[1:]) / 2
+        else:
+            cand = np.unique(np.quantile(self.s, 1 - np.geomspace(0.05, 1e-6, n)))
         best = (np.nan, -1.0)
         for t in cand:
             f1 = self.score(t)[part]["f1"]

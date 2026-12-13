@@ -18,8 +18,9 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 - [x] Stage 1.3 baselines: NOAA F1 0.17, threshold rule 0.06 on test (`results/baselines_v1/README.md`)
 - [x] Stage 1.4 model v1: hybrid (NOAA by day, random forest at night), test F1 0.30 vs NOAA 0.17 (`results/model_v1/README.md`; rules and judge loop in `prompts/stage1_4_model_prompt.md`)
 - [x] Stage 2.0 plan and targets: `research/12_stage2_plan.md` (2019–2026, GOES-16+19, FIRMS labels, 7 test criteria)
-- [ ] Stage 2.1 labels + overpass catalogue
-- [ ] Stage 2.2 downloader v2 + 10-overpass trial
+- [x] Stage 2.1 labels + overpass catalogue (4/4 checks; `results/dataset_v2/README.md`)
+- [x] Stage 2.2 downloader v2 + 10-overpass trial (6/6 checks)
+- [ ] Stage 2.3 full download of 2,024 passes (detached processes; resumable: `pipeline/s2_2_cubes.py` then `s2_4_tables.py --follow`, passes in `results/dataset_v2/passes_selected.csv`)
 - [ ] Stage 2.3–2.6 dataset v2, baselines v2, model v2, test
 
 Update this list when a step is finished.
