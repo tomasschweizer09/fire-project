@@ -23,7 +23,8 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 - [ ] Stage 2.3 full download of 2,024 passes (detached processes; resumable: `pipeline/s2_2_cubes.py` then `s2_4_tables.py --follow`, passes in `results/dataset_v2/passes_selected.csv`)
 - [ ] Stage 2.3b upload all tables to Kaggle dataset `tomasschweizer09/fires-tables-v2` (`pipeline/s2_kaggle_upload.py`)
 - [ ] Stage 2.4–2.6 baselines v2, model v2 (trained on Kaggle), test
-- [ ] Stage 2.7 cloud data pipeline on Kaggle (download → cubes → tables), checked against laptop tables
+- [ ] Stage 2.7 cloud "data factory" on Kaggle (NOAA → tables in batches, no stored images), checked against laptop tables
+- [ ] Stage 2.8 laptop holds no needed data (training works without C:\fires-data)
 
 Update this list when a step is finished.
 

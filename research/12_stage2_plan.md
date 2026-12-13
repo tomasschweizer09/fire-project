@@ -29,26 +29,45 @@ tokens are fine. Owner chose to include older years with GOES-16 (option "b").
 ## Infrastructure: cloud-first (owner decision, 2026-12-13)
 
 Goal: everything heavy runs in the cloud; the laptop only **controls** (edits code, starts runs, reads results).
-Details and commands: `kaggle/README.md`; plain-language picture: `docs/how_it_works.html` §4b.
+Plain-language picture: `docs/how_it_works.html` §4b. Commands: `kaggle/README.md`.
 
-| Piece | Where | How it connects |
+Design, refined 2026-12-13:
+- **No image storage of our own.** NOAA keeps every GOES file permanently, for free, on Amazon (`noaa-goes16`,
+  `noaa-goes19`). That is our image archive. Cubes are a temporary step, deleted once their table is built.
+- **Data factory** = download and turn into pixel tables in one job, in the cloud (internet + CPU; no GPU needed).
+- **Tables live where training happens** (Kaggle dataset or notebook output, read like a local disk).
+
+| Job | Where | Notes |
 |---|---|---|
-| Code, plans, results | GitHub (public repo) | `git push` from the laptop; cloud runs `git clone` it |
-| Pixel tables + labels | Private Kaggle dataset `tomasschweizer09/fires-tables-v2` | Uploaded with `pipeline/s2_kaggle_upload.py`; attached to notebooks |
-| Training and scoring | Kaggle notebook `fires-model-v2-runner` (CPU, ~30 GB RAM; GPU for Stage 4) | Started with `kaggle kernels push`; results fetched with `kaggle kernels output` |
-| Data building (download → cubes → tables) | Laptop for dataset v2 (already running); **Kaggle for everything after** | Batch notebooks write tables as output, merged into a new dataset version |
-| Control | Laptop (Claude Code + `kaggle` and `git` command-line tools) | Kaggle token in `%USERPROFILE%\.kaggle`, never in git |
+| Image archive | NOAA on Amazon (public) | nothing to pay or maintain |
+| Data factory: NOAA → cubes → tables | Kaggle notebooks `fires-factory-<n>`, one batch of passes each | ≤ 12 h and ~20 GB disk per run → batches of ~300 passes; cube deleted after its table |
+| Table storage | Private Kaggle dataset `fires-tables-v2` (laptop build) + outputs of factory notebooks | ~3 GB; Kaggle keeps versions; ~100 GB private quota |
+| Training and scoring | Kaggle notebook `fires-model-v2-runner` (CPU, 16–30 GB RAM; GPU 30 h/week for Stage 4) | attaches the dataset / factory outputs; clones code from GitHub |
+| Code and settings | GitHub | `kaggle/job.json` says what a run does |
+| Control | Laptop: Claude Code + `git` + `kaggle` command-line tool | token in `%USERPROFILE%\.kaggle`, never in git |
+
+Kaggle limits from Kaggle's own pages and guides (they change; the first cloud run logs the real CPU count, RAM
+and disk): 12 h per run, ~20 GB `/kaggle/working`, 4 CPU cores, 16–30 GB RAM, 30 GPU h/week.
+
+Alternatives considered:
+- **AWS** (computer in us-east-1, next to NOAA's buckets; tables in S3): the industry-standard and fastest option,
+  but paid (a few US$ per full build). Our plan B if Kaggle's limits get in the way.
+- **Google Colab + Drive**: no way to start runs from the laptop, less RAM, 15 GB Drive.
+- **GitHub Actions**: free for public repos and parallel, but meant for testing code; heavy data jobs are a grey
+  area in its terms. Not used.
+- **Hugging Face** datasets: good table storage, but compute isn't free. Not needed while Kaggle stores the tables.
 
 Steps added to Stage 2:
 
 | Step | What | Done when |
 |---|---|---|
-| 2.3b | Upload the finished tables to the Kaggle dataset | New dataset version with every built table; file count matches the laptop |
-| 2.5 (changed) | Model experiments and the final training run **on Kaggle** (laptop only for quick checks while Kaggle blocks new accounts) | `experiments.csv` produced by Kaggle runs; same numbers when one experiment is re-run on the laptop |
-| 2.7 | **Cloud data pipeline**: a Kaggle notebook that, for a batch of passes, downloads GOES from NOAA, builds cubes and tables, deletes the cubes, and saves the tables (within Kaggle's ~12 h and ~20 GB per run) | 20 passes rebuilt on Kaggle give tables identical to the laptop's (same rows, features within float rounding); then used for all new data |
+| 2.3b | Upload the laptop-built tables to the Kaggle dataset | New dataset version with every built table; file count matches the laptop |
+| 2.5 (changed) | Model experiments and final training **on Kaggle** (laptop only for quick checks while Kaggle blocks the new account) | `experiments.csv` from Kaggle runs; one experiment re-run on the laptop gives the same numbers |
+| 2.7 | **Cloud data factory**: notebook that builds tables for a batch of passes straight from NOAA (no cube kept), output attached to the training notebook | 20 passes rebuilt on Kaggle give the same tables as the laptop (same rows; features equal within float rounding); measured passes/hour; then all new data is built this way |
+| 2.8 | Laptop holds no needed data | Training on Kaggle works with `C:\fires-data` unplugged (local cubes may be deleted) |
 
-Status 2026-12-13: dataset upload works (first 248 tables). Kaggle refuses to run notebooks on the new account
-("too new"), even after phone verification; retry next session.
+Status 2026-12-13: dataset upload works (first 248 tables). Kaggle refuses notebooks on the new account ("too
+new"), even after phone verification; retry next session.
 
 ## Train / validation / test split (by time, with buffers)
 

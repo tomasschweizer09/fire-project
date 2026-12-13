@@ -129,94 +129,85 @@ boosting), matplotlib (pictures).</li>
 </ul>
 
 <h2>4b. The digital side: where everything lives and how it moves</h2>
-<h3>The places</h3>
+<p><b>Goal (decided 2026-12-13): cloud-first.</b> Heavy work runs in the cloud; your laptop only <i>controls</i>
+it (edits code, starts runs, reads results). Today the laptop still does the first big download; from the next
+steps on it won't.</p>
+
+<h3>The four jobs and where each happens</h3>
 <table>
-<tr><th>Place</th><th>What is there</th><th>Who uses it</th></tr>
-<tr><td><b>Your laptop</b>, project folder<br><code>Desktop\fires-project</code></td><td>The code, plans, results and
-<code>LOG.md</code>. This is the working copy.</td><td>Claude Code edits and runs code here; you read it here.</td></tr>
-<tr><td><b>Your laptop</b>, data folder<br><code>C:\fires-data</code></td><td>The big data: downloaded fire
-points, image cubes (about 31 GB), pixel tables (about 3 GB). Kept outside OneDrive so it isn't uploaded.</td>
-<td>The Python scripts read and write it.</td></tr>
-<tr><td><b>GitHub</b><br>github.com/tomasschweizer09/fire-project</td><td>An online copy of the <b>code and
-results</b> (not the big data), with every past version.</td><td>We "push" to it after each step. Any computer, or a
-Kaggle notebook, can "clone" (download) it.</td></tr>
-<tr><td><b>Kaggle dataset</b> (private)<br>tomasschweizer09/fires-tables-v2</td><td>An online copy of the <b>pixel
-tables</b> plus labels and grid files. <i>Not</i> the 31 GB of image cubes: those can be downloaded again from
-NOAA at any time.</td><td>Uploaded from the laptop; read by Kaggle notebooks.</td></tr>
-<tr><td><b>Kaggle notebook</b> (private)<br>fires-model-v2-runner</td><td>A free cloud computer (about 30 GB of
-memory) that runs our training scripts.</td><td>Started from the laptop. <i>Blocked until Kaggle allows your new
-account to run notebooks.</i></td></tr>
-<tr><td><b>NOAA on Amazon</b>, <b>NASA FIRMS</b>, <b>INPE</b></td><td>The original satellite data (section 3).</td>
-<td>Only read from, never written to.</td></tr>
+<tr><th>Job</th><th>Where</th><th>What it needs</th></tr>
+<tr><td><b>1. Keep the satellite images</b></td><td><b>NOAA on Amazon</b>. We don't keep our own copy: NOAA
+stores every image permanently, for free.</td><td>Nothing from us.</td></tr>
+<tr><td><b>2. "Data factory"</b>: read the images for our region and turn them into pixel tables</td><td><b>Kaggle
+notebooks</b>, in batches (about 300 passes each)</td><td>Fast internet and CPU (no GPU). Each run is limited to
+12 h and about 20 GB of disk, so images are deleted as soon as their table is made.</td></tr>
+<tr><td><b>3. Keep the pixel tables</b></td><td><b>Kaggle</b> (private dataset and notebook outputs)</td><td>About
+3 GB. Kept where the training runs, so reading them is fast.</td></tr>
+<tr><td><b>4. Train and score models</b></td><td><b>Kaggle notebook</b></td><td>Memory (16–30 GB on Kaggle vs 8 GB on
+the laptop). A GPU later for deep learning (30 free hours a week).</td></tr>
+<tr><td>Code and settings</td><td><b>GitHub</b></td><td>Every Kaggle run downloads the latest code from here.</td></tr>
+<tr><td>Control</td><td><b>Your laptop</b>: Claude Code, plus the <code>git</code> and <code>kaggle</code> command-line
+tools</td><td>Just internet.</td></tr>
 </table>
 
 <h3>The flow</h3>
 <pre>
- NOAA (Amazon)        NASA FIRMS / INPE
- GOES images          VIIRS fire points
-      |                    |
-      |  download          |  download
-      v                    v
- +------------------------------------------+
- |  LAPTOP  C:\fires-data                    |
- |  points -> pass list -> cubes -> tables   |   <- Python scripts in pipeline/
- +------------------------------------------+
-      |                          |
-      | upload tables            | (code lives in the project folder)
-      v                          v
- +------------------+      +------------------+
- |  KAGGLE DATASET  |      |  GITHUB          |
- |  pixel tables    |      |  code + results  |
- +------------------+      +------------------+
-           \                    /
-            \  attach    clone /
-             v                v
-        +-------------------------+
-        |  KAGGLE NOTEBOOK        |   trains and scores models
-        |  (cloud computer)       |   (30 GB RAM, free)
-        +-------------------------+
-                    |
-                    | results downloaded back
-                    v
-              LAPTOP results/  ->  pushed to GitHub
+   NOAA on Amazon (images)       NASA FIRMS / INPE (fire points)
+            \                         /
+             v                       v
+   +------------------------------------------+
+   | KAGGLE "data factory" notebooks          |  read region -> pixel tables
+   | (batch 1, batch 2, ...)                  |  (images thrown away)
+   +------------------------------------------+
+                      |  tables saved as notebook output / dataset
+                      v
+   +------------------------------------------+
+   | KAGGLE training notebook                 |  trains + scores models
+   +------------------------------------------+
+            ^                         |
+            | code (git clone)        | results (kaggle kernels output)
+   +-----------------+                v
+   |     GITHUB      | <-------- LAPTOP (control only): edit code, git push,
+   | code + results  |           start runs, read results, write LOG
+   +-----------------+
 </pre>
 
 <h3>How they talk to each other</h3>
 <ul>
-<li><b>Laptop → NOAA / NASA / INPE</b>: ordinary internet downloads, done by our Python scripts. No account needed.</li>
-<li><b>Laptop ↔ GitHub</b>: the <code>git</code> program. <code>git push</code> sends new code versions up;
-<code>git clone</code> downloads everything on another computer. Logged in with your GitHub account.</li>
-<li><b>Laptop → Kaggle</b>: the official <code>kaggle</code> command-line tool, using your API token (a password
-for programs) stored in <code>C:\Users\nicoy\.kaggle\access_token</code>, never in GitHub.
+<li><b>Laptop ↔ GitHub</b>: <code>git push</code> sends new code; Kaggle runs <code>git clone</code> it (the repo is
+public, so they need no login).</li>
+<li><b>Laptop → Kaggle</b>: the official <code>kaggle</code> command-line tool with your API token (a password for
+programs, stored in <code>C:\Users\nicoy\.kaggle\</code>, never in GitHub).
 <ul>
-<li><code>pipeline/s2_kaggle_upload.py</code> uploads a new version of the tables.</li>
-<li><code>kaggle kernels push</code> starts the notebook.</li>
+<li><code>kaggle kernels push</code> starts a notebook.</li>
+<li><code>kaggle kernels status</code> shows whether it has finished.</li>
 <li><code>kaggle kernels output</code> downloads its results.</li>
+<li><code>pipeline/s2_kaggle_upload.py</code> uploads tables.</li>
 </ul></li>
-<li><b>Kaggle notebook → GitHub and the dataset</b>: when it starts, the notebook clones the latest code from
-GitHub (it is public, so no login is needed). The private dataset is attached to it automatically. It runs the
-script named in <code>kaggle/job.json</code>.</li>
-<li><b>Claude Code</b>: runs on the laptop and drives all of this by typing the same commands you could type. It
-only uses tokens while it works with you; the downloads and training runs themselves use no tokens.</li>
+<li><b>Kaggle → NOAA, NASA, INPE</b>: ordinary internet downloads inside the notebook. No account needed.</li>
+<li><b>Notebook → notebook</b>: Kaggle lets one notebook's output be attached to another, so the factory
+notebooks' tables feed the training notebook directly.</li>
+<li><b>Claude Code</b> types the same commands you could type. It uses tokens only while working with you;
+downloads and training runs use none.</li>
 </ul>
 
-<h3>Where each thing runs</h3>
-<table>
-<tr><th>Task</th><th>Where</th><th>Why</th></tr>
-<tr><td>Downloading satellite data, building cubes and tables</td><td>Laptop (background processes)</td>
-<td>Needs the 31 GB of cubes, which live on the laptop. Works fine there; it just takes a night.</td></tr>
-<tr><td>Quick checks and small experiments</td><td>Laptop</td><td>Fast to start, no upload needed.</td></tr>
-<tr><td>Full training on all tables, heavier models</td><td>Kaggle notebook (once allowed), laptop until then</td>
-<td>More memory (30 GB vs 8 GB) and it doesn't tie up the laptop.</td></tr>
-<tr><td>Deep learning (Stage 4)</td><td>Kaggle with a free GPU</td><td>The laptop's GPU is too small.</td></tr>
-<tr><td>Results, write-ups, LOG</td><td>Laptop, then pushed to GitHub</td><td>One place to read everything.</td></tr>
-</table>
+<h3>Why Kaggle, and the alternatives we looked at</h3>
+<ul>
+<li><b>Kaggle</b> (chosen): free, can be started from the laptop, keeps data and computing in one place. Limits:
+12 h per run, about 20 GB disk, 16–30 GB memory, rules can change. New accounts must wait before running
+notebooks (we're in that wait now).</li>
+<li><b>Amazon (AWS)</b>: what a company would do. A computer in the same Amazon region as NOAA's images is fastest.
+Costs a few dollars per full build. Plan B if Kaggle's limits get in the way.</li>
+<li><b>Google Colab + Drive</b>: can't be started from the laptop, less memory, 15 GB Drive.</li>
+<li><b>GitHub Actions</b>: free, but meant for testing code; heavy data work is a grey area in its rules.</li>
+<li><b>Hugging Face</b>: good place to store datasets, but its computing isn't free.</li>
+</ul>
 
 <h3>If the laptop broke tomorrow</h3>
 <ol>
-<li>Code, results and plans: <code>git clone</code> from GitHub on any computer.</li>
-<li>Pixel tables: download from the Kaggle dataset, or attach it in a Kaggle notebook.</li>
-<li>Image cubes: run <code>pipeline/s2_2_cubes.py</code> again (free re-download from NOAA, about a night).</li>
+<li>Code, results and plans: <code>git clone</code> from GitHub.</li>
+<li>Pixel tables: already on Kaggle.</li>
+<li>Images: never needed; the factory re-reads them from NOAA.</li>
 <li>Kaggle token: create a new one on kaggle.com (Settings → API).</li>
 </ol>
 
@@ -329,8 +320,9 @@ red).</p>
 
 <h2>10. What is running now, and where</h2>
 <div class="note">
-<p>Two Python programs run in the background on the laptop as separate Windows processes. They don't need Claude
-Code to stay open.</p>
+<p>Right now (first build of dataset v2 only) two Python programs run in the background on the laptop as separate
+Windows processes. They don't need Claude Code to stay open. From step 2.7 on, this work moves to the Kaggle
+"data factory".</p>
 <ul>
 <li><code>pipeline/s2_2_cubes.py</code>: downloads the 2,024 cubes, 4 at a time, about 18 s per pass, roughly
 10 hours in total (started 2026-12-13 15:08). Progress: <code>C:\fires-data\stage2\run_cubes.log</code>. Files:

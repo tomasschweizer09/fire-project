@@ -1,4 +1,7 @@
-# Running the project on Kaggle (free, about 30 GB RAM)
+# Running the project on Kaggle (free, 16–30 GB RAM)
+
+Design: `research/12_stage2_plan.md` "Infrastructure". The data factory (step 2.7) and the training runner both run
+here; the laptop only controls them.
 
 - **Data:** private Kaggle dataset `tomasschweizer09/fires-tables-v2` (pixel tables plus labels). Update it from the
   laptop with `uv run python -X utf8 pipeline/s2_kaggle_upload.py --message "text"`.
