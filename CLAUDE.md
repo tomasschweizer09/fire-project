@@ -5,7 +5,7 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 ## Phases
 
 1. **Research and planning.** Prompt: `prompts/phase1_research_prompt.md`. Output goes in `research/`.
-2. **Implementation.** Model-first since 2026-12-11: follow `research/11_model_plan.md` (stages 1–4). `research/10_phase2_plan.md` (alert-first) is kept for reference. Visual explainer: `explainer/index.html`.
+2. **Implementation.** Model-first since 2026-12-11: follow `research/11_model_plan.md` (stages 1–4). Stage 2 details and targets: `research/12_stage2_plan.md`. `research/10_phase2_plan.md` (alert-first) is kept for reference. Visual explainer: `explainer/index.html`.
 
 ## Status
 
@@ -17,7 +17,10 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 - [x] Stage 1.2 split by date (7/7 checks; `results/split_v1/README.md`)
 - [x] Stage 1.3 baselines: NOAA F1 0.17, threshold rule 0.06 on test (`results/baselines_v1/README.md`)
 - [x] Stage 1.4 model v1: hybrid (NOAA by day, random forest at night), test F1 0.30 vs NOAA 0.17 (`results/model_v1/README.md`; rules and judge loop in `prompts/stage1_4_model_prompt.md`)
-- [ ] Stage 2: more data (whole images, more dates and bands, time history; Colab/Kaggle)
+- [x] Stage 2.0 plan and targets: `research/12_stage2_plan.md` (2019–2026, GOES-16+19, FIRMS labels, 7 test criteria)
+- [ ] Stage 2.1 labels + overpass catalogue
+- [ ] Stage 2.2 downloader v2 + 10-overpass trial
+- [ ] Stage 2.3–2.6 dataset v2, baselines v2, model v2, test
 
 Update this list when a step is finished.
 

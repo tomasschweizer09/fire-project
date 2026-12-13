@@ -23,7 +23,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.2 | Train/test split | Split by date; no fire in both sides | ✅ done, 7/7 checks |
 | 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ✅ done (to beat: NOAA F1 0.17, rule F1 0.06); 1 sanity check ❌, explained |
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
-| 2 | Better data (more dates, more inputs, Colab) | to be set at the start of Stage 2 | ⬜ |
+| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 plan written (2.0) |
 | 3 | Combine sources | to be set | ⬜ |
 | 4 | Deep learning | to be set | ⬜ |
 
@@ -46,6 +46,30 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-13: Stage 2 starts, plan and targets (step 2.0)
+
+**What we did.**
+- Pushed all work to GitHub (`tomasschweizer09/fire-project`, public), so the project can continue on any computer. Checked first: no keys or `.env` in git, and commits use GitHub's private noreply email.
+- Checked the data for older years before planning:
+  - **GOES-16** images exist on NOAA's free storage for 2019 to April 2025, same file layout as GOES-19 (about 21–26 MB per band image).
+  - **INPE's** monthly VIIRS files only start in January 2023, so they can't label older years.
+  - **NASA FIRMS** has free yearly VIIRS files per country back to 2012, without an account. They're quality-controlled and mark industrial hot spots separately. They currently go up to 2025; 2026 still comes from INPE.
+  - Download speed on the laptop: 1–6 MB/s. Reading only our region of each GOES image needs about 8 MB instead of 25 MB.
+- Wrote `research/12_stage2_plan.md`: years 2019–2026, a wider training region, new inputs (time history, bands 6 and 15), scoring on whole images and per fire, gradient boosting, and 7 success criteria fixed now.
+
+**Why.** You asked for a model that is properly good, not a toy. Stage 1's model only helped at night, and its test was small and scored on tiles.
+
+**Checks.** No results yet: this step only sets the targets. They're in the plan, before any data.
+
+**Look at this.** `research/12_stage2_plan.md`, especially the "Success criteria" section.
+
+**Your call.**
+- **No accounts or passwords are needed.** All data is free and open.
+- Optional, only if the laptop proves too slow (step 2.2 measures it): a **Kaggle API token** (a file `kaggle.json` from your Kaggle settings, not your password). It would let me start download jobs on Kaggle's computers myself. Kept outside git.
+- Next session: steps 2.1 (labels and list of overpasses) and 2.2 (new downloader and a 10-overpass trial).
 
 ---
 
