@@ -1,0 +1,29 @@
+{
+ "C1_fire_warmer_than_neighbours_K": {
+  "value": 5.56,
+  "pass": true
+ },
+ "C2_history_found_share": {
+  "value": 1.0,
+  "pass": true
+ },
+ "C3_cost": {
+  "mb_per_pass": 15.5,
+  "wall_s_per_pass_4_workers": 20.1,
+  "hours_for_2000_passes": 11.2,
+  "gb_for_2000_passes": 31.0
+ },
+ "C4_points_on_dropped_land_share": {
+  "value": 0.0,
+  "pass": true
+ },
+ "C5_points_observed_share_median": {
+  "value": 0.926,
+  "pass": true
+ },
+ "C6_time_inputs_react": {
+  "fire": 0.03,
+  "nofire": 0.0,
+  "pass": true
+ }
+}

@@ -64,14 +64,24 @@ class Grid:
 
     def __init__(self, ds):
         p = ds.goes_imager_projection.attrs
-        self.h = float(p["perspective_point_height"])
-        self.a = float(p["semi_major_axis"])
-        crs = (f"+proj=geos +h={self.h} +lon_0={float(p['longitude_of_projection_origin'])} +sweep=x "
-               f"+a={self.a} +b={float(p['semi_minor_axis'])}")
+        self._setup(float(p["perspective_point_height"]), float(p["semi_major_axis"]),
+                    float(p["semi_minor_axis"]), float(p["longitude_of_projection_origin"]),
+                    ds.x.values, ds.y.values)
+
+    @classmethod
+    def from_saved(cls, h, a, b, lon0, x, y):
+        """Rebuild a Grid without the satellite file (from values saved in stage2/grid.npz)."""
+        g = cls.__new__(cls)
+        g._setup(h, a, b, lon0, x, y)
+        return g
+
+    def _setup(self, h, a, b, lon0, x, y):
+        self.h, self.a, self.b, self.lon0 = h, a, b, lon0
+        crs = f"+proj=geos +h={h} +lon_0={lon0} +sweep=x +a={a} +b={b}"
         self.fwd = Transformer.from_crs("EPSG:4326", crs, always_xy=True)
         self.inv = Transformer.from_crs(crs, "EPSG:4326", always_xy=True)
-        self.x = ds.x.values.astype("float64")  # scan angles (radians)
-        self.y = ds.y.values.astype("float64")
+        self.x = np.asarray(x, "float64")  # scan angles (radians)
+        self.y = np.asarray(y, "float64")
 
     def rowcol(self, lon, lat):
         gx, gy = self.fwd.transform(np.asarray(lon, "float64"), np.asarray(lat, "float64"))

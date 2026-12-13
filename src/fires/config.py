@@ -17,3 +17,6 @@ FDC_FIRE_CODES = (10, 11, 30, 31)
 # the scan starts (research/05_datasets.md §4.2). We match a VIIRS time to the scan whose start + 7 min
 # is closest.
 SCAN_OFFSET_MIN = 7
+
+# Stage 2 training region (research/08_regional_context.md §1.8): southern South America, GOES-East view
+REGION_BOX = (-75.0, -55.0, -44.0, -15.0)
