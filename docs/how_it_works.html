@@ -12,6 +12,68 @@ img{max-width:100%;border:1px solid #ccc}table{border-collapse:collapse}td,th{bo
 <p>Written 2026-12-13, during Stage 2. Plain-language description of everything we do, with sources, tools, and how
 to repeat it by hand. Detailed numbers live in <code>LOG.md</code> and the <code>results/</code> folders.</p>
 
+<h2>Glossary: the words used below, in simple terms</h2>
+<h3>Satellites and images</h3>
+<ul>
+<li><b>Satellite image</b>: a photo of the Earth from space, made of small squares.</li>
+<li><b>Pixel</b>: one of those squares. A GOES pixel covers about 2 × 2 km of ground; a VIIRS pixel about 375 × 375 m.</li>
+<li><b>Geostationary satellite</b> (GOES): stays above the same spot, so it can photograph the same area every 10 minutes. It is far away, so the pixels are big.</li>
+<li><b>Polar-orbiting satellite</b> (the ones carrying VIIRS): flies low around the Earth from pole to pole. It sees more detail but passes over a place only about twice a day.</li>
+<li><b>Pass / overpass</b>: one moment when a VIIRS satellite flies over our region.</li>
+<li><b>Swath</b>: the strip of ground a VIIRS satellite sees during a pass (about 3,000 km wide).</li>
+<li><b>Band</b>: one "colour" of light the camera measures, mostly infrared (invisible to the eye). Fires shine strongly in band 7.</li>
+<li><b>Infrared / brightness temperature</b>: infrared is heat light. The satellite turns it into a temperature in kelvin (K). A difference of 1 K equals a difference of 1 °C.</li>
+<li><b>Reflectance</b>: how much sunlight a surface bounces back (0 = none, 1 = all). Used for band 6, by day.</li>
+<li><b>Full Disk / scan</b>: one complete GOES photo of the visible half of the Earth, taken every 10 minutes.</li>
+<li><b>NOAA / NASA / INPE</b>: the US weather agency (runs GOES), the US space agency (runs the FIRMS fire archive), and Brazil's space research institute (publishes fire files).</li>
+<li><b>FDC</b>: NOAA's own fire detector for GOES. It is the result we try to beat.</li>
+<li><b>FIRMS</b>: NASA's website with all VIIRS fire detections, free to download.</li>
+<li><b>Cloud storage / bucket / AWS</b>: Amazon's online storage. NOAA keeps every GOES file there for free; a "bucket" is like a big public folder.</li>
+<li><b>Orbit model</b>: a small calculation of where the VIIRS satellite was at each moment, so we know which ground it saw.</li>
+</ul>
+<h3>Data</h3>
+<ul>
+<li><b>Label</b>: the right answer for a pixel: fire (1) or no fire (0). We take it from VIIRS.</li>
+<li><b>Weak label</b>: a label that is mostly right but not always (VIIRS misses fires under clouds, for example).</li>
+<li><b>Feature / input</b>: a number the model looks at to decide, for example "how much hotter is this pixel than its neighbours?".</li>
+<li><b>Anomaly</b>: how different a pixel is from its neighbours. A fire is a strong warm anomaly.</li>
+<li><b>Cube</b>: our file for one pass: the 9 GOES images of our region stacked on top of each other.</li>
+<li><b>Table / row</b>: like a spreadsheet. Each row is one pixel; the columns are its label and its inputs.</li>
+<li><b>Sampling and weight</b>: we keep only some of the boring pixels. Each kept one counts for the ones we dropped (a weight of 25 means "this row stands for 25 pixels"), so the totals stay right.</li>
+<li><b>Parquet / npz / CSV</b>: file formats. CSV is a plain text table; Parquet is a compressed table; npz is a compressed bundle of number grids.</li>
+</ul>
+<h3>Models and testing</h3>
+<ul>
+<li><b>Model</b>: a program that learns from examples to give each pixel a fire score from 0 to 1.</li>
+<li><b>Training</b>: showing the model many examples with their right answers, so it learns the patterns.</li>
+<li><b>Decision tree</b>: a chain of yes/no questions ("hotter than neighbours by 5 K? yes → is it cloudy? no → fire").</li>
+<li><b>Random forest</b>: many decision trees, each built a bit differently; they vote.</li>
+<li><b>Gradient boosting / LightGBM</b>: trees built one after another, each fixing the previous ones' mistakes. LightGBM is a popular free tool for this.</li>
+<li><b>Threshold</b>: the score above which we raise an alarm (for example, alarm if the score is above 0.3).</li>
+<li><b>Baseline</b>: a simple existing method we must beat (NOAA's FDC, a simple rule). Without one, a score means nothing.</li>
+<li><b>Train / validation / test</b>: three separate groups of dates. The model learns on <i>train</i>; we make our choices using <i>validation</i>; <i>test</i> is the final exam, kept locked until the end.</li>
+<li><b>Leak</b>: when information from the exam sneaks into training (for example, the same fire in both). Scores then look better than they are.</li>
+<li><b>Overfitting</b>: memorising the training examples instead of learning the general pattern.</li>
+<li><b>Precision</b>: of all the alarms, the share that were real fires.</li>
+<li><b>Recall</b>: of all the real fires, the share we found.</li>
+<li><b>F1</b>: one score combining precision and recall (0 = useless, 1 = perfect).</li>
+<li><b>3×3 tolerance</b>: an alarm counts as correct if the fire is in that pixel or in one right next to it.</li>
+<li><b>Bootstrap / 95% interval</b>: repeat the comparison many times on random re-draws of the days. If 95% of the repeats favour the model, the gain is probably real, not luck.</li>
+<li><b>Judge</b>: a separate AI that didn't write the code, checks it for mistakes and scores the work.</li>
+<li><b>MW (megawatt) / FRP</b>: how strongly a fire burns, as measured by the satellite. 50 MW or more is a large fire.</li>
+</ul>
+<h3>Tools</h3>
+<ul>
+<li><b>Python</b>: the programming language we use.</li>
+<li><b>Package / library</b>: ready-made Python code someone else wrote (for example, to read satellite files).</li>
+<li><b>uv</b>: a tool that installs the exact package versions we use.</li>
+<li><b>Script</b>: a Python file that does one job when you run it.</li>
+<li><b>Terminal / PowerShell</b>: the window where you type commands.</li>
+<li><b>Git / GitHub</b>: Git saves every version of the code; GitHub is the website where a copy is stored online.</li>
+<li><b>Process / background process</b>: a program that is running. "Background" means it runs without a window.</li>
+<li><b>Log file</b>: a text file where a program writes what it is doing.</li>
+</ul>
+
 <h2>1. The idea in one paragraph</h2>
 <p>A weather satellite (GOES) photographs South America every 10 minutes, but its pixels are coarse (about 2 km).
 Other satellites (VIIRS) see fires much more sharply (375 m), but pass over only a few times a day. We use the
