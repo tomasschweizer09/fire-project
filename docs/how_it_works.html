@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Fires project: how it works</title>
+<style>
+body{font-family:Georgia,serif;max-width:820px;margin:2em auto;padding:0 1em;line-height:1.55;color:#222}
+h1,h2,h3{font-family:Arial,sans-serif}h2{border-bottom:1px solid #ccc;margin-top:2em}
+code,pre{background:#f3f3f3;font-size:0.9em}pre{padding:.7em;overflow-x:auto}
+img{max-width:100%;border:1px solid #ccc}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:3px 7px;text-align:left}
+.note{background:#fff8e0;padding:.5em .8em}
+</style></head><body>
+
+<h1>Fires project: how it works, step by step</h1>
+<p>Written 2026-12-13, during Stage 2. Plain-language description of everything we do, with sources, tools, and how
+to repeat it by hand. Detailed numbers live in <code>LOG.md</code> and the <code>results/</code> folders.</p>
+
+<h2>1. The idea in one paragraph</h2>
+<p>A weather satellite (GOES) photographs South America every 10 minutes, but its pixels are coarse (about 2 km).
+Other satellites (VIIRS) see fires much more sharply (375 m), but pass over only a few times a day. We use the
+sharp VIIRS fire detections as the <b>answer key</b> ("labels") and teach a computer model to recognise fires in the
+coarse but frequent GOES images. If it works, GOES alone can spot fires every 10 minutes. We compare the model
+with NOAA's own GOES fire product, which is the thing to beat.</p>
+
+<h2>2. The satellites</h2>
+<img src="../explainer/img/overview_fulldisk.png" alt="GOES full disk image">
+<p><b>GOES-East</b> (GOES-16 until 6 Apr 2025, GOES-19 since 7 Apr 2025) is a geostationary satellite. It stays
+over one point of the equator (75.2°W), 35,786 km up, and takes a picture of the whole visible Earth ("Full Disk")
+every 10 minutes. Its camera, ABI, has 16 "bands" (colours of light). We use:</p>
+<ul>
+<li>Band 7 (3.9 µm, mid-infrared): fires are very bright here.</li>
+<li>Band 14 (11.2 µm): normal heat of the ground and clouds.</li>
+<li>Band 15 (12.3 µm): helps spot thin cloud and water vapour.</li>
+<li>Band 6 (2.2 µm): by day, very hot fires show up.</li>
+<li>NOAA's ready-made fire product, <b>FDC</b> (Fire Detection and Characterization).</li>
+</ul>
+<p><b>VIIRS</b> is a camera on polar-orbiting satellites (S-NPP and NOAA-20). They circle the Earth pole to pole
+in about 101 minutes. Each one passes over Argentina about twice a day (around 13:30 and 01:30 local solar time)
+and sees a strip 3,040 km wide. Its fire points are our labels.</p>
+<p>Background and sources: <code>research/02_data_sources.md</code>, <code>research/05_datasets.md</code>,
+<code>research/01_satellites_on_fire.md</code>.</p>
+
+<h2>3. Where the data comes from (all free, no account)</h2>
+<table>
+<tr><th>Data</th><th>Where</th><th>How we get it</th></tr>
+<tr><td>GOES-16 / GOES-19 images and FDC</td><td>NOAA Open Data on Amazon Web Services: buckets
+<code>noaa-goes16</code> and <code>noaa-goes19</code>, folders <code>ABI-L1b-RadF</code> (images) and
+<code>ABI-L2-FDCF</code> (fire product). Browse: https://noaa-goes19.s3.amazonaws.com/index.html</td>
+<td>Python library <code>s3fs</code> with anonymous access. We read only the part of each file covering our
+region (about 8 of 25 MB per image).</td></tr>
+<tr><td>VIIRS fire points 2019–2025</td><td>NASA FIRMS yearly country files:
+https://firms.modaps.eosdis.nasa.gov/data/country/</td><td>Plain HTTP download of CSV files (Argentina, Chile,
+Uruguay, Paraguay, Bolivia, Brazil, Peru), filtered to 15–55°S, 75–44°W.</td></tr>
+<tr><td>VIIRS fire points 2026</td><td>INPE (Brazil) monthly files:
+https://dataserver-coids.inpe.br/queimadas/queimadas/focos/csv/mensal/America_Sul/</td><td>Plain HTTP download.
+We checked that INPE and FIRMS agree on 2025 (97–99.9%).</td></tr>
+</table>
+<p>Everything big is saved in <code>C:\fires-data</code>, outside the OneDrive folder, so OneDrive doesn't try to
+upload gigabytes.</p>
+
+<h2>4. Tools</h2>
+<ul>
+<li><b>Python 3.13</b>, with packages managed by <b>uv</b> (list in <code>pyproject.toml</code>, exact versions
+in <code>uv.lock</code>). Main ones: numpy and pandas (tables), xarray, h5netcdf and s3fs (satellite files),
+pyproj (map projections), scipy (neighbourhood filters), scikit-learn (random forest), LightGBM (gradient
+boosting), matplotlib (pictures).</li>
+<li><b>Git + GitHub</b> (public repo <code>tomasschweizer09/fire-project</code>) for the code and results.</li>
+<li><b>Claude Code</b> writes and runs the code. Separate "judge" AI agents review the work.</li>
+<li>Everything runs on the laptop. No cloud is needed so far.</li>
+</ul>
+
+<h2>5. The pipeline, step by step</h2>
+<p>Shared code is in <code>src/fires/</code>; each plan step has one script in <code>pipeline/</code>.</p>
+
+<h3>Step 2.1: labels and list of passes (<code>pipeline/s2_1_catalogue.py</code>)</h3>
+<p>Download the fire points (<code>src/fires/firms.py</code>), then group them into satellite passes: same
+satellite, no gap longer than 20 minutes. Result: 13.5 million points in 25,600 passes.</p>
+<p><b>Orbit model</b> (<code>src/fires/orbit.py</code>). The fire files only list fires. They don't say which
+ground the satellite looked at. Without knowing that, "no fire point" could mean "no fire" or "not looked at". So
+for each pass we fit a simple circular orbit (tilt 98.7°, period 101.4 min) to the times and places of its points.
+That gives, for every pixel, whether VIIRS saw it and at what second. Check: 99.5% of fire points fall inside the
+modelled strip.</p>
+
+<h3>Step 2.2: one "cube" per pass (<code>pipeline/s2_2_cubes.py</code>, <code>src/fires/cube.py</code>)</h3>
+<p>For each chosen pass, find the GOES scan closest in time to VIIRS, then read 9 images for our region: bands 6,
+7, 14 and 15 now, bands 7 and 14 from 10 and 20 minutes earlier, and the FDC fire product. They are stacked into
+one compressed file of about 16 MB (sea pixels set to zero), so later steps never need to download again.</p>
+
+<h3>Step 2.3: which passes (<code>pipeline/s2_3_select.py</code>)</h3>
+<p>2,024 passes where VIIRS saw at least 30% of Argentina, split <b>by date</b>:</p>
+<table>
+<tr><th>Part</th><th>Dates</th><th>Passes</th><th>Used for</th></tr>
+<tr><td>Train</td><td>Apr 2019 – Dec 2023 (GOES-16)</td><td>1,100</td><td>the model learns here</td></tr>
+<tr><td>Validation</td><td>mid-Jan 2024 – Jun 2025</td><td>400</td><td>all choices (inputs, settings, threshold)</td></tr>
+<tr><td>Test (locked)</td><td>mid-Jul 2025 – Nov 2026 (GOES-19)</td><td>500</td><td>final exam, opened at most 3 times</td></tr>
+<tr><td>Named fire</td><td>Corrientes, Jan–Feb 2022</td><td>24</td><td>extra test on one famous fire</td></tr>
+</table>
+<p>14-day gaps between parts, so the same fire can't be in two of them.</p>
+
+<h3>Step 2.4: pixel tables (<code>pipeline/s2_4_tables.py</code>)</h3>
+<p>For each cube:</p>
+<ol>
+<li><b>Labels</b> (<code>src/fires/labels2.py</code>): a GOES pixel is "fire" if a normal- or high-confidence
+vegetation-fire VIIRS point falls in it. Only pixels VIIRS observed within ±5 minutes of GOES are used.
+Industrial hot spots and low-confidence points are left out.</li>
+<li><b>Inputs</b> (<code>src/fires/features2.py</code>): 26 numbers per pixel (section 6).</li>
+<li><b>Sampling</b>: an image has about a million usable pixels, far too many to keep for 2,000 passes. We keep
+every pixel near a fire or NOAA alarm, and keep the others with a chance that rises with how fire-like they look
+(100% / 20% / 4% / 0.4%). Each kept row gets a <b>weight</b> = 1 / its chance, so the table still represents the
+whole image fairly.</li>
+</ol>
+
+<h3>Step 2.5–2.6: models and test (<code>pipeline/s2_5_experiments.py</code>, <code>src/fires/modeling2.py</code>)</h3>
+<p>Next. Described in sections 7 and 8.</p>
+
+<h2>6. The inputs (features), in plain words</h2>
+<table>
+<tr><th>Group</th><th>Inputs</th><th>Idea</th></tr>
+<tr><td>base (as model v1)</td><td>band 7 and 14 temperatures, their difference, how much hotter than the 7×7
+neighbours, local variation, sun angle</td><td>A fire is a pixel much hotter than its surroundings in band 7.</td></tr>
+<tr><td>time</td><td>change since 10 and 20 minutes ago, compared with the neighbours' change</td><td>A new fire
+makes its own pixel jump. Sunrise or clouds change whole areas.</td></tr>
+<tr><td>bands</td><td>band 6 reflectance and its anomaly, band 15, band 14 minus 15</td><td>Daytime fire signal;
+cloud detection.</td></tr>
+<tr><td>context</td><td>15×15 neighbourhood stats, cold-cloud flag</td><td>Wider view to reject cloud edges and
+hot ground.</td></tr>
+<tr><td>noaa</td><td>NOAA FDC confidence level, fire power, cloud flag</td><td>Lets the model combine NOAA's
+answer with its own.</td></tr>
+</table>
+<p>No latitude or longitude is used, so the model can't simply memorise places that often burn.</p>
+
+<h2>7. The models and how they work</h2>
+<ul>
+<li><b>NOAA FDC</b> (baseline): NOAA's operational algorithm. It compares each pixel's band 7 and 14 temperatures
+with its neighbours, using fixed physics-based tests, and also flags clouds. We just read its answers
+(<code>research/03_methods_classical.md</code>).</li>
+<li><b>Threshold rule</b> (baseline): "alarm if band 7 − 14 is more than X kelvin above the neighbours".</li>
+<li><b>Random forest</b> (model v1): hundreds of decision trees. Each asks yes/no questions ("is the difference
+above 8 K?") on a random sample of the data; the forest averages their votes into a fire score from 0 to 1.</li>
+<li><b>LightGBM</b> (gradient boosting, main candidate for v2): also decision trees, but built one after another.
+Each new small tree corrects the mistakes of the previous ones. It is the standard strong method for table data
+like ours and trains fast on millions of rows.</li>
+</ul>
+<p>Every model gives a score per pixel. An alarm is raised when the score is above a <b>threshold</b>.</p>
+
+<h2>8. Training and evaluation</h2>
+<ul>
+<li><b>Training</b>: the model sees the training rows with their labels and weights, and learns which input
+patterns mean fire.</li>
+<li><b>Scoring</b> (<code>src/fires/scoring2.py</code>), with a 3×3 pixel tolerance (GOES and VIIRS often place
+the same fire one pixel apart):
+<ul>
+<li><b>Precision</b>: share of alarms that were real fires, counted over the whole image thanks to the weights.</li>
+<li><b>Recall</b>: share of VIIRS fire pixels found.</li>
+<li><b>F1</b>: one number combining precision and recall.</li>
+<li><b>Fire recall</b>: share of separate fires found at least once.</li>
+</ul></li>
+<li><b>Honest threshold</b>: the threshold is chosen on odd months of validation and scored on even months, and the
+other way round, so the score isn't flattered.</li>
+<li><b>Uncertainty</b>: "bootstrap". Redo the comparison 2,000 times on random re-draws of whole days. If 95% of the
+results favour the model, the gain is unlikely to be luck.</li>
+<li><b>Judge</b>: a fresh AI agent that wrote none of the code reads it, looks for leaks and errors, recomputes a
+number, and scores the work. Rules: <code>prompts/stage2_model_prompt.md</code>.</li>
+<li><b>Locked test</b>: the 7 pass/fail criteria (<code>research/12_stage2_plan.md</code>) are committed before the
+test is opened. The test is opened at most 3 times, and every opening is logged.</li>
+</ul>
+
+<h2>9. Results so far</h2>
+<ul>
+<li><b>Stage 1</b> (60 passes, 2026): hybrid model (NOAA by day, random forest at night). Test F1 0.30 vs NOAA
+0.17, all of the gain at night (<code>results/model_v1/README.md</code>).</li>
+<li><b>Stage 2.1</b>: 4 of 4 checks passed. <b>Stage 2.2</b> trial: 6 of 6 passed
+(<code>results/dataset_v2/README.md</code>).</li>
+</ul>
+<img src="../results/dataset_v2_trial/trial_example.png" alt="trial example">
+<p>Example pass: band 7 image (left); where VIIRS looked within ±5 min (middle, white); VIIRS fire pixels (right,
+red).</p>
+
+<h2>10. What is running now, and where</h2>
+<div class="note">
+<p>Two Python programs run in the background on the laptop as separate Windows processes. They don't need Claude
+Code to stay open.</p>
+<ul>
+<li><code>pipeline/s2_2_cubes.py</code>: downloads the 2,024 cubes, 4 at a time, about 18 s per pass, roughly
+10 hours in total (started 2026-12-13 15:08). Progress: <code>C:\fires-data\stage2\run_cubes.log</code>. Files:
+<code>C:\fires-data\stage2\cubes\</code>.</li>
+<li><code>pipeline/s2_4_tables.py --follow</code>: turns each finished cube into a pixel table. Progress:
+<code>C:\fires-data\stage2\run_tables.log</code>. Files: <code>C:\fires-data\stage2\tables\</code>.</li>
+</ul>
+<p>Both can be stopped and restarted; finished passes are skipped. To see them: Task Manager → "python.exe".</p>
+</div>
+
+<h2>11. How to repeat it by hand</h2>
+<p>In a terminal (PowerShell) on any Windows, Mac or Linux computer with about 40 GB free:</p>
+<pre>git clone https://github.com/tomasschweizer09/fire-project.git
+cd fire-project
+uv sync                                         # installs Python packages from uv.lock
+# optional: choose where big data goes (default C:\fires-data)
+$env:FIRES_DATA_DIR = "D:\fires-data"
+
+uv run python -X utf8 pipeline/s2_1_catalogue.py      # labels + pass list (about 1.5 h)
+uv run python -X utf8 pipeline/s2_2_trial.py          # 10-pass trial with checks
+uv run python -X utf8 pipeline/s2_3_select.py         # choose 2,024 passes + split
+uv run python -X utf8 pipeline/s2_2_cubes.py --passes results/dataset_v2/passes_selected.csv --workers 4
+uv run python -X utf8 pipeline/s2_4_tables.py --passes results/dataset_v2/passes_selected.csv --workers 1
+uv run python -X utf8 pipeline/s2_5_experiments.py --exp B01 B02 B03 B04 E01 E02   # models on validation</pre>
+<p>Each script explains itself at the top of the file (what it does, the targets set in advance, how to run it).
+The same random seeds give the same results.</p>
+
+<h2>12. Known limits</h2>
+<ul>
+<li>Most VIIRS fires are small (a few MW) and invisible to a 2 km GOES pixel. No GOES method will find them all,
+so we judge the model against NOAA, not against perfection.</li>
+<li>VIIRS labels miss fires under cloud or between passes. Some "false alarms" may be real fires.</li>
+<li>Labels come from FIRMS for 2019–2025 and INPE for 2026 (shown to agree 97–99.9%).</li>
+<li>GOES-16 (training) and GOES-19 (test) are near-identical but not identical. The test checks that the model
+still works on GOES-19.</li>
+</ul>
+</body></html>
