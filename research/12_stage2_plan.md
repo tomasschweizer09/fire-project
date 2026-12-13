@@ -26,6 +26,30 @@ tokens are fine. Owner chose to include older years with GOES-16 (option "b").
 | **Gradient boosting** (LightGBM / CatBoost) next to the random forest | The standard strong method for this kind of table data |
 | **Partial reads** of GOES files (only our region's chunks, not the whole Earth disk) | Measured 2026-12-13: 8 MB read instead of 25 MB per band image, about 3× less download |
 
+## Infrastructure: cloud-first (owner decision, 2026-12-13)
+
+Goal: everything heavy runs in the cloud; the laptop only **controls** (edits code, starts runs, reads results).
+Details and commands: `kaggle/README.md`; plain-language picture: `docs/how_it_works.html` §4b.
+
+| Piece | Where | How it connects |
+|---|---|---|
+| Code, plans, results | GitHub (public repo) | `git push` from the laptop; cloud runs `git clone` it |
+| Pixel tables + labels | Private Kaggle dataset `tomasschweizer09/fires-tables-v2` | Uploaded with `pipeline/s2_kaggle_upload.py`; attached to notebooks |
+| Training and scoring | Kaggle notebook `fires-model-v2-runner` (CPU, ~30 GB RAM; GPU for Stage 4) | Started with `kaggle kernels push`; results fetched with `kaggle kernels output` |
+| Data building (download → cubes → tables) | Laptop for dataset v2 (already running); **Kaggle for everything after** | Batch notebooks write tables as output, merged into a new dataset version |
+| Control | Laptop (Claude Code + `kaggle` and `git` command-line tools) | Kaggle token in `%USERPROFILE%\.kaggle`, never in git |
+
+Steps added to Stage 2:
+
+| Step | What | Done when |
+|---|---|---|
+| 2.3b | Upload the finished tables to the Kaggle dataset | New dataset version with every built table; file count matches the laptop |
+| 2.5 (changed) | Model experiments and the final training run **on Kaggle** (laptop only for quick checks while Kaggle blocks new accounts) | `experiments.csv` produced by Kaggle runs; same numbers when one experiment is re-run on the laptop |
+| 2.7 | **Cloud data pipeline**: a Kaggle notebook that, for a batch of passes, downloads GOES from NOAA, builds cubes and tables, deletes the cubes, and saves the tables (within Kaggle's ~12 h and ~20 GB per run) | 20 passes rebuilt on Kaggle give tables identical to the laptop's (same rows, features within float rounding); then used for all new data |
+
+Status 2026-12-13: dataset upload works (first 248 tables). Kaggle refuses to run notebooks on the new account
+("too new"), even after phone verification; retry next session.
+
 ## Train / validation / test split (by time, with buffers)
 
 - **Train:** Apr 2019 – Dec 2023 (GOES-16).

@@ -21,7 +21,9 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 - [x] Stage 2.1 labels + overpass catalogue (4/4 checks; `results/dataset_v2/README.md`)
 - [x] Stage 2.2 downloader v2 + 10-overpass trial (6/6 checks)
 - [ ] Stage 2.3 full download of 2,024 passes (detached processes; resumable: `pipeline/s2_2_cubes.py` then `s2_4_tables.py --follow`, passes in `results/dataset_v2/passes_selected.csv`)
-- [ ] Stage 2.3–2.6 dataset v2, baselines v2, model v2, test
+- [ ] Stage 2.3b upload all tables to Kaggle dataset `tomasschweizer09/fires-tables-v2` (`pipeline/s2_kaggle_upload.py`)
+- [ ] Stage 2.4–2.6 baselines v2, model v2 (trained on Kaggle), test
+- [ ] Stage 2.7 cloud data pipeline on Kaggle (download → cubes → tables), checked against laptop tables
 
 Update this list when a step is finished.
 
@@ -29,7 +31,8 @@ Update this list when a step is finished.
 
 - **Target region:** Argentina. Training region (decided in Phase 1): GOES-East imagery of southern South America, centred on Argentina, with VIIRS weak labels (`research/08_regional_context.md` §1.8).
 - **Laptop:** Windows 11 Home, i5-8250U, 8 GB RAM, about 143 GB free disk.
-  - The GPU (MX150, about 2 GB VRAM) can't train models. Training runs in the cloud (Colab or Kaggle).
+  - The GPU (MX150, about 2 GB VRAM) can't train models.
+- **Infrastructure (cloud-first, decided 2026-12-13):** heavy work runs on Kaggle; the laptop only controls it. Code on GitHub, pixel tables in a private Kaggle dataset, training in a Kaggle notebook that clones the repo (`kaggle/README.md`, `research/12_stage2_plan.md` "Infrastructure"). Kaggle token in `%USERPROFILE%\.kaggle`, never in git.
   - Crop or chunk satellite data to stay within 8 GB of RAM.
 - **Budget:** close to zero. Use free data and free tiers.
 - **Time:** a few hours a week for now. Keep tasks small and finishable in one short session.
