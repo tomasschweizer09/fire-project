@@ -42,4 +42,5 @@ Update this list when a step is finished.
 - Keep `LOG.md` up to date: one entry per work session (what, why, checks against targets set in advance with ✅/❌, what to look at, decisions for the user) and update its scorecard. The user follows the project through it.
 - Big data lives in `C:\fires-data` (`FIRES_DATA_DIR`), never in the repo or the OneDrive folder. Code is in `src/fires/` (shared) and `pipeline/` (one script per plan step).
 - Cite sources for factual claims about data, sensors and methods.
+- Usage cap: hooks stop Claude at 85% of the 5-hour or weekly usage limit (`.claude/hooks/usage_cap.sh`, wired in the gitignored `.claude/settings.local.json`). Override: create `.claude/usage_cap_off`. Plan long runs around the remaining budget.
 - Never commit API keys or credentials. Keep them in a `.env` file that is excluded from git.

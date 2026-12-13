@@ -31,3 +31,4 @@ data/
 Thumbs.db
 desktop.ini
 .DS_Store
+.claude/usage_cap_off
