@@ -23,7 +23,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.2 | Train/test split | Split by date; no fire in both sides | ✅ done, 7/7 checks |
 | 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ✅ done (to beat: NOAA F1 0.17, rule F1 0.06); 1 sanity check ❌, explained |
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
-| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 downloading (2,024 passes) |
+| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle |
 | 3 | Combine sources | to be set | ⬜ |
 | 4 | Deep learning | to be set | ⬜ |
 
@@ -46,6 +46,30 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-14 (morning): Stage 2.3 download finished, tables uploaded to Kaggle
+
+**What we did.**
+- **Download finished (2.3)** at 00:05 overnight: 2,007 of the 2,024 passes are now pixel tables (2.9 GB). 17 failed because NOAA's archive is missing files for those moments (no scan found, or a missing band or fire product). Nothing on our side can fix that.
+- **Upload (2.3b):** all 2,007 tables plus the catalogue, labels, grid and sea mask went to the private Kaggle dataset `tomasschweizer09/fires-tables-v2` (version 2, 2.9 GB). Upload took about 10 minutes.
+
+**Why.** Plan steps 2.3 and 2.3b (`research/12_stage2_plan.md`, "Infrastructure").
+
+**Checks.**
+
+| Check | Result | Target |
+|---|---|---|
+| ✅ Passes downloaded | 2,007 of 2,024 (99.2%) | ≥ 95% |
+| ✅ Every downloaded pass has a table | 2,007 of 2,007, no errors | all |
+| ✅ Tables on Kaggle (counted file by file) | 2,007 | 2,007 |
+
+**Look at this.** The dataset page: https://www.kaggle.com/datasets/tomasschweizer09/fires-tables-v2
+
+**Your call.** None. The image cubes (about 31 GB in `C:\fires-data\stage2\cubes`) stay on the laptop as a backup until step 2.8.
+
+**Next.** Step 2.4: baselines v2 (NOAA product, threshold rule) scored on Kaggle.
 
 ---
 
