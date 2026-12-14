@@ -1,2 +1,2 @@
-﻿{"script": "pipeline/s2_5_experiments.py", "args": ["--exp", "B01", "B02", "B03", "B04", "--boot", "1000"],
+{"script": "pipeline/s2_5_experiments.py", "args": ["--exp", "B01", "B02", "B03", "B04", "--boot", "1000"],
  "note": "Step 2.4 baselines v2. Edit this file, push to GitHub, then push the kernel (see kaggle/README.md)."}
