@@ -214,3 +214,71 @@ written before round 3 runs).
   GOES-19, so expect lower test scores than validation; test criterion 6 checks exactly this.
 - **Precision shifts a lot with small changes**: B04 vs B04s1 overall precision 0.886 vs 0.845, and on GOES-19
   0.96 vs 0.57. Together with Q1, precision on validation should be read as ± a few hundredths (more on GOES-19).
+
+**Corrections after judge round 2** (`judge/round_2.md`; scores 4, 4, 4, 5, 4, 4, 4; all numbers recomputed and matching):
+- *[corrected]* The 0.096 "seed spread" used in Q3 comes from E05, whose LightGBM setup is numerically broken: its
+  saved trees have leaf values of ±475–750 log-odds (E12: −5 to +9), because nothing limits a leaf whose few rows
+  carry huge weights (`min_sum_hessian_in_leaf` 0.001, no `max_delta_step`). So it measures a broken setup, not E12
+  or R05. E12's and R05's own seed spreads are not known yet (round 3). The forest spread (0.006) comes from B04,
+  whose day part is NOAA, so its day spread is 0 by construction.
+- *[corrected]* "Round 1's LightGBM vs forest question is answered" was too strong: E09 (LightGBM on the forest's
+  rows) used the broken setup. What is shown: a stable LightGBM (E12) is at least as good as the forest.
+- *[added]* **Both finalists are less precise than B04 and NOAA strict.** E12 − B04 precision [−0.182, −0.065],
+  R05 − B04 [−0.153, −0.038]. Test criterion 4 asks precision ≥ NOAA's − 0.05; NOAA strict's validation precision
+  is 0.896, E12's 0.765, R05's 0.791 at their best-F1 thresholds. **At those thresholds criterion 4 would fail.**
+  Round 3 decides, before the test, how the threshold handles this.
+- *[added]* B04 and E05 changed between rounds (B04 F1 0.560 → 0.564, precision 0.80 → 0.89) because the 50 km
+  Corrientes buffer removed ~8,800 training rows, so the forest's 1.5 M-row sample changed. Same code otherwise.
+- *[added]* "Seed" means different things: for the forest it also changes which 1.5 M rows it trains on; for
+  LightGBM only its internal random sampling (it always uses all rows).
+
+## Round 3, the last round (set 2026-12-14, before running)
+
+Follows judge round 2's recommendations. Two parts: **3a** chooses the model on the tables (Kaggle); **3b** scores
+the chosen model on every pixel of the validation images (laptop), freezes the threshold, writes
+`test_plan.md`, and only then opens the test.
+
+**3a experiments** (one Kaggle run; every family with seeds 0, 1, 2; models saved, forests too)
+
+| Family | What | Why |
+|---|---|---|
+| B04 | model v1 recipe (seed 0; forest saved) | reference for criterion 7, scored on whole images later |
+| E12 | LightGBM, non-fire weight × 0.1 (round 2's best) | finalist |
+| R05 | random forest on the new inputs | finalist |
+| E13 | E12 + `max_delta_step` 2 (caps each leaf's step) | fixes the cause found by the judge; may be more stable |
+| E14 | E12 + the 8 pixels around a fire left out of training (E08's change) | train/score mismatch; E08 helped E05 by +0.05 |
+
+**Choice rule** (fixed now):
+1. A family qualifies if **every** seed passes Q3–Q6 of round 2 (vs B04 of this run).
+2. Its score is the **mean F1 all over its 3 seeds**. The best mean wins.
+3. If the runner-up is closer than the larger of the two families' seed spreads (max − min F1 all), take the
+   cheaper model to run: LightGBM before the forest (small file, fast on the laptop); among LightGBM families,
+   E12 before E13 / E14 (fewer changes).
+4. The final model is the chosen family's **seed 0** (fixed, never the best seed).
+5. If round 3 still ends tied, rule 3 decides. No fourth round.
+
+**3b threshold rule** (fixed now): the chosen model, NOAA (strict and all codes) and B04 are scored on **every
+pixel** of the 393 validation images (no sampling). The threshold is the one with the best F1 **among thresholds
+whose whole-image precision is ≥ NOAA strict's whole-image precision − 0.04** (0.01 safety margin under
+criterion 4's 0.05). If no threshold reaches it, the best-F1 threshold is used and `test_plan.md` states that
+criterion 4 is expected to fail. Separate day / night thresholds are used only if the family's `dn` rows were better
+in round 3a.
+
+Why this rule: the plan's criterion 4 ("few false alarms") reflects what an operational system needs; a model that
+finds more fires but sends people to false alarms more often than NOAA would not be trusted. This costs some F1.
+
+**Before the test** (`results/model_v2/test_plan.md`, committed before the opening):
+- the 7 criteria verbatim; for each, which NOAA variant: the one that scores **higher on that measure on
+  validation** (the harder bar): strict for 1, 3, 4, 6; all codes for 2 (day F1) and 5 (big fires);
+- the frozen model: id, seed, commit, file SHA-256, threshold(s);
+- B04 (this run's) as the model v1 recipe for criterion 7;
+- whole-image scoring of model, NOAA and B04 on all test passes, Corrientes passes scored inside their box;
+- all 7 criteria read on validation whole images first, results stated.
+
+**Targets 3a**
+
+| # | Check | Target |
+|---|---|---|
+| T1 | Reproducible | E12 and R05 seed 0 give round 2's F1 all (0.7023, 0.6894) to 3 decimals |
+| T2 | Seed spreads of the finalists | reported for E12, R05, E13, E14 |
+| T3 | A family qualifies | ≥ 1 family with all 3 seeds passing Q3–Q6 |

@@ -54,6 +54,18 @@ EXPS = {
             {"params": {"num_leaves": 31, "min_data_in_leaf": 500, "lambda_l2": 10.0, "n_rounds": 800}}),
     "E11": ("Separate LightGBM models for day and night, E05's inputs and settings", "lgb_split", NEW, {}),
     "E12": ("E05 with non-fire rows weighted x 0.1", "lgb", NEW, {"neg_weight": 0.1}),
+    # round 3 (2026-12-14): finalists with seeds 0-2; E13/E14 variants of E12 (judge round 2)
+    "E12s1": ("E12 with seed 1", "lgb", NEW, {"neg_weight": 0.1, "seed": 1}),
+    "E12s2": ("E12 with seed 2", "lgb", NEW, {"neg_weight": 0.1, "seed": 2}),
+    "R05s1": ("R05 with seed 1", "rf", NEW, {"seed": 1}),
+    "R05s2": ("R05 with seed 2", "rf", NEW, {"seed": 2}),
+    "E13": ("E12 + max_delta_step 2 (caps each leaf's step)", "lgb", NEW,
+            {"neg_weight": 0.1, "params": {"max_delta_step": 2.0}}),
+    "E13s1": ("E13 with seed 1", "lgb", NEW, {"neg_weight": 0.1, "params": {"max_delta_step": 2.0}, "seed": 1}),
+    "E13s2": ("E13 with seed 2", "lgb", NEW, {"neg_weight": 0.1, "params": {"max_delta_step": 2.0}, "seed": 2}),
+    "E14": ("E12, the 8 pixels around a fire left out of training", "lgb", NEW, {"neg_weight": 0.1, "drop_near": True}),
+    "E14s1": ("E14 with seed 1", "lgb", NEW, {"neg_weight": 0.1, "drop_near": True, "seed": 1}),
+    "E14s2": ("E14 with seed 2", "lgb", NEW, {"neg_weight": 0.1, "drop_near": True, "seed": 2}),
     "H01": ("Hybrid: E05 by day, B04 (forest + NOAA strict) at night", "hybrid", [], {"day": "E05", "night": "B04"}),
     "H02": ("Hybrid: E05 by day, R05 (forest, new inputs) at night", "hybrid", [], {"day": "E05", "night": "R05"}),
 }
@@ -98,6 +110,7 @@ def scores(kind, feats, opts, tr, va, cache):
         rf = RandomForestClassifier(n_estimators=300, min_samples_leaf=5, n_jobs=4, random_state=seed)
         rf.fit(sub[feats].values, sub.label.values, sample_weight=sub.w.values)
         p = rf.predict_proba(va[feats].values)[:, 1]
+        extra["rf"] = rf
         imp = rf.feature_importances_
         extra["importance"] = {f: round(float(v), 4) for f, v in sorted(zip(feats, imp), key=lambda x: -x[1])}
         if kind == "rf":
@@ -233,6 +246,9 @@ def main():
                    ctx, extra)
         if not dry:
             np.save(pred_dir / f"{eid}.npy", np.asarray(s, "float32"))
+            if "rf" in extra:   # forests are saved too (round 3: needed for whole-image scoring)
+                import joblib
+                joblib.dump(extra.pop("rf"), OUT / f"{eid}.rf.joblib", compress=3)
             for i, mod in enumerate(extra.get("models", [])):
                 mod.save_model(str(OUT / f"{eid}{'' if i == 0 else f'_{i}'}.lgb.txt"))
 

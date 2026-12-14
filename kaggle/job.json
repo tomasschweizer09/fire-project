@@ -1,4 +1,4 @@
 {"script": "pipeline/s2_5_experiments.py",
- "args": ["--exp", "B04", "B04s1", "E05", "E05s1", "E05s2", "R05", "E08", "E09", "E10", "E11", "E12", "H01", "H02",
-          "--boot", "2000", "--run", "r2"],
- "note": "Step 2.5 round 2. Edit this file, push to GitHub, then push the kernel (see kaggle/README.md)."}
+ "args": ["--exp", "B04", "E12", "E12s1", "E12s2", "E13", "E13s1", "E13s2", "E14", "E14s1", "E14s2",
+          "R05", "R05s1", "R05s2", "--boot", "2000", "--run", "r3"],
+ "note": "Step 2.5 round 3a. Edit this file, push to GitHub, then push the kernel (see kaggle/README.md)."}

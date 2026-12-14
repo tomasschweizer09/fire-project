@@ -36,3 +36,4 @@ desktop.ini
 # Stage 2.5 validation scores and model files (large; kept in the Kaggle run output and C:\fires-data\kaggle)
 results/model_v2/preds/
 results/model_v2/*.lgb.txt
+results/model_v2/*.rf.joblib
