@@ -1,6 +1,6 @@
 """Stage 2.5 learning curve: would more training data help? (validation only; test untouched)
 
-Trains E12's recipe (LightGBM, E05's inputs, non-fire weight x 0.1, seed 0) on a random share of the training
+Trains E12's recipe (LightGBM, E05's inputs, non-fire weight x 0.1, seed 0; --recipe E13 adds max_delta_step 2) on a random share of the training
 passes and scores it on validation exactly as pipeline/s2_5_experiments.py does (cross-fitted threshold).
 If F1 still rises clearly from 1/2 to all passes (all = Kaggle's E12), more passes should help; if it is flat,
 more of the same data won't.
@@ -27,6 +27,7 @@ def main():
     ap.add_argument("--fracs", type=float, nargs="+", default=[0.125, 0.25, 0.5])
     ap.add_argument("--draws", type=int, default=2)
     ap.add_argument("--threads", type=int, default=4)
+    ap.add_argument("--recipe", default="E12", choices=["E12", "E13"])
     a = ap.parse_args()
     va = M.load("val", NEW + ["fdc_fire"])
     S = M.selected()
@@ -40,12 +41,15 @@ def main():
             rng = np.random.default_rng(100 + draw)
             ids = rng.choice(tr_ids, int(round(frac * len(tr_ids))), replace=False)
             tr = M.load("train", NEW, rest_frac=0.3, only=ids)
-            model = M.lgb_train(tr, NEW, {"num_threads": a.threads}, neg_weight=0.1, seed=0)
+            params = {"num_threads": a.threads}
+            if a.recipe == "E13":
+                params["max_delta_step"] = 2.0
+            model = M.lgb_train(tr, NEW, params, neg_weight=0.1, seed=0)
             n_rows = len(tr)
             del tr
             s = model.predict(va[NEW].values, raw_score=True)
             m, t, *_ = M.honest_val(va, s)
-            row = {"frac": frac, "draw": draw, "passes": len(ids), "rows": n_rows,
+            row = {"recipe": a.recipe, "frac": frac, "draw": draw, "passes": len(ids), "rows": n_rows,
                    "f1_all": round(m["all"]["f1"], 4), "f1_day": round(m["day"]["f1"], 4),
                    "f1_night": round(m["night"]["f1"], 4), "precision": round(m["all"]["precision"], 4),
                    "recall": round(m["all"]["recall"], 4), "big_fire_recall": round(m["all"]["big_fire_recall"], 4),

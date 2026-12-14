@@ -329,3 +329,30 @@ we use 1,100 (9%). A learning curve (`pipeline/s2_5_learning_curve.py`, laptop) 
 
 Day F1 rises with every doubling; night is flat up to 1/2 and jumps at full size (one run only; round 3a's
 seeds will show how much is noise). Read with round 3a before deciding on more data.
+
+### Round 3a results (Kaggle 2026-12-14, 3 h 0 min, commit `237a0c7`; log `kaggle_run_r3.log`)
+
+| Family | F1 all, seeds 0 / 1 / 2 | Mean | Spread | Day (mean) | Night (mean) | Precision (mean) | Big fires | vs B04, every seed |
+|---|---|---|---|---|---|---|---|---|
+| **E13** E12 + `max_delta_step` 2 | 0.745 / 0.748 / 0.746 | **0.746** | **0.003** | **0.698** | **0.815** | **0.825** | 94% | [+0.154, +0.211] … [+0.158, +0.215] |
+| E14 E12 without fire neighbours | 0.697 / 0.714 / 0.716 | 0.709 | 0.019 | 0.664 | 0.768 | 0.797 | 85–90% | lowest [+0.110, +0.158] |
+| R05 forest, new inputs | 0.689 / 0.692 / 0.689 | 0.690 | 0.004 | 0.647 | 0.749 | 0.786 | 91–92% | lowest [+0.100, +0.152] |
+| E12 | 0.702 / 0.677 / 0.660 | 0.680 | 0.042 | 0.628 | 0.753 | 0.721 | 90–92% | lowest [+0.069, +0.125] |
+
+B04 (this run, forest saved): F1 0.5635, same as round 2.
+
+**Targets**
+
+| # | Result | Target |
+|---|---|---|
+| ✅ T1 | E12 seed 0: 0.7023, R05 seed 0: 0.6894, identical to round 2 | same to 3 decimals |
+| ✅ T2 | spreads: E13 0.003, R05 0.004, E14 0.019, E12 0.042 | reported |
+| ✅ T3 | all four families qualify (every seed passes Q3–Q6) | ≥ 1 |
+
+**Choice rule outcome: E13 (seed 0) is the model v2 candidate.** Best mean (0.746); the runner-up E14 (0.709) is
+0.037 behind, more than either family's spread (0.003, 0.019), so rule 3 (tie-break) is not needed. E13's `dn` rows
+are not better (0.740 vs 0.745), so one threshold is used. Capping each tree's step (`max_delta_step`, the cause
+found by judge 2) made LightGBM both better and stable: seed spread 0.003 instead of 0.042.
+
+Learning curve, corrected: with 3 seeds, E12 at full data averages 0.680 (not 0.702), so most of the "jump" from
+1/2 to all data was seed noise. A clean curve with E13's stable recipe is running (laptop).
