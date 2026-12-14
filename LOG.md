@@ -23,7 +23,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.2 | Train/test split | Split by date; no fire in both sides | ✅ done, 7/7 checks |
 | 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ✅ done (to beat: NOAA F1 0.17, rule F1 0.06); 1 sanity check ❌, explained |
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
-| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day) |
+| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 🟡 round 1: beats NOAA by day (0.57), level with v1 overall |
 | 3 | Combine sources | to be set | ⬜ |
 | 4 | Deep learning | to be set | ⬜ |
 
@@ -46,6 +46,48 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-14 (afternoon): Stage 2.5 round 1, model v2 experiments (first day-time win over NOAA)
+
+**What we did.**
+- Trained 7 LightGBM models (gradient boosting) on Kaggle, adding the new input groups one at a time, and re-ran
+  model v1's recipe (B04) as the reference. 69 minutes on Kaggle; nothing heavy on the laptop.
+- Each model scored twice: one alarm threshold, and separate day / night thresholds.
+- Made the bootstrap intervals about 150× faster (same results to 6 decimals), so we can afford 2,000 draws.
+- A fresh judge agent reviewed the round: `results/model_v2/judge/round_1.md`.
+- Wrote sections 7 and 8 of `docs/how_it_works.html`: why this model, how it works, and how we score it (why not
+  accuracy or R²).
+
+**Why.** Plan step 2.5 (`research/12_stage2_plan.md`); rules in `prompts/stage2_model_prompt.md`.
+
+**Checks (targets written in `results/model_v2/README.md` before running).**
+
+| Check | Result | Target |
+|---|---|---|
+| ✅ R1 Same code, same numbers | B04 re-run identical (F1 0.5597) | same to 4 decimals |
+| ❌ R2 Beats model v1's recipe overall | best F1 0.583 vs 0.560, but the interval [−0.016, +0.065] includes 0 | interval above 0 |
+| ✅ R3 Beats NOAA by day | day F1 0.571 vs 0.504, interval [+0.037, +0.096] | interval above 0 |
+| ✅ R4 Big fires | 90% found (NOAA 60–76%) | ≥ 60% |
+| ✅ R5 Effect of each input group | bands +0.054, time +0.028, wider context +0.017 (not proven), all three +0.094 | measured |
+
+**In plain words.** The new inputs (bands 6/15 and the 10–20 minute history) gave **the first model that beats
+NOAA by day**. But at night the old random forest is still better, so overall the new model and model v1's recipe are level.
+
+**Judge round 1:** scores 4, 4, 4, 5, 4, 3, 4 (experiment quality 3, so we do another round). It recomputed the
+main numbers and they all match. Main points:
+- precision rests on few sampled pixels, so the whole-image check must be redone with a trained model;
+- training noise is larger than I wrote;
+- model type and inputs were mixed in the comparison;
+- the Corrientes 50 km buffer was missing;
+- a few README errors, now corrected.
+
+**Round 2** is running on Kaggle with all of these addressed, and targets Q1–Q7 written in advance.
+
+**Look at this.** `results/model_v2/README.md` (round 1 table), `docs/how_it_works.html` sections 7–9.
+
+**Your call.** Nothing needed.
 
 ---
 
