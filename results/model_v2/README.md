@@ -282,3 +282,9 @@ finds more fires but sends people to false alarms more often than NOAA would not
 | T1 | Reproducible | E12 and R05 seed 0 give round 2's F1 all (0.7023, 0.6894) to 3 decimals |
 | T2 | Seed spreads of the finalists | reported for E12, R05, E13, E14 |
 | T3 | A family qualifies | ≥ 1 family with all 3 seeds passing Q3–Q6 |
+
+**3b tool ready** (`pipeline/s2_6_whole_image.py`, written while 3a runs): scores saved models on every pixel of
+each image from the cubes; refuses the test split until `test_plan.md` and a logged opening exist. Check: round 1's
+E05 on the same 40 validation passes as Q1 gives exactly the every-pixel numbers of `s2_4_check_shortcut.py`
+(precision 0.2762, recall 0.3877, 6,203 alarms; NOAA strict and all codes identical too). Speed: ~25 s per pass,
+2 in parallel on the laptop.
