@@ -563,16 +563,28 @@ honesty and clarity. We stop when every score is at least 4, or after 3 rounds. 
 <tr><td>Threshold rule</td><td>0.12</td><td>0.14</td><td>0.09</td><td>0.18</td><td>0.09</td><td>3%</td></tr>
 <tr><td>Model v1 recipe (NOAA by day, forest at night)</td><td><b>0.56</b></td><td>0.47</td><td><b>0.67</b></td><td>0.80</td><td>0.43</td><td>21%</td></tr>
 </table>
-<p><b>The bar for model v2:</b> overall F1 above 0.56, and day F1 above 0.50 (no model has beaten NOAA by day yet).</p>
+<p><b>The bar for model v2:</b> overall F1 above 0.56, and day F1 above 0.50.</p>
+<ul>
+<li><b>Step 2.5, round 1</b> (2026-12-14, validation; full table in <code>results/model_v2/README.md</code>):</li>
+</ul>
+<table>
+<tr><th>Model</th><th>F1 all</th><th>F1 day</th><th>F1 night</th><th>Precision</th><th>Recall</th><th>Big fires found</th></tr>
+<tr><td>Model v1 recipe (B04)</td><td>0.56</td><td>0.47</td><td><b>0.67</b></td><td><b>0.80</b></td><td>0.43</td><td>68%</td></tr>
+<tr><td>LightGBM, v1's 7 inputs (E01)</td><td>0.48</td><td>0.47</td><td>0.50</td><td>0.46</td><td>0.50</td><td>81%</td></tr>
+<tr><td>LightGBM, all new inputs, day/night thresholds (E05dn)</td><td><b>0.58</b></td><td><b>0.57</b></td><td>0.61</td><td>0.60</td><td><b>0.57</b></td><td><b>90%</b></td></tr>
+</table>
+<p>In plain words: <b>for the first time a model beats NOAA by day</b> (day F1 0.57 vs 0.50; interval
+[+0.04, +0.10], so not luck), and it finds 90% of big fires against NOAA's 60–76%. The new inputs did the work:
+bands 6/15 helped most, then the 10–20 minute history. But at night the old random forest is still better, so
+overall the two are level (difference not proven). Round 2 tries to get the best of both.</p>
 <img src="../results/dataset_v2_trial/trial_example.png" alt="trial example">
 <p>Example pass: band 7 image (left); where VIIRS looked within ±5 min (middle, white); VIIRS fire pixels (right,
 red).</p>
 
 <h2>10. What is running now, and where</h2>
 <div class="note">
-<p><b>2026-12-14: step 2.5 round 1 on Kaggle</b> (notebook <code>fires-model-v2-runner</code>, about 3 hours).
-It trains B04 and E01–E07 (section 7.8) on 1,091 training passes and scores them on 393 validation passes. Nothing
-runs on the laptop. Results arrive in <code>results/model_v2/experiments.csv</code> and the round's notes in
+<p><b>2026-12-14: step 2.5 round 1 finished on Kaggle</b> (3 h 10 min; results in section 9). A judge agent is
+reviewing it; round 2 follows on Kaggle. Results arrive in <code>results/model_v2/experiments.csv</code> and the round's notes in
 <code>results/model_v2/README.md</code>.</p>
 <p>To check it yourself: <code>uv run kaggle kernels status tomasschweizer09/fires-model-v2-runner</code>.</p>
 </div>
