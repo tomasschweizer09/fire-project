@@ -58,7 +58,7 @@ def parse_models(spec):
 
 
 def _setup(models):
-    if _c:
+    if "models" in _c:   # set last, so a failed setup is retried, not half-used
         return
     gz = np.load(S2 / "grid.npz")
     _c["grid"] = goes.Grid.from_saved(*gz["proj"], gz["x"], gz["y"])
