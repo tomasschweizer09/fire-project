@@ -10,7 +10,7 @@ below every floor and can't alarm there.
 Same labels and inputs as the tables (pipeline/s2_4_tables.py build_table): same `use` mask, label, label_near,
 clusters. Random forests are run only on pixels whose anomaly a = max(t7_anom, d_anom, dd_10_anom) >= RF_MIN_A
 (or near a fire / NOAA alarm), to save time; elsewhere their score is set to 0. Round 3b checks on validation
-that no forest alarm is lost by this (all forest alarms in the tables have a >= RF_MIN_A).
+that no forest alarm is lost by this (README, round 3b: 0 alarms lost at RF_MIN_A = 0.5).
 
 Models (--models, comma list of name=kind:path):
   lgb:<file.lgb.txt>   LightGBM, raw score (log-odds), inputs = the model's own feature names
@@ -42,7 +42,8 @@ from fires.config import DATA, RESULTS  # noqa: E402
 
 S2 = DATA / "stage2"
 FLOOR = {"lgb": -3.0, "rf": 0.02, "v1": 0.02}   # lgb raw -3 = probability 0.047
-RF_MIN_A = 2.0
+RF_MIN_A = 0.5   # checked 2026-12-14 on validation tables: B04's weakest night alarm has a = 0.99 K;
+                 # 2.0 would have lost 2.4% of its alarms, 0.5 loses none (forest runs on 38% of night pixels)
 NEW = features2.GROUPS["base"] + features2.GROUPS["time"] + features2.GROUPS["bands"] + features2.GROUPS["context"]
 _c = {}
 

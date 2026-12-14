@@ -356,3 +356,17 @@ found by judge 2) made LightGBM both better and stable: seed spread 0.003 instea
 
 Learning curve, corrected: with 3 seeds, E12 at full data averages 0.680 (not 0.702), so most of the "jump" from
 1/2 to all data was seed noise. A clean curve with E13's stable recipe is running (laptop).
+
+**Learning curve with E13's recipe** (laptop; the 1/2 point was stopped by Claude Code because the laptop ran low on
+memory, not by an error):
+
+| Training passes | F1 all | F1 day | F1 night | Precision | Big fires |
+|---|---|---|---|---|---|
+| 1/8 (136) | 0.728 | 0.681 | 0.792 | 0.807 | 92% |
+| 1/4 (273) | 0.742 | 0.699 | 0.803 | 0.800 | 94% |
+| all (1,092; 3-seed mean, Kaggle) | 0.746 | 0.698 | 0.815 | 0.825 | 94% |
+
+**Decision on more data: not now.** With the stable recipe the curve is nearly flat: from 1/4 to all data (4× more)
+F1 rises only +0.005 and day F1 not at all. 11× more passes of the same kind would likely add ~0.01. The earlier
+E12 curve looked steeper because E12 was unstable (seed noise). Better inputs (longer time history, known hot-spot
+mask, land cover) and GOES-19 training data are the better levers; they belong to model v3, after the test.
