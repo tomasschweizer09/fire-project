@@ -9,7 +9,7 @@ img{max-width:100%;border:1px solid #ccc}table{border-collapse:collapse}td,th{bo
 </style></head><body>
 
 <h1>Fires project: how it works, step by step</h1>
-<p>Written 2026-12-13, during Stage 2. Plain-language description of everything we do, with sources, tools, and how
+<p>Written 2026-12-13, during Stage 2; sections 7–10 updated 2026-12-14 (step 2.5). Plain-language description of everything we do, with sources, tools, and how
 to repeat it by hand. Detailed numbers live in <code>LOG.md</code> and the <code>results/</code> folders.</p>
 
 <h2>Glossary: the words used below, in simple terms</h2>
@@ -57,6 +57,14 @@ to repeat it by hand. Detailed numbers live in <code>LOG.md</code> and the <code
 <li><b>Precision</b>: of all the alarms, the share that were real fires.</li>
 <li><b>Recall</b>: of all the real fires, the share we found.</li>
 <li><b>F1</b>: one score combining precision and recall (0 = useless, 1 = perfect).</li>
+<li><b>Classification / regression</b>: predicting a category (fire or not) vs predicting a number (how many MW).
+We do classification (section 7.1).</li>
+<li><b>Confusion matrix</b>: the 2 × 2 count of fires found, false alarms, fires missed and correct "no fire"
+(section 8.1).</li>
+<li><b>Accuracy</b>: share of pixels the model gets right. Useless when fires are this rare (section 8.2).</li>
+<li><b>R² (R squared)</b>: how much of the variation in a <i>number</i> a model explains. For regression, so not used
+here (section 8.4).</li>
+<li><b>Feature importance</b>: how much each input helped the model's decisions.</li>
 <li><b>3×3 tolerance</b>: an alarm counts as correct if the fire is in that pixel or in one right next to it.</li>
 <li><b>Bootstrap / 95% interval</b>: repeat the comparison many times on random re-draws of the days. If 95% of the repeats favour the model, the gain is probably real, not luck.</li>
 <li><b>Judge</b>: a separate AI that didn't write the code, checks it for mistakes and scores the work.</li>
@@ -125,7 +133,7 @@ pyproj (map projections), scipy (neighbourhood filters), scikit-learn (random fo
 boosting), matplotlib (pictures).</li>
 <li><b>Git + GitHub</b> (public repo <code>tomasschweizer09/fire-project</code>) for the code and results.</li>
 <li><b>Claude Code</b> writes and runs the code. Separate "judge" AI agents review the work.</li>
-<li>Everything runs on the laptop. No cloud is needed so far.</li>
+<li><b>Kaggle</b> (free cloud computers) for training and scoring; the laptop only controls it (section 4b).</li>
 </ul>
 
 <h2>4b. The digital side: where everything lives and how it moves</h2>
@@ -253,7 +261,7 @@ whole image fairly.</li>
 </ol>
 
 <h3>Step 2.5–2.6: models and test (<code>pipeline/s2_5_experiments.py</code>, <code>src/fires/modeling2.py</code>)</h3>
-<p>Next. Described in sections 7 and 8.</p>
+<p>Running now (round 1, on Kaggle). The model is explained in section 7, how we score it in section 8.</p>
 
 <h2>6. The inputs (features), in plain words</h2>
 <table>
@@ -271,66 +279,302 @@ answer with its own.</td></tr>
 </table>
 <p>No latitude or longitude is used, so the model can't simply memorise places that often burn.</p>
 
-<h2>7. The models and how they work</h2>
-<ul>
-<li><b>NOAA FDC</b> (baseline): NOAA's operational algorithm. It compares each pixel's band 7 and 14 temperatures
-with its neighbours, using fixed physics-based tests, and also flags clouds. We just read its answers
-(<code>research/03_methods_classical.md</code>).</li>
-<li><b>Threshold rule</b> (baseline): "alarm if band 7 − 14 is more than X kelvin above the neighbours".</li>
-<li><b>Random forest</b> (model v1): hundreds of decision trees. Each asks yes/no questions ("is the difference
-above 8 K?") on a random sample of the data; the forest averages their votes into a fire score from 0 to 1.</li>
-<li><b>LightGBM</b> (gradient boosting, main candidate for v2): also decision trees, but built one after another.
-Each new small tree corrects the mistakes of the previous ones. It is the standard strong method for table data
-like ours and trains fast on millions of rows.</li>
-</ul>
-<p>Every model gives a score per pixel. An alarm is raised when the score is above a <b>threshold</b>.</p>
+<h2>7. The model: why gradient boosting (LightGBM), and what it is made of</h2>
 
-<h2>8. Training and evaluation</h2>
+<h3>7.1 What the model has to do</h3>
+<p>For every pixel of a GOES image, answer one question: <b>is there a fire here, yes or no?</b> This kind of task
+is called <b>classification</b> (the answer is a category). The other kind, <b>regression</b>, predicts a quantity,
+such as "how many megawatts does this fire burn?". We do classification.</p>
+<p>What the model receives is a <b>table</b>: one row per pixel, about 26 number columns (the inputs of section 6)
+and one answer column (the VIIRS label). Training has about 10 million rows. Fires are extremely rare: roughly
+<b>1 pixel in 2,600</b> of a whole image is a fire (measured on 120 validation passes). Any method we pick has to cope with that.</p>
+
+<h3>7.2 The options, and why we picked this one</h3>
+<table>
+<tr><th>Option</th><th>How it works</th><th>Good</th><th>Why not (now)</th></tr>
+<tr><td>Fixed rules (NOAA FDC, our threshold rule)</td><td>A person writes the tests: "band 7 more than X K
+above the neighbours, and not a cloud".</td><td>No training, easy to explain.</td><td>The thresholds are
+guesses; they can't use 26 inputs at once. They are our <b>baselines</b> (the results to beat).</td></tr>
+<tr><td>Logistic regression</td><td>Adds up the inputs, each times a weight, and turns the sum into a score.</td>
+<td>Simple, fast.</td><td>Only sees straight-line effects. It can't learn "hot <i>and</i> not cloudy <i>and</i> at
+night" by itself; someone would have to write those combinations by hand.</td></tr>
+<tr><td>Random forest (model v1)</td><td>Hundreds of decision trees, each grown on a random sample; they
+vote.</td><td>Robust, few settings, learns combinations.</td><td>Slower on 10 million rows, and usually a little less
+accurate than boosting on table data. Kept as the reference (B04).</td></tr>
+<tr><td><b>Gradient boosting (LightGBM)</b> ✔</td><td>Trees built one after another; each fixes the errors of
+the ones before.</td><td>The usual winner on table data. Fast on millions of rows, learns combinations, needs no
+rescaling of inputs, tells us which inputs it uses.</td><td>More settings to choose; can overfit if pushed (we
+guard against it, see below).</td></tr>
+<tr><td>Deep learning (neural networks on the images)</td><td>Looks at image patches directly and learns its own
+patterns.</td><td>Best on sharp images; can see shapes and movement.</td><td>Needs a GPU, more data, and is harder
+to check. At 2 km pixels it did <i>not</i> beat gradient boosting in a published comparison. Planned for Stage 4.</td></tr>
+</table>
+<p><b>The evidence behind the choice:</b></p>
 <ul>
-<li><b>Training</b>: the model sees the training rows with their labels and weights, and learns which input
-patterns mean fire.</li>
-<li><b>Scoring</b> (<code>src/fires/scoring2.py</code>), with a 3×3 pixel tolerance (GOES and VIIRS often place
-the same fire one pixel apart):
-<ul>
-<li><b>Precision</b>: share of alarms that were real fires, counted over the whole image thanks to the weights.</li>
-<li><b>Recall</b>: share of VIIRS fire pixels found.</li>
-<li><b>F1</b>: one number combining precision and recall.</li>
-<li><b>Fire recall</b>: share of separate fires found at least once.</li>
-</ul></li>
-<li><b>Honest threshold</b>: the threshold is chosen on odd months of validation and scored on even months, and the
-other way round, so the score isn't flattered.</li>
-<li><b>Uncertainty</b>: "bootstrap". Redo the comparison 2,000 times on random re-draws of whole days. If 95% of the
-results favour the model, the gain is unlikely to be luck.</li>
-<li><b>Judge</b>: a fresh AI agent that wrote none of the code reads it, looks for leaks and errors, recomputes a
-number, and scores the work. Rules: <code>prompts/stage2_model_prompt.md</code>.</li>
-<li><b>Locked test</b>: the 7 pass/fail criteria (<code>research/12_stage2_plan.md</code>) are committed before the
-test is opened. The test is opened at most 3 times, and every opening is logged.</li>
+<li>On GOES pixels labelled with VIIRS, a gradient-boosting model (CatBoost, a cousin of LightGBM) beat NOAA's FDC
+by 0.16–0.38 F1 in North America, including at night (Vanunu et al. 2026, preprint; <code>research/04_methods_ml.md</code>
+G1, source S11).</li>
+<li>On 2 km geostationary images, gradient boosting stayed close to deep networks, while the deep networks lost
+accuracy at that coarse resolution (Vanunu et al. 2026, MTG study; <code>research/04_methods_ml.md</code> G2, S13).</li>
+<li>Across 45 table-data benchmarks, tree-based models (random forests and gradient boosting) still beat deep
+learning on medium-sized table data (Grinsztajn, Oyallon &amp; Varoquaux 2022, "Why do tree-based models still
+outperform deep learning on tabular data?", NeurIPS Datasets and Benchmarks).</li>
+<li>LightGBM itself: Ke et al. 2017, "LightGBM: A Highly Efficient Gradient Boosting Decision Tree", NeurIPS. We
+use it instead of CatBoost because it is faster on 10 million rows; both belong to the same family, and CatBoost
+may be tried later.</li>
 </ul>
+
+<h3>7.3 The building block: a decision tree</h3>
+<p>A decision tree is a chain of yes/no questions about the inputs. A tiny one might look like this:</p>
+<pre>
+                is d_anom (band 7−14, compared with the neighbours) above 6 K?
+                  /                                        \
+                no                                         yes
+                 |                                          |
+           score: very low                is it night (sun angle sza > 90°)?
+                                           /                          \
+                                         yes                           no
+                                          |                             |
+                                   score: high           did band 7 rise more than 2 K
+                                                         in the last 10 minutes (dt7_10)?
+                                                          /                    \
+                                                        yes                    no
+                                                    score: high          score: medium
+</pre>
+<p>Each end point (a <b>leaf</b>) holds a score. Nobody writes these questions by hand: during training the computer
+tries many possible questions and keeps the one that best separates fire pixels from the others, then repeats this
+inside each branch. One tree alone is crude, which is why we use many.</p>
+
+<h3>7.4 Many trees: forest vs boosting</h3>
+<ul>
+<li><b>Random forest</b> (model v1): 300 trees grown <i>independently</i>, each on a random sample of rows. The final
+score is their average vote. Like asking 300 people separately and averaging.</li>
+<li><b>Gradient boosting</b> (LightGBM, model v2): trees grown <i>one after another</i>. Tree 1 makes a rough guess.
+Tree 2 looks only at where tree 1 was wrong and learns a correction. Tree 3 corrects what's still wrong, and so on,
+400 times. Like a student who reviews only the exam questions they got wrong.</li>
+</ul>
+<p><b>A pixel's journey through boosting</b> (made-up numbers): the starting guess for every pixel is the overall
+fire rate, about 0.02%. A hot pixel at night: tree 1 says "hotter than neighbours, raise the score", tree 2 says
+"it's night, the contrast is reliable, raise it more", tree 37 says "but its neighbours also warmed up in the last 10
+minutes, likely the ground heating, lower it a little"... After 400 small steps its score is, say, 0.71. Each
+step is small on purpose (section 7.5), so no single tree can dominate.</p>
+
+<h3>7.5 Our settings, in plain words</h3>
+<p>From <code>src/fires/modeling2.py</code> (<code>lgb_train</code>). They are common starting values, fixed before
+round 1; later rounds may change them, judged only on validation.</p>
+<table>
+<tr><th>Setting</th><th>Value</th><th>What it means</th></tr>
+<tr><td>number of trees</td><td>400</td><td>How many correction steps.</td></tr>
+<tr><td>learning rate</td><td>0.05</td><td>Each tree's correction is shrunk to 5%. Many careful small steps
+overfit less than a few big ones.</td></tr>
+<tr><td>leaves per tree</td><td>63</td><td>Each tree can split the pixels into at most 63 groups (how detailed one
+tree can be).</td></tr>
+<tr><td>minimum pixels per leaf</td><td>200</td><td>A group must hold at least 200 training pixels, so a tree can't
+learn one odd pixel by heart.</td></tr>
+<tr><td>inputs per tree</td><td>80%</td><td>Each tree sees a random 80% of the inputs, so the model doesn't lean on
+one input only.</td></tr>
+<tr><td>rows per tree</td><td>80%</td><td>Each tree sees a random 80% of the rows (more variety, less
+memorising).</td></tr>
+<tr><td>L2 penalty</td><td>1.0</td><td>A brake that keeps the leaf scores from becoming extreme.</td></tr>
+<tr><td>objective</td><td>binary log loss</td><td>What training tries to make small. It punishes the model a little
+when it is unsure and wrong, and a lot when it is <i>confident</i> and wrong.</td></tr>
+<tr><td>seed, deterministic</td><td>0, yes</td><td>The same data gives exactly the same model every time.</td></tr>
+</table>
+
+<h3>7.6 Weights: telling the model how rare fire really is</h3>
+<p>The tables keep every pixel near a fire but only a sample of the others (step 2.4), and training keeps 30% of
+those again to save memory. Each kept row carries a <b>weight</b>: a row with weight 80 stands for 80 similar pixels
+that were dropped. The model is trained with these weights, so it learns from the true mix of the whole image (very
+few fires) without storing every pixel. Fire rows have weight 1.</p>
+
+<h3>7.7 From score to alarm: the threshold</h3>
+<p>The model gives every pixel a <b>score</b> between 0 and 1. We raise an alarm when the score is above a
+<b>threshold</b>. A high threshold means few alarms that are nearly always right, but many fires missed; a low
+threshold means more fires found, but more false alarms. The threshold is chosen on validation (section 8.7). We
+also try <b>separate day and night thresholds</b>, because the same score can mean different things in sunlight and
+in the dark.</p>
+
+<h3>7.8 What the experiments of round 1 change</h3>
+<p>One thing at a time, so we know what helped (<code>pipeline/s2_5_experiments.py</code>):</p>
+<table>
+<tr><th>Experiment</th><th>Inputs</th><th>Question it answers</th></tr>
+<tr><td>E01</td><td>model v1's 7 inputs</td><td>Is LightGBM alone better than the random forest?</td></tr>
+<tr><td>E02</td><td>+ time history</td><td>Does "what changed in the last 10–20 minutes" help, especially by day?</td></tr>
+<tr><td>E03</td><td>+ bands 6 and 15</td><td>Do the extra satellite colours help?</td></tr>
+<tr><td>E04</td><td>+ wider neighbourhood</td><td>Does a wider view reject cloud edges and hot ground?</td></tr>
+<tr><td>E05</td><td>all of the above</td><td>Do they add up?</td></tr>
+<tr><td>E06, E07</td><td>+ NOAA's answer as an input</td><td>Can the model combine NOAA's product with its own view?</td></tr>
+</table>
+<p>After training, LightGBM reports <b>feature importance</b>: how much each input helped its decisions. That tells
+us, in plain terms, what the model is looking at.</p>
+
+<h2>8. How we evaluate a model, and why these measures</h2>
+
+<h3>8.1 The four possible outcomes</h3>
+<p>For each pixel, the model says fire or no fire, and VIIRS (the answer key) says fire or no fire. That gives four
+cases, often drawn as a 2 × 2 table called the <b>confusion matrix</b>:</p>
+<table>
+<tr><th></th><th>VIIRS: fire</th><th>VIIRS: no fire</th></tr>
+<tr><th>Model: alarm</th><td><b>True positive (TP)</b>: fire found</td><td><b>False positive (FP)</b>: false
+alarm</td></tr>
+<tr><th>Model: no alarm</th><td><b>False negative (FN)</b>: fire missed</td><td><b>True negative (TN)</b>: correctly
+quiet</td></tr>
+</table>
+<p><b>Made-up example.</b> An image of 1,000,000 pixels has 100 fire pixels. The model raises 80 alarms: 60 on real
+fires, 20 false. So TP = 60, FP = 20, FN = 40 (missed fires), TN = 999,880.</p>
+
+<h3>8.2 Why not "accuracy"</h3>
+<p><b>Accuracy</b> = share of pixels where the model is right = (TP + TN) / all. In the example:
+(60 + 999,880) / 1,000,000 = <b>99.994%</b>. Sounds great. But a "model" that <i>never</i> raises an alarm scores
+(0 + 999,900) / 1,000,000 = <b>99.990%</b>, almost the same, while being useless. When the thing you look for is
+this rare, accuracy is dominated by the millions of easy "no fire" pixels and says nothing. That's why we never use
+it.</p>
+
+<h3>8.3 Precision, recall and F1: the measures we use</h3>
+<table>
+<tr><th>Measure</th><th>Formula</th><th>Example</th><th>The question it answers</th></tr>
+<tr><td><b>Precision</b></td><td>TP / (TP + FP)</td><td>60 / 80 = 0.75</td><td>"When the model raises an alarm,
+how often is it real?" Low precision = firefighters sent to nothing; people stop trusting the alarms.</td></tr>
+<tr><td><b>Recall</b> (also: detection rate)</td><td>TP / (TP + FN)</td><td>60 / 100 = 0.60</td><td>"Of the real
+fires, how many did it catch?" Low recall = fires go unnoticed.</td></tr>
+<tr><td><b>F1</b></td><td>2 × P × R / (P + R)</td><td>2 × 0.75 × 0.60 / 1.35 = 0.67</td><td>One number for both.
+0 = useless, 1 = perfect.</td></tr>
+</table>
+<p><b>Why F1 and not just the average of the two?</b> F1 is the <i>harmonic</i> mean, which stays low when either
+side is bad. A model that raises one perfect alarm and misses everything else has precision 1.0 and recall 0.02. The
+plain average would be 0.51 (looks fine); F1 is 0.04 (correctly terrible). You can only get a high F1 by being good
+at both.</p>
+<p><b>The trade-off.</b> Precision and recall pull against each other through the threshold (section 7.7).
+Illustration with made-up numbers:</p>
+<table>
+<tr><th>Threshold</th><th>Alarms</th><th>Precision</th><th>Recall</th><th>F1</th></tr>
+<tr><td>0.9 (strict)</td><td>few</td><td>0.95</td><td>0.20</td><td>0.33</td></tr>
+<tr><td>0.5</td><td>medium</td><td>0.80</td><td>0.43</td><td><b>0.56</b></td></tr>
+<tr><td>0.1 (loose)</td><td>many</td><td>0.30</td><td>0.60</td><td>0.40</td></tr>
+</table>
+<p>A real example of this: on validation, NOAA's strict codes have precision 0.90 but recall 0.24 (F1 0.38): it is
+rarely wrong, but it misses most fires.</p>
+<p>F1 weighs both sides equally. A fire service that cares more about not missing fires could use "F2", which counts
+recall more. We keep F1 for now and always report precision and recall next to it, so nothing is hidden.</p>
+
+<h3>8.4 Why not R² (or RMSE)?</h3>
+<p><b>R²</b> ("R squared") answers: "how much of the variation in a <i>number</i> does the model explain?" (1 = all of
+it, 0 = no better than always guessing the average). <b>RMSE</b> and <b>MAE</b> measure the typical size of the error
+in that number. They are the right tools for <b>regression</b>, for example predicting tomorrow's temperature or a
+house price.</p>
+<p>Our answer is not a number but yes/no. R² on yes/no answers is possible to compute but hard to interpret, and like
+accuracy it is swamped by the millions of easy "no fire" pixels. So: not used. It <i>would</i> become relevant if
+we later predict a quantity, such as a fire's power (MW) or the area burned.</p>
+
+<h3>8.5 Other measures we know about, and how we treat them</h3>
+<table>
+<tr><th>Measure</th><th>What it is</th><th>Our use</th></tr>
+<tr><td>ROC curve / AUC</td><td>Scores a model over all thresholds at once, using the true-positive rate vs the
+false-positive rate.</td><td>Not used: with very rare fires, the false-positive <i>rate</i> stays tiny even with
+thousands of false alarms, so AUC looks excellent for poor models (Saito &amp; Rehmsmeier 2015, "The
+precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced
+datasets", PLOS ONE).</td></tr>
+<tr><td>Precision–recall curve / average precision</td><td>Precision and recall at every threshold, summed into one
+number.</td><td>Useful to compare models without picking a threshold. We report F1 at <i>one</i> threshold because
+a real alarm system must pick one; a curve can be added to the final report.</td></tr>
+<tr><td>Log loss, Brier score</td><td>How good the scores are as probabilities ("0.7 means a 70% chance").</td>
+<td>Not a goal yet; we only use the score to rank pixels and compare to a threshold.</td></tr>
+<tr><td>Accuracy, R², RMSE</td><td>See 8.2 and 8.4.</td><td>Not used.</td></tr>
+</table>
+
+<h3>8.6 Fire-specific details of our scoring</h3>
+<p>All in <code>src/fires/scoring2.py</code>, and the <b>same code</b> scores every method, NOAA included, so the
+comparison is fair.</p>
+<ul>
+<li><b>3×3 tolerance.</b> GOES and VIIRS often place the same fire one pixel apart (different viewing angles,
+different pixel grids). An alarm counts as correct if a VIIRS fire is in the same pixel or one next to it.
+Published GOES studies use the same rule (<code>research/03_methods_classical.md</code>).</li>
+<li><b>Whole-image precision.</b> False alarms are counted over the <i>whole</i> image, using the row weights: a
+false alarm on a row of weight 25 counts as 25 false alarms. Checked in step 2.4: weighted tables give the same
+scores as scoring every pixel (difference 0.000 on 8 images).</li>
+<li><b>Fires, not just pixels ("fire recall").</b> A big fire covers many pixels; a person cares whether the
+<i>fire</i> was found at all. Touching VIIRS fire pixels form one fire; it counts as found if any of its pixels has
+an alarm.</li>
+<li><b>Big fires (≥ 50 MW).</b> Detection of the dangerous fires, reported separately. Most VIIRS fires are tiny and
+invisible to a 2 km pixel; big ones should not be.</li>
+<li><b>Day and night separately.</b> Sunlight changes the infrared signal a lot, and model v1 only helped at night.
+Every score is also given for day and night alone.</li>
+<li><b>GOES-16 vs GOES-19.</b> The test asks whether a model trained mostly on GOES-16 still works on GOES-19.</li>
+</ul>
+
+<h3>8.7 Choosing the threshold without fooling ourselves</h3>
+<p>If we chose the best threshold on the validation data and then reported the F1 on that same data, the score
+would be a little too good (the threshold was fitted to those exact pixels). So we <b>cross-fit</b>: validation is
+split into odd months and even months. The threshold picked on odd months is used to score even months, and the
+other way round; the two halves are added up. The reported F1 never comes from the data its threshold was tuned on.
+For the final test, one threshold is chosen on all of validation and frozen.</p>
+
+<h3>8.8 Is a difference real, or luck? Bootstrap intervals</h3>
+<p>Validation has 393 passes. With other days, the scores would come out a bit different. To see how much, we
+<b>bootstrap</b>: draw the days again at random (some twice, some not at all), recompute "model F1 minus NOAA F1",
+and repeat 2,000 times. The middle 95% of those 2,000 differences is the <b>95% interval</b>.</p>
+<ul>
+<li>We resample whole <b>days</b>, not pixels: pixels of the same day share weather and fires, so treating them
+as independent would make us far too confident.</li>
+<li>How to read it: model v1's recipe vs NOAA on validation is <b>[+0.100, +0.252]</b>. The whole range is
+above 0, so the gain is very unlikely to be luck. An interval like [−0.050, +0.014] includes 0: no proven
+difference.</li>
+<li>Every "better than" claim in this project comes with such an interval (Efron &amp; Tibshirani 1993, <i>An
+Introduction to the Bootstrap</i>).</li>
+</ul>
+
+<h3>8.9 Validation vs test: the final exam stays locked</h3>
+<ul>
+<li>Every choice (inputs, settings, threshold, which model wins) is made on <b>validation</b> (Jan 2024 – Jun 2025).
+If we chose using the test, the test score would be flattered, like seeing the exam questions in advance.</li>
+<li>The <b>test</b> (Jul 2025 – Dec 2026, GOES-19, plus the Corrientes 2022 fire) is opened at most 3 times, each
+opening logged in <code>results/model_v2/test_openings.md</code>.</li>
+<li>Before opening it, these 7 pass/fail criteria (fixed on 2026-12-13, <code>research/12_stage2_plan.md</code>)
+are committed:
+<ol>
+<li>Beats NOAA overall (F1 difference, interval above 0).</li>
+<li>Beats NOAA by day (model v1 couldn't).</li>
+<li>At night: recall ≥ 0.30 with precision ≥ 0.50.</li>
+<li>Few false alarms: precision at most 0.05 below NOAA's, on whole images.</li>
+<li>Big fires (≥ 50 MW): found at least as often as by NOAA.</li>
+<li>Still beats NOAA on GOES-19 alone (the satellite in use today).</li>
+<li>Beats model v1's recipe trained on the same data (proves the new inputs help, not just the extra data).</li>
+</ol></li>
+</ul>
+
+<h3>8.10 The judge</h3>
+<p>After each round, a fresh AI agent that wrote none of the code reads it, looks for leaks and mistakes,
+recomputes at least one number, and scores the work from 1 to 5 on validity, leaks, scoring, test discipline,
+honesty and clarity. We stop when every score is at least 4, or after 3 rounds. Rules:
+<code>prompts/stage2_model_prompt.md</code>.</p>
 
 <h2>9. Results so far</h2>
 <ul>
 <li><b>Stage 1</b> (60 passes, 2026): hybrid model (NOAA by day, random forest at night). Test F1 0.30 vs NOAA
 0.17, all of the gain at night (<code>results/model_v1/README.md</code>).</li>
 <li><b>Stage 2.1</b>: 4 of 4 checks passed. <b>Stage 2.2</b> trial: 6 of 6 passed
-(<code>results/dataset_v2/README.md</code>).</li>
+(<code>results/dataset_v2/README.md</code>). <b>Stage 2.3</b>: 2,007 passes built.</li>
+<li><b>Stage 2.4</b>: baselines on validation (<code>results/baselines_v2/README.md</code>):</li>
 </ul>
+<table>
+<tr><th>Method</th><th>F1 all</th><th>F1 day</th><th>F1 night</th><th>Precision</th><th>Recall</th><th>Fires found</th></tr>
+<tr><td>NOAA, strict codes</td><td>0.38</td><td>0.47</td><td>0.23</td><td>0.90</td><td>0.24</td><td>12%</td></tr>
+<tr><td>NOAA, all codes</td><td>0.36</td><td><b>0.50</b></td><td>0.14</td><td>0.48</td><td>0.29</td><td>16%</td></tr>
+<tr><td>Threshold rule</td><td>0.12</td><td>0.14</td><td>0.09</td><td>0.18</td><td>0.09</td><td>3%</td></tr>
+<tr><td>Model v1 recipe (NOAA by day, forest at night)</td><td><b>0.56</b></td><td>0.47</td><td><b>0.67</b></td><td>0.80</td><td>0.43</td><td>21%</td></tr>
+</table>
+<p><b>The bar for model v2:</b> overall F1 above 0.56, and day F1 above 0.50 (no model has beaten NOAA by day yet).</p>
 <img src="../results/dataset_v2_trial/trial_example.png" alt="trial example">
 <p>Example pass: band 7 image (left); where VIIRS looked within ±5 min (middle, white); VIIRS fire pixels (right,
 red).</p>
 
 <h2>10. What is running now, and where</h2>
 <div class="note">
-<p>Right now (first build of dataset v2 only) two Python programs run in the background on the laptop as separate
-Windows processes. They don't need Claude Code to stay open. From step 2.7 on, this work moves to the Kaggle
-"data factory".</p>
-<ul>
-<li><code>pipeline/s2_2_cubes.py</code>: downloads the 2,024 cubes, 4 at a time, about 18 s per pass, roughly
-10 hours in total (started 2026-12-13 15:08). Progress: <code>C:\fires-data\stage2\run_cubes.log</code>. Files:
-<code>C:\fires-data\stage2\cubes\</code>.</li>
-<li><code>pipeline/s2_4_tables.py --follow</code>: turns each finished cube into a pixel table. Progress:
-<code>C:\fires-data\stage2\run_tables.log</code>. Files: <code>C:\fires-data\stage2\tables\</code>.</li>
-</ul>
-<p>Both can be stopped and restarted; finished passes are skipped. To see them: Task Manager → "python.exe".</p>
+<p><b>2026-12-14: step 2.5 round 1 on Kaggle</b> (notebook <code>fires-model-v2-runner</code>, about 3 hours).
+It trains B04 and E01–E07 (section 7.8) on 1,091 training passes and scores them on 393 validation passes. Nothing
+runs on the laptop. Results arrive in <code>results/model_v2/experiments.csv</code> and the round's notes in
+<code>results/model_v2/README.md</code>.</p>
+<p>To check it yourself: <code>uv run kaggle kernels status tomasschweizer09/fires-model-v2-runner</code>.</p>
 </div>
 
 <h2>11. How to repeat it by hand</h2>
