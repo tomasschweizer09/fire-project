@@ -23,7 +23,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.2 | Train/test split | Split by date; no fire in both sides | ✅ done, 7/7 checks |
 | 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ✅ done (to beat: NOAA F1 0.17, rule F1 0.06); 1 sanity check ❌, explained |
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
-| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 🟡 round 1: beats NOAA by day (0.57), level with v1 overall |
+| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 🟡 round 2: F1 0.70 vs v1 0.56 and NOAA 0.38 (validation); round 3 running |
 | 3 | Combine sources | to be set | ⬜ |
 | 4 | Deep learning | to be set | ⬜ |
 
@@ -46,6 +46,49 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-14 (evening): Stage 2.5 round 2, two models clearly beat model v1's recipe
+
+**What we did.**
+- Fixed what judge round 1 found:
+  - added the 50 km buffer around the Corrientes fire;
+  - thresholds are now searched on raw scores;
+  - every result row records the git commit and gives GOES-16 and GOES-19 scores separately;
+  - added intervals for day, night and big fires.
+- Ran 13 experiments on Kaggle (2 h 57 min).
+- Scored 40 validation images on every pixel to test the weighted-table shortcut with a trained model.
+- Judge round 2: `results/model_v2/judge/round_2.md`.
+
+**Why.** Plan step 2.5; judge round 1's list.
+
+**Checks (targets Q1–Q7 written before running, `results/model_v2/README.md`).**
+
+| Check | Result | Target |
+|---|---|---|
+| ❌ Q1 Tables vs every pixel, trained model | precision +0.023 too high (recall exact) | ≤ 0.02 |
+| ✅ Q2 Training noise measured | LightGBM (old setup) 0.48–0.58; forest 0.564–0.570 | reported |
+| ✅ Q3 Beats model v1's recipe overall | E12 +0.139 [+0.117, +0.164]; R05 +0.126 [+0.101, +0.153] | interval above 0 |
+| ✅ Q4 Beats NOAA by day | E12 day F1 0.648 vs 0.504 | interval above 0 |
+| ✅ Q5 Night not worse | E12 0.778, R05 0.754 vs 0.684 | ≥ B04 − 0.02 |
+| ✅ Q6 Big fires | 91–92% found vs NOAA 76% | not worse |
+| ✅ Q7 GOES-19 | E12 0.43 vs NOAA strict ~0.15 | ≥ NOAA strict |
+
+**In plain words.** Two models now beat everything before them by a wide margin: a random forest with the new
+inputs (R05, F1 0.69) and a LightGBM that gives the millions of non-fire pixels less weight (E12, F1 0.70). Round
+1's LightGBM was unstable for a technical reason the judge found (some tree leaves had absurd values), and the
+re-weighting fixes it. Two problems remain:
+- **Precision:** both models raise more false alarms than NOAA strict (precision 0.77–0.79 vs 0.90), so test
+  criterion 4 would fail at their best-F1 threshold.
+- **GOES-19:** on GOES-19 images every method scores much lower than on GOES-16.
+
+**Judge round 2:** every score 4 or 5, numbers recomputed and matching. Round 3 (the last) chooses between E12 and
+R05 with seeds, then scores the winner on every pixel and freezes the threshold before the test.
+
+**Your call.** The threshold rule for round 3 favours **fewer false alarms** (precision at most 0.04 below NOAA's)
+over the best F1, so that test criterion 4 can pass. If you'd rather maximise F1 and accept failing criterion 4,
+say so **before the test is opened**. Otherwise nothing needed.
 
 ---
 
