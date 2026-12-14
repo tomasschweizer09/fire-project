@@ -1,0 +1,37 @@
+{
+ "passes": {
+  "corrientes": {
+   "selected": 24,
+   "with_table": 24,
+   "first": "2022-01-07 17:22:00",
+   "last": "2022-02-28 18:39:00"
+  },
+  "test": {
+   "selected": 500,
+   "with_table": 498,
+   "first": "2025-07-17 05:38:00",
+   "last": "2026-11-28 06:33:00"
+  },
+  "train": {
+   "selected": 1100,
+   "with_table": 1092,
+   "first": "2019-04-02 17:28:00",
+   "last": "2023-12-29 05:26:00"
+  },
+  "val": {
+   "selected": 400,
+   "with_table": 393,
+   "first": "2024-01-15 04:19:00",
+   "last": "2025-06-30 19:41:00"
+  }
+ },
+ "S1_gap_days": {
+  "train-val": 16.95,
+  "val-test": 16.41,
+  "train-test": 566.01
+ },
+ "S1_pass": true,
+ "S2_train_passes_in_mask_window": 31,
+ "S2_rows_inside_box": 0,
+ "S2_pass": true
+}

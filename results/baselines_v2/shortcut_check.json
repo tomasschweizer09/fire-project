@@ -1,0 +1,41 @@
+{
+ "passes": [
+  "SNPP_20250105T0533",
+  "N20_20250514T1943",
+  "N20_20250622T1732",
+  "SNPP_20250616T0455",
+  "N20_20250505T1911",
+  "N20_20240512T0520",
+  "SNPP_20241013T1912",
+  "N20_20240503T0448"
+ ],
+ "results": {
+  "noaa_strict": {
+   "exact_precision": 0.9688,
+   "table_precision": 0.9688,
+   "exact_recall": 0.1038,
+   "table_recall": 0.1038,
+   "exact_alarms": 32,
+   "table_alarms_weighted": 32.0,
+   "pass": true
+  },
+  "noaa_all": {
+   "exact_precision": 0.3492,
+   "table_precision": 0.3492,
+   "exact_recall": 0.1442,
+   "table_recall": 0.1442,
+   "exact_alarms": 126,
+   "table_alarms_weighted": 126.0,
+   "pass": true
+  },
+  "rule_d_anom": {
+   "exact_precision": 0.0073,
+   "table_precision": 0.0073,
+   "exact_recall": 0.1462,
+   "table_recall": 0.1462,
+   "exact_alarms": 9169,
+   "table_alarms_weighted": 9169.0,
+   "pass": true
+  }
+ }
+}

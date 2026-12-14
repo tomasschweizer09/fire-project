@@ -23,7 +23,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.2 | Train/test split | Split by date; no fire in both sides | ✅ done, 7/7 checks |
 | 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ✅ done (to beat: NOAA F1 0.17, rule F1 0.06); 1 sanity check ❌, explained |
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
-| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle |
+| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day) |
 | 3 | Combine sources | to be set | ⬜ |
 | 4 | Deep learning | to be set | ⬜ |
 
@@ -46,6 +46,51 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-14 (midday): Stage 2.4, split checks and baselines v2 (first run on Kaggle)
+
+**What we did.**
+- **First real run on Kaggle.** The account is no longer blocked. The notebook downloaded the code from GitHub, read the 2,007 tables from the private dataset and scored four baselines on the validation passes in 47 minutes. The laptop only started it and fetched the results.
+- **Split checks** on the laptop: are training, validation and test far enough apart in time? Is the Corrientes fire kept out of training?
+- **Shortcut check:** the tables keep only a sample of each image's pixels, each with a weight. We scored 8 full validation images pixel by pixel and compared with the tables.
+
+**Why.** Plan step 2.4 (`research/12_stage2_plan.md`); rules 3 and 8 of `prompts/stage2_model_prompt.md`.
+
+**Checks (targets written in `results/baselines_v2/README.md` before running).**
+
+| Check | Result | Target |
+|---|---|---|
+| ✅ S1 No fire on two sides | smallest gap between splits 16.4 days | ≥ 14 days |
+| ✅ S2 Corrientes kept out of training | 0 training rows in the box | 0 |
+| ✅ S3 Test untouched | only train and validation loaded | 0 test passes |
+| ✅ S4 Tables score like whole images | difference 0.000 on 8 passes | ≤ 0.02 |
+| ✅ B All four baselines scored | B01–B04 | all four |
+
+**Results on validation** (F1 combines precision and recall; 1.0 = perfect):
+
+| | F1 all | F1 day | F1 night | Fires found |
+|---|---|---|---|---|
+| NOAA, strict codes | 0.38 | 0.47 | 0.23 | 12% |
+| NOAA, all codes | 0.36 | **0.50** | 0.14 | 16% |
+| Threshold rule | 0.12 | 0.14 | 0.09 | 3% |
+| Model v1 recipe (NOAA by day, forest at night) | **0.56** | 0.47 | **0.67** | 21% |
+
+In plain words: with much more data, model v1's recipe now clearly beats NOAA at night (0.67 vs 0.23), so it wins overall. **By day nobody beats NOAA yet**, which is the main job of model v2. The bar for step 2.5: overall F1 above 0.56 and day F1 above 0.50.
+
+**What went wrong and got fixed.**
+- PowerShell saved `kaggle/job.json` with an invisible marker at the start (a "BOM"), which Python refuses. Caught before the run did anything; rewritten and restarted.
+- The shortcut-check script used a pandas operation that newer pandas no longer allows. One-line fix.
+- One training pass (SNPP_20231207T1942) has an empty table: GOES and VIIRS looked too far apart in time. Harmless; it's the only one.
+
+**Note.** The shortcut check matched exactly because all alarms of these simple methods fall on pixels the tables always keep. It gets a harder test in step 2.5 with a trained model.
+
+**Look at this.** `results/baselines_v2/README.md` (full table with precision, recall and big fires).
+
+**Your call.** None.
+
+**Next.** Step 2.5: model v2, run as in Stage 1 (rules-first prompt, experiments on Kaggle, fresh judge each round).
 
 ---
 

@@ -51,7 +51,7 @@ def main():
     thr = {"noaa_strict": 0.5, "noaa_all": 0.5, "rule_d_anom": a.rule_thr, "model": a.thr}
 
     S = pd.read_csv(RESULTS / "dataset_v2" / "passes_selected.csv")
-    S = S[(S.split == "val") & [(S2 / "tables" / f"{p}.parquet").exists() for p in S.pass_id]].head(a.n)
+    S = S[(S.split == "val") & np.array([(S2 / "tables" / f"{p}.parquet").exists() for p in S.pass_id])].head(a.n)
     P = pd.read_parquet(S2 / "passes.parquet").set_index("pass_id")
     gz = np.load(S2 / "grid.npz")
     keep = np.load(S2 / "keep_mask.npz")["keep"]

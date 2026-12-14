@@ -1,0 +1,14 @@
+[{"stream_name":"stderr","time":1.8300054590000001,"data":"Cloning into '/kaggle/working/repo'...\n"}
+,{"stream_name":"stdout","time":4.051723492,"data":"dataset at /kaggle/input/fires-tables-v2 tables: 2007\n"}
+,{"stream_name":"stdout","time":138.763942504,"data":"loaded train 10,774,207 rows / 1091 passes, val 5,757,991 rows / 393 passes, fire px train 415622, val 88794 (125.0 s)\n"}
+,{"stream_name":"stdout","time":503.535019463,"data":"B01 NOAA FDC, strict codes (10/11/30/31): F1 all 0.3802 day 0.4661 night 0.2292 P 0.8963 R 0.2413 fires 0.1167 vs NOAA strict [+0.000, +0.000] (352.9 s)\n"}
+,{"stream_name":"stdout","time":856.365341201,"data":"B02 NOAA FDC, all fire codes (10-15, 30-35): F1 all 0.3635 day 0.5042 night 0.1366 P 0.484 R 0.2911 fires 0.1573 vs NOAA strict [-0.050, +0.014] (352.8 s)\n"}
+,{"stream_name":"stdout","time":1331.020222333,"data":"B03 Threshold rule on d_anom: F1 all 0.1224 day 0.1377 night 0.0904 P 0.1813 R 0.0924 fires 0.0298 vs NOAA strict [-0.288, -0.220] (474.6 s)\n"}
+,{"stream_name":"stdout","time":2836.832614459,"data":"B04 Model v1 recipe: random forest on base features, NOAA strict by day: F1 all 0.5597 day 0.4661 night 0.665 P 0.8006 R 0.4303 fires 0.2145 vs NOAA strict [+0.100, +0.252] (1505.8 s)\n"}
+,{"stream_name":"stderr","time":2841.802575328,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2841.802617358,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2842.456048044,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2842.456088851,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2843.796548169,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2845.813767172,"data":"[NbConvertApp] Writing 280595 bytes to __results__.html\n"}
+]
