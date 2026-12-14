@@ -134,3 +134,28 @@ Answers judge round 1 (`judge/round_1.md`). Code changes first, then experiments
 **How the final model is chosen** (fixed now): among the models that pass Q3–Q6, the highest F1 all; if two are
 within the seed spread of each other, the simpler one (one model before a hybrid). If none passes, round 3 is
 planned from what round 2 shows, and the test is not opened yet.
+
+### Round 2 results
+
+**Q1, shortcut check with a trained model ❌ (just over the limit)**: `shortcut_check_E05_r1.json`, 40 validation
+passes, E05 from round 1 at its validation threshold, laptop, 22 min.
+
+| Method | Precision, every pixel | Precision, tables | Recall, every pixel | Recall, tables |
+|---|---|---|---|---|
+| NOAA strict | 0.896 | 0.896 | 0.123 | 0.123 |
+| NOAA all codes | 0.320 | 0.320 | 0.171 | 0.171 |
+| Threshold rule | 0.069 | 0.069 | 0.043 | 0.043 |
+| **E05** | **0.276** | **0.299** (+0.023) | 0.388 | 0.388 |
+
+Recall is exact. For a trained model, the tables over-estimate precision by 0.023 on these passes (5,735 alarms
+counted instead of 6,203), just above the 0.02 target. The weights are unbiased on average, but the model's
+false alarms fall on sampled pixels that each stand for up to 250 pixels, so the count is noisy (judge round 1,
+issue 1). The simple methods are exact because their alarms only fall on pixels the tables keep with certainty.
+
+What we do about it:
+- Validation numbers of trained models stay useful for **comparing** models (same tables for all), but their
+  precision carries extra noise of a few hundredths.
+- **The final model's test score is computed on every pixel of every test image**, from the cubes, not from the
+  tables. The plan already asks for whole images. About 33 s per pass on the laptop, so ~4.5 h for 500 passes.
+- The final threshold is checked the same way on validation before the test (score every pixel of the
+  validation images for the chosen model).

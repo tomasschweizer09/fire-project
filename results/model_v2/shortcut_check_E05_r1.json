@@ -1,0 +1,82 @@
+{
+ "passes": [
+  "SNPP_20250105T0533",
+  "N20_20250514T1943",
+  "N20_20250622T1732",
+  "SNPP_20250616T0455",
+  "N20_20250505T1911",
+  "N20_20240512T0520",
+  "SNPP_20241013T1912",
+  "N20_20240503T0448",
+  "N20_20240324T0557",
+  "N20_20250322T1936",
+  "N20_20250414T0458",
+  "N20_20250108T1725",
+  "SNPP_20250630T1938",
+  "SNPP_20240221T0513",
+  "SNPP_20241213T1653",
+  "N20_20250128T1749",
+  "N20_20240702T0421",
+  "SNPP_20240226T0519",
+  "N20_20240722T1712",
+  "N20_20241003T1923",
+  "N20_20240325T0358",
+  "SNPP_20240211T1727",
+  "N20_20250322T0350",
+  "N20_20240825T0408",
+  "SNPP_20250326T1938",
+  "N20_20250510T1917",
+  "N20_20250208T0337",
+  "N20_20250122T1942",
+  "N20_20240927T1936",
+  "SNPP_20240324T1920",
+  "SNPP_20250331T0357",
+  "N20_20241029T1755",
+  "N20_20240616T1829",
+  "SNPP_20250408T1714",
+  "N20_20240127T1936",
+  "SNPP_20240430T0519",
+  "N20_20240520T0611",
+  "N20_20250410T0433",
+  "N20_20250604T0402",
+  "SNPP_20241213T0604"
+ ],
+ "results": {
+  "noaa_strict": {
+   "exact_precision": 0.896,
+   "table_precision": 0.896,
+   "exact_recall": 0.1228,
+   "table_recall": 0.1228,
+   "exact_alarms": 404,
+   "table_alarms_weighted": 404.0,
+   "pass": true
+  },
+  "noaa_all": {
+   "exact_precision": 0.3203,
+   "table_precision": 0.3203,
+   "exact_recall": 0.1709,
+   "table_recall": 0.1709,
+   "exact_alarms": 1745,
+   "table_alarms_weighted": 1745.0,
+   "pass": true
+  },
+  "rule_d_anom": {
+   "exact_precision": 0.0686,
+   "table_precision": 0.0686,
+   "exact_recall": 0.0426,
+   "table_recall": 0.0426,
+   "exact_alarms": 1575,
+   "table_alarms_weighted": 1575.0,
+   "pass": true
+  },
+  "model": {
+   "exact_precision": 0.2762,
+   "table_precision": 0.2987,
+   "exact_recall": 0.3877,
+   "table_recall": 0.3877,
+   "exact_alarms": 6203,
+   "table_alarms_weighted": 5735.0,
+   "pass": false
+  }
+ }
+}
