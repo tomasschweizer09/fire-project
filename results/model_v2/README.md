@@ -317,3 +317,15 @@ What it says:
 
 **More data available**: the catalogue has 12,406 eligible passes (≥ 30% of Argentina seen) in the training years;
 we use 1,100 (9%). A learning curve (`pipeline/s2_5_learning_curve.py`, laptop) measures whether more would help.
+
+**Learning curve** (`learning_curve.csv`, laptop, E12's recipe, 2 random draws of training passes per share):
+
+| Training passes | F1 all (draws) | F1 day | F1 night | Big fires |
+|---|---|---|---|---|
+| 1/8 (136) | 0.646 (0.632, 0.659) | 0.589 | 0.720 | 88% |
+| 1/4 (273) | 0.644 (0.638, 0.649) | 0.595 | 0.711 | 89% |
+| 1/2 (546) | 0.660 (0.658, 0.662) | 0.627 | 0.704 | 90% |
+| all (1,092; E12 round 2, one run) | 0.702 | 0.648 | 0.778 | 92% |
+
+Day F1 rises with every doubling; night is flat up to 1/2 and jumps at full size (one run only; round 3a's
+seeds will show how much is noise). Read with round 3a before deciding on more data.
