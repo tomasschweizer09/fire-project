@@ -29,12 +29,14 @@ def selected():
     return pd.read_csv(SEL, parse_dates=["t_med"])
 
 
-def load(split, features, max_passes=None, rest_frac=1.0, seed=0):
+def load(split, features, max_passes=None, rest_frac=1.0, seed=0, only=None):
     """Concatenate the tables of one split (only passes whose table exists). Applies the Corrientes rules.
     rest_frac < 1 (training only): keep each row that isn't near a fire / NOAA alarm with this chance and divide
-    its weight by it (still unbiased, less memory)."""
+    its weight by it (still unbiased, less memory). only: optional list of pass ids to keep."""
     S = selected()
     S = S[S.split == split]
+    if only is not None:
+        S = S[S.pass_id.isin(set(only))]
     paths = [(r.pass_id, S2 / "tables" / f"{r.pass_id}.parquet", r.t_med, r.goes) for r in S.itertuples()]
     paths = [p for p in paths if p[1].exists()][:max_passes]
     cols = list(dict.fromkeys(META + list(features)))

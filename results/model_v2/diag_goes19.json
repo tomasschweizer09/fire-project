@@ -1,0 +1,359 @@
+{
+ "threshold": 2.4793627355986794,
+ "periods": {
+  "G16 Apr-Jun 2024": {
+   "passes": 69,
+   "night_passes": 33,
+   "E12": {
+    "all": {
+     "f1": 0.694,
+     "precision": 0.859,
+     "recall": 0.582,
+     "fire_recall": 0.446
+    },
+    "day": {
+     "f1": 0.672,
+     "precision": 0.873,
+     "recall": 0.546,
+     "fire_recall": 0.42
+    },
+    "night": {
+     "f1": 0.731,
+     "precision": 0.839,
+     "recall": 0.648,
+     "fire_recall": 0.499
+    }
+   },
+   "NOAA strict": {
+    "all": {
+     "f1": 0.314,
+     "precision": 0.981,
+     "recall": 0.187,
+     "fire_recall": 0.107
+    },
+    "day": {
+     "f1": 0.362,
+     "precision": 0.981,
+     "recall": 0.222,
+     "fire_recall": 0.124
+    },
+    "night": {
+     "f1": 0.216,
+     "precision": 0.985,
+     "recall": 0.121,
+     "fire_recall": 0.073
+    }
+   },
+   "fire_px": 10754,
+   "fires_per_pass": 90.6,
+   "frp_fire_px_median_p90": [
+    6.4,
+    48.7
+   ],
+   "day_background": {
+    "d_anom": [
+     0.0,
+     7.87,
+     16.43
+    ],
+    "t7_anom": [
+     0.0,
+     4.86,
+     10.11
+    ],
+    "t7_sd": [
+     1.48,
+     11.02,
+     17.92
+    ],
+    "t14": [
+     289.04,
+     313.48,
+     319.52
+    ],
+    "split": [
+     2.14,
+     6.58,
+     10.04
+    ]
+   },
+   "day_fire_px": {
+    "n": 6988,
+    "d_anom_median": 2.41,
+    "frp_median": 8.5
+   },
+   "day_fire_px_10_50MW_d_anom_median": 4.38,
+   "day_fire_px_10_50MW_n": 2270,
+   "night_background": {
+    "d_anom": [
+     0.0,
+     2.87,
+     6.17
+    ],
+    "t7_anom": [
+     0.0,
+     4.45,
+     8.7
+    ],
+    "t7_sd": [
+     1.14,
+     9.23,
+     17.7
+    ],
+    "t14": [
+     278.7,
+     294.71,
+     296.54
+    ],
+    "split": [
+     1.03,
+     4.39,
+     6.11
+    ]
+   },
+   "night_fire_px": {
+    "n": 3766,
+    "d_anom_median": 1.69,
+    "frp_median": 3.2
+   },
+   "night_fire_px_10_50MW_d_anom_median": 6.95,
+   "night_fire_px_10_50MW_n": 661
+  },
+  "G16 other months": {
+   "passes": 263,
+   "night_passes": 125,
+   "E12": {
+    "all": {
+     "f1": 0.713,
+     "precision": 0.759,
+     "recall": 0.672,
+     "fire_recall": 0.418
+    },
+    "day": {
+     "f1": 0.656,
+     "precision": 0.72,
+     "recall": 0.602,
+     "fire_recall": 0.378
+    },
+    "night": {
+     "f1": 0.789,
+     "precision": 0.806,
+     "recall": 0.772,
+     "fire_recall": 0.494
+    }
+   },
+   "NOAA strict": {
+    "all": {
+     "f1": 0.398,
+     "precision": 0.887,
+     "recall": 0.256,
+     "fire_recall": 0.125
+    },
+    "day": {
+     "f1": 0.493,
+     "precision": 0.881,
+     "recall": 0.342,
+     "fire_recall": 0.153
+    },
+    "night": {
+     "f1": 0.235,
+     "precision": 0.944,
+     "recall": 0.134,
+     "fire_recall": 0.071
+    }
+   },
+   "fire_px": 75193,
+   "fires_per_pass": 104.7,
+   "frp_fire_px_median_p90": [
+    8.7,
+    66.3
+   ],
+   "day_background": {
+    "d_anom": [
+     0.0,
+     9.18,
+     17.55
+    ],
+    "t7_anom": [
+     0.0,
+     7.07,
+     14.48
+    ],
+    "t7_sd": [
+     2.06,
+     16.12,
+     21.58
+    ],
+    "t14": [
+     292.03,
+     321.18,
+     327.11
+    ],
+    "split": [
+     3.14,
+     7.16,
+     8.35
+    ]
+   },
+   "day_fire_px": {
+    "n": 44120,
+    "d_anom_median": 3.31,
+    "frp_median": 12.0
+   },
+   "day_fire_px_10_50MW_d_anom_median": 4.51,
+   "day_fire_px_10_50MW_n": 16537,
+   "night_background": {
+    "d_anom": [
+     0.0,
+     3.5,
+     7.0
+    ],
+    "t7_anom": [
+     0.0,
+     5.4,
+     10.02
+    ],
+    "t7_sd": [
+     1.45,
+     11.13,
+     19.98
+    ],
+    "t14": [
+     279.67,
+     295.43,
+     298.04
+    ],
+    "split": [
+     1.39,
+     4.87,
+     6.27
+    ]
+   },
+   "night_fire_px": {
+    "n": 31073,
+    "d_anom_median": 2.52,
+    "frp_median": 4.9
+   },
+   "night_fire_px_10_50MW_d_anom_median": 6.35,
+   "night_fire_px_10_50MW_n": 8235
+  },
+  "G19 Apr-Jun 2025": {
+   "passes": 61,
+   "night_passes": 29,
+   "E12": {
+    "all": {
+     "f1": 0.432,
+     "precision": 0.538,
+     "recall": 0.361,
+     "fire_recall": 0.311
+    },
+    "day": {
+     "f1": 0.423,
+     "precision": 0.527,
+     "recall": 0.353,
+     "fire_recall": 0.307
+    },
+    "night": {
+     "f1": 0.455,
+     "precision": 0.566,
+     "recall": 0.381,
+     "fire_recall": 0.32
+    }
+   },
+   "NOAA strict": {
+    "all": {
+     "f1": 0.101,
+     "precision": 0.95,
+     "recall": 0.053,
+     "fire_recall": 0.044
+    },
+    "day": {
+     "f1": 0.125,
+     "precision": 0.946,
+     "recall": 0.067,
+     "fire_recall": 0.057
+    },
+    "night": {
+     "f1": 0.04,
+     "precision": 1.0,
+     "recall": 0.02,
+     "fire_recall": 0.012
+    }
+   },
+   "fire_px": 2847,
+   "fires_per_pass": 37.4,
+   "frp_fire_px_median_p90": [
+    4.5,
+    23.7
+   ],
+   "day_background": {
+    "d_anom": [
+     0.0,
+     7.0,
+     14.27
+    ],
+    "t7_anom": [
+     0.0,
+     4.97,
+     10.15
+    ],
+    "t7_sd": [
+     1.49,
+     11.53,
+     19.29
+    ],
+    "t14": [
+     286.5,
+     311.85,
+     319.06
+    ],
+    "split": [
+     1.81,
+     5.54,
+     9.01
+    ]
+   },
+   "day_fire_px": {
+    "n": 2015,
+    "d_anom_median": 1.63,
+    "frp_median": 6.3
+   },
+   "day_fire_px_10_50MW_d_anom_median": 3.58,
+   "day_fire_px_10_50MW_n": 568,
+   "night_background": {
+    "d_anom": [
+     0.0,
+     3.1,
+     6.46
+    ],
+    "t7_anom": [
+     0.0,
+     4.8,
+     9.36
+    ],
+    "t7_sd": [
+     1.27,
+     9.68,
+     17.69
+    ],
+    "t14": [
+     277.75,
+     292.0,
+     294.19
+    ],
+    "split": [
+     0.89,
+     4.35,
+     5.98
+    ]
+   },
+   "night_fire_px": {
+    "n": 832,
+    "d_anom_median": 0.69,
+    "frp_median": 1.5
+   },
+   "night_fire_px_10_50MW_d_anom_median": 6.37,
+   "night_fire_px_10_50MW_n": 59
+  }
+ }
+}

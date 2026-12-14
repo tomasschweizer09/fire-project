@@ -288,3 +288,32 @@ each image from the cubes; refuses the test split until `test_plan.md` and a log
 E05 on the same 40 validation passes as Q1 gives exactly the every-pixel numbers of `s2_4_check_shortcut.py`
 (precision 0.2762, recall 0.3877, 6,203 alarms; NOAA strict and all codes identical too). Speed: ~25 s per pass,
 2 in parallel on the laptop.
+
+### Extra checks while 3a runs (validation only; owner asked 2026-12-14: "use this computer to decide better; get more data if needed")
+
+**GOES-19 diagnostic** (`pipeline/s2_5_diag_goes19.py`, `diag_goes19.json`). Same months on both satellites to
+separate season from satellite. E12 from round 2 at its validation threshold.
+
+| | Passes | Fires per pass | VIIRS fire power, median / 90th pct (MW) | E12 F1 | E12 precision | E12 recall | NOAA strict F1 | NOAA strict recall |
+|---|---|---|---|---|---|---|---|---|
+| GOES-16, Apr–Jun 2024 | 69 | 91 | 6.4 / 48.7 | 0.694 | 0.859 | 0.582 | 0.314 | 0.187 |
+| GOES-16, other months | 263 | 105 | 8.7 / 66.3 | 0.713 | 0.759 | 0.672 | 0.398 | 0.256 |
+| GOES-19, Apr–Jun 2025 | 61 | **37** | **4.5 / 23.7** | **0.432** | 0.538 | 0.361 | 0.101 | 0.053 |
+
+Background (non-fire pixels, same months), 99th percentile, G16 2024 vs G19 2025: d_anom day 7.9 vs 7.0 K, night
+2.9 vs 3.1 K; t7_anom day 4.9 vs 5.0, night 4.5 vs 4.8; t7_sd similar. Fire pixels of the same strength (VIIRS
+10–50 MW): d_anom median day 4.4 vs 3.6 K (n 2,270 vs 568), night 7.0 vs 6.4 K (n 661 vs 59).
+
+What it says:
+- **It's not the season**: the same months on GOES-16 (2024) scored 0.69.
+- **Mostly it's the fires**: autumn 2025 had far fewer and weaker fires than autumn 2024 (37 vs 91 per pass,
+  90th-percentile power 24 vs 49 MW). Weak fires are harder for any GOES method, and with fewer real fires the
+  same number of false alarms means lower precision. **NOAA collapses just as much** (recall 0.19 → 0.05), and
+  NOAA was never trained on GOES-16, so this is not our model memorising GOES-16.
+- **A small instrument / viewing difference is possible**: the background looks the same, but fires of the same
+  power stand out ~0.8 K less by day on GOES-19 (night ~0.6 K, few pixels). Small next to the effect of fire size.
+- For the test (Jul 2025–Dec 2026, GOES-19, includes fire seasons) this suggests scores between the two rows.
+  Relative to NOAA, E12's lead on GOES-19 is larger, not smaller (F1 0.43 vs 0.10).
+
+**More data available**: the catalogue has 12,406 eligible passes (≥ 30% of Argentina seen) in the training years;
+we use 1,100 (9%). A learning curve (`pipeline/s2_5_learning_curve.py`, laptop) measures whether more would help.
