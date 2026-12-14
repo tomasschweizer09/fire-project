@@ -99,17 +99,51 @@ class Scorer:
         return best
 
 
+def per_pass_counts(sc, t, part="all"):
+    """The counts of Scorer.counts(t)[part], kept apart for each pass: {name: array over sc.pass_names}.
+    Every count is a sum over passes, so counts(t, pw)[part][name] == (pw * per_pass[name]).sum()."""
+    n_pass = len(sc.pass_names)
+    out = {}
+    for j in range(n_pass):
+        pw = np.zeros(n_pass)
+        pw[j] = 1.0
+        for k, v in sc.counts(t, pw)[part].items():
+            out.setdefault(k, np.zeros(n_pass))[j] = v
+    return out
+
+
+def _per_pass_fast(sc, t, part):
+    """Same as per_pass_counts, in one pass over the rows (np.bincount)."""
+    n = len(sc.pass_names)
+    cday = sc.cl.day.values.astype(bool)
+    m_rows = {"all": np.ones(len(sc.s), bool), "day": sc.day, "night": ~sc.day}[part]
+    m_fire = {"all": np.ones(len(sc.fire_pass), bool), "day": sc.fire_day, "night": ~sc.fire_day}[part]
+    m_cl = {"all": np.ones(len(cday), bool), "day": cday, "night": ~cday}[part]
+    a = (sc.s > t) & m_rows
+    pc, fp, cp = sc.pass_codes, sc.fire_pass[m_fire], sc.cl.pcode.values[m_cl]
+    found = sc.fire_nmax[m_fire] > t
+    cfound = sc.cl.nmax.values[m_cl] > t
+    big = sc.cl.frp.values[m_cl] >= 50
+    b = lambda codes, w: np.bincount(codes, weights=w.astype(float), minlength=n)  # noqa: E731
+    return {"alarms": b(pc, sc.w * a), "tp": b(pc, sc.w * (a & sc.near)),
+            "fire": b(fp, np.ones(len(fp))), "found": b(fp, found),
+            "fires": b(cp, np.ones(len(cp))), "fires_found": b(cp, cfound),
+            "big": b(cp, big), "big_found": b(cp, big & cfound)}
+
+
 def bootstrap_diff(sa, ta, sb, tb, day_of_pass, n=2000, seed=0, part="all", metric="f1"):
     """95% interval of metric(A) - metric(B), resampling whole days (all passes of a day together).
-    sa, sb: Scorers on the same table; day_of_pass: array of day labels aligned with sa.pass_names."""
+    sa, sb: Scorers on the same table; day_of_pass: array of day labels aligned with sa.pass_names.
+    Counts are summed per pass once; each draw then only reweights the passes (same result as rescoring)."""
     rng = np.random.default_rng(seed)
     days, inv = np.unique(day_of_pass, return_inverse=True)
+    ca, cb = _per_pass_fast(sa, ta, part), _per_pass_fast(sb, tb, part)
     diffs = []
     for _ in range(n):
         k = np.bincount(rng.integers(0, len(days), len(days)), minlength=len(days)).astype(float)
         pw = k[inv]
-        a = Scorer.metrics(sa.counts(ta, pw)[part])[metric]
-        b = Scorer.metrics(sb.counts(tb, pw)[part])[metric]
+        a = Scorer.metrics({key: float(pw @ v) for key, v in ca.items()})[metric]
+        b = Scorer.metrics({key: float(pw @ v) for key, v in cb.items()})[metric]
         diffs.append(a - b)
     d = np.array(diffs)
     return float(np.nanpercentile(d, 2.5)), float(np.nanpercentile(d, 97.5))

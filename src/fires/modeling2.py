@@ -58,22 +58,40 @@ def load(split, features, max_passes=None, rest_frac=1.0, seed=0):
     return df
 
 
-def honest_val(df, s, part="all", fixed=None):
+def honest_val(df, s, part="all", fixed=None, day_night=False, scorers=None):
     """Cross-fitted threshold score on validation (see module doc).
     Returns (metrics, threshold tuned on all validation, Scorer of the cross-fitted yes/no alarms).
     The returned Scorer scores the alarms each half got from the *other* half's threshold; use it with t = 0.5 for
     bootstraps, so intervals and the reported F1 come from the same alarms.
-    fixed: use this threshold instead of tuning (yes/no methods such as NOAA's product)."""
+    fixed: use this threshold instead of tuning (yes/no methods such as NOAA's product).
+    day_night: two thresholds, one tuned on day F1 for day rows, one on night F1 for night rows (each half again
+    tuned on the other half). The threshold returned is then a dict {"day": t, "night": t}.
+    scorers: optional precomputed (Scorer half True, Scorer half False, Scorer all) for the same s (saves time)."""
     s = np.asarray(s, "float64")
     month = pd.to_datetime(df.t_med).dt.month.values
     half = (month % 2).astype(bool)
+    day = df.day.values.astype(bool)
+    if scorers is None and fixed is None:
+        scorers = (Scorer(df[half], s[half]), Scorer(df[~half], s[~half]), Scorer(df, s))
     alarm = np.zeros(len(df))
-    for h in (True, False):
-        t = fixed if fixed is not None else Scorer(df[half == h], s[half == h]).best_threshold(part)[0]
-        alarm[half != h] = s[half != h] > t
+    for h, sc_h in ((True, scorers[0] if scorers else None), (False, scorers[1] if scorers else None)):
+        other = half != h
+        if fixed is not None:
+            alarm[other] = s[other] > fixed
+        elif day_night:
+            for p, m in (("day", day), ("night", ~day)):
+                t = sc_h.best_threshold(p)[0]
+                alarm[other & m] = s[other & m] > t
+        else:
+            alarm[other] = s[other] > sc_h.best_threshold(part)[0]
     sc = Scorer(df, alarm)
-    t_all = fixed if fixed is not None else Scorer(df, s).best_threshold(part)[0]
-    return sc.score(0.5), t_all, sc
+    if fixed is not None:
+        t_all = fixed
+    elif day_night:
+        t_all = {p: scorers[2].best_threshold(p)[0] for p in ("day", "night")}
+    else:
+        t_all = scorers[2].best_threshold(part)[0]
+    return sc.score(0.5), t_all, sc, scorers
 
 
 def lgb_train(tr, features, params=None, neg_weight=1.0, seed=0):
