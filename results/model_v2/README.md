@@ -159,3 +159,58 @@ What we do about it:
   tables. The plan already asks for whole images. About 33 s per pass on the laptop, so ~4.5 h for 500 passes.
 - The final threshold is checked the same way on validation before the test (score every pixel of the
   validation images for the chosen model).
+
+**Kaggle run** (2026-12-14, 2 h 57 min of run time, commit `44f293f`; log `kaggle_run_r2.log`). Validation, cross-fitted
+thresholds, 2,000 bootstrap draws over days. All rows (incl. `dn`) in `experiments.csv`, run `r2`.
+
+| | F1 all | F1 day | F1 night | Precision | Recall | Big fires found | F1 on GOES-19 passes | vs B04 (F1 all) | day vs NOAA all codes |
+|---|---|---|---|---|---|---|---|---|---|
+| B04 model v1 recipe | 0.564 | 0.466 | 0.684 | 0.886 | 0.413 | 68% | 0.197 | — | [−0.050, −0.025] |
+| B04s1 (seed 1) | 0.570 | 0.466 | 0.690 | 0.845 | 0.430 | 68% | 0.201 | [−0.007, +0.019] | [−0.050, −0.025] |
+| E05 LightGBM, new inputs | 0.557 | 0.533 | 0.586 | 0.548 | 0.566 | 87% | 0.191 | [−0.037, +0.026] | [+0.000, +0.058] |
+| E05s1 (seed 1) | 0.484 | 0.474 | 0.496 | 0.454 | 0.517 | 85% | 0.224 | [−0.122, −0.034] | [−0.071, +0.012] |
+| E05s2 (seed 2) | 0.580 | 0.535 | 0.642 | 0.611 | 0.552 | 86% | 0.318 | [−0.009, +0.045] | [+0.002, +0.063] |
+| **R05 forest, new inputs** | **0.689** | 0.642 | 0.754 | **0.791** | 0.611 | 91% | 0.343 | **[+0.101, +0.153]** | **[+0.111, +0.166]** |
+| E08 no fire neighbours in training | 0.607 | 0.576 | 0.649 | 0.570 | 0.649 | 90% | 0.306 | [+0.011, +0.077] | [+0.038, +0.102] |
+| E09 LightGBM on the forest's 1.5 M rows | 0.455 | 0.409 | 0.524 | 0.383 | 0.561 | 85% | 0.162 | [−0.141, −0.071] | [−0.128, −0.059] |
+| E10 LightGBM more regularised | 0.669 | 0.611 | 0.755 | 0.708 | 0.634 | 91% | 0.354 | [+0.080, +0.132] | [+0.077, +0.135] |
+| E11 separate day / night LightGBM | 0.513 | 0.493 | 0.536 | 0.482 | 0.548 | 83% | 0.208 | [−0.084, −0.015] | [−0.047, +0.022] |
+| **E12 LightGBM, non-fire weight × 0.1** | **0.702** | **0.648** | **0.778** | 0.765 | **0.649** | **92%** | **0.429** | **[+0.117, +0.164]** | **[+0.118, +0.172]** |
+| H01 E05 by day + B04 at night | 0.586 | 0.534 | 0.682 | 0.684 | 0.512 | 85% | 0.251 | [−0.004, +0.052] | [+0.002, +0.059] |
+| H02 E05 by day + R05 at night | 0.627 | 0.534 | 0.753 | 0.696 | 0.571 | 86% | 0.255 | [+0.042, +0.087] | [+0.002, +0.059] |
+
+Direct comparisons computed on the laptop from the saved validation scores (`preds/`, same numbers as on Kaggle):
+E12 − R05 [−0.006, +0.032] (day [−0.016, +0.029], night [−0.007, +0.052]); E12 − E10 [+0.014, +0.054];
+R05 − E10 [+0.001, +0.041].
+
+**Targets**
+
+| # | Result | Target |
+|---|---|---|
+| ❌ Q1 | precision from tables +0.023 vs every pixel (above) | ≤ 0.02 |
+| ✅ Q2 | LightGBM E05, seeds 0–2: F1 all 0.484–0.580 (spread **0.096**), day 0.474–0.535 (0.061), night 0.496–0.642 (0.146). Forest B04, seeds 0–1: spread 0.006 (all), 0.000 (day), 0.006 (night) | reported |
+| ✅ Q3 | R05 +0.126 [+0.101, +0.153]; E12 +0.139 [+0.117, +0.164]; E10 +0.106 [+0.080, +0.132]: intervals above 0 and gains larger than the largest seed spread (0.096). Not passed: H01 (interval includes 0), H02 (+0.064) and E08 (+0.044), gains within the spread | interval above 0, gain > spread |
+| ✅ Q4 | R05, E12, E10 beat NOAA all codes by day, e.g. E12 [+0.118, +0.172] | interval above 0 |
+| ✅ Q5 | night F1: E12 0.778, R05 0.754, E10 0.755 vs B04 0.684 | ≥ B04 − 0.02 |
+| ✅ Q6 | big fires vs NOAA all codes: E12 [+0.134, +0.190], R05 [+0.133, +0.181], E10 [+0.127, +0.177] | lower end ≥ −0.05 |
+| ✅ Q7 | GOES-19 F1 vs NOAA strict there: E12 0.429 [+0.263, +0.404], R05 0.343 [+0.159, +0.341] | ≥ NOAA strict |
+
+**Choice rule outcome.** R05, E12 and E10 pass Q3–Q6. The highest is E12 (0.702), but R05 (0.689) is within
+the seed spread, and the direct interval E12 − R05 includes 0. Both are single models, so the tie-break ("the
+simpler one") does not decide. **No final model yet: round 3 decides between E12 and R05 with seeds** (rule
+written before round 3 runs).
+
+**What it says**
+- **The big step: both the forest and a re-weighted LightGBM now beat model v1's recipe clearly** (+0.13 to +0.14
+  F1), by day *and* at night, and find 91–92% of big fires (NOAA all codes ≈ 76%).
+- **Round 1's "LightGBM vs forest" question is answered.** Round 1's LightGBM setup was unstable: three seeds of
+  the same model range 0.48–0.58. Giving the millions of non-fire pixels a smaller total weight (E12), or
+  regularising more (E10), fixes it and gives the best scores. The forest was stable all along (seed spread 0.006).
+- **The new inputs matter for the forest too:** R05 (forest + new inputs) is +0.126 over B04 (forest, v1 inputs).
+- **Day/night hybrids are no longer needed:** single models are better at both.
+- **GOES-19 is the warning sign.** On the 61 GOES-19 validation passes every method scores much lower than on
+  GOES-16 (E12: 0.43 vs 0.71; NOAA strict ≈ 0.10–0.17). Precision on GOES-19 is only 0.37–0.54. Part of this is
+  season (these passes are Apr–Jun 2025, autumn, few fires), part may be the satellite change. The test is mostly
+  GOES-19, so expect lower test scores than validation; test criterion 6 checks exactly this.
+- **Precision shifts a lot with small changes**: B04 vs B04s1 overall precision 0.886 vs 0.845, and on GOES-19
+  0.96 vs 0.57. Together with Q1, precision on validation should be read as ± a few hundredths (more on GOES-19).
