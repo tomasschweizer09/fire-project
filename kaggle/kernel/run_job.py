@@ -23,6 +23,8 @@ os.makedirs(f"{W}/data", exist_ok=True)
 if not os.path.exists(f"{W}/data/stage2"):
     os.symlink(src, f"{W}/data/stage2")
 print("dataset at", src, "tables:", len(glob.glob(f"{src}/tables/*.parquet")), flush=True)
+commit = subprocess.run(["git", "-C", f"{W}/repo", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+print("code commit", commit, flush=True)
 job = json.load(open(f"{W}/repo/kaggle/job.json"))
 env = dict(os.environ, FIRES_DATA_DIR=f"{W}/data", PYTHONUNBUFFERED="1")
 r = subprocess.run([sys.executable, "-X", "utf8", job["script"], *job["args"]], cwd=f"{W}/repo", env=env)

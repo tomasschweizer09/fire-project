@@ -33,7 +33,9 @@ Intervals: 95%, 2,000 bootstrap draws over whole days, threshold fixed (rule 6).
 on 2026-12-14 (counts summed per pass once, then reweighted); on 20 validation passes it gives the same intervals
 as before to 6 decimals.
 
-### Round 1 results (Kaggle run 2026-12-14, 3 h 10 min; log `kaggle_run_r1.log`)
+### Round 1 results (Kaggle run 2026-12-14, 69 min of run time; log `kaggle_run_r1.log`)
+
+Corrections after judge round 1 (`judge/round_1.md`) are marked *[corrected]*.
 
 Validation, cross-fitted thresholds, 95% intervals from 2,000 draws over days. `dn` = same model with separate
 day and night thresholds.
@@ -64,9 +66,11 @@ All `dn` rows and the importances are in `experiments.csv`.
 
 **What it says**
 - **First model that beats NOAA by day.** E05 (LightGBM with all new inputs) is the first model in this project
-  whose day F1 is above NOAA's, with the whole interval above 0. Its big-fire detection (88–90%) is also far
-  above NOAA's (60–76%).
-- **But at night the random forest is still better** (0.665 vs 0.61), mainly through precision (0.80 vs ~0.58).
+  whose day F1 is above NOAA's, with the whole interval above 0. Its big-fire detection (88–90%) is also
+  higher than NOAA's (60–76%); *[corrected]* that claim had no interval in round 1, round 2 adds one.
+- **But at night the random forest is still better** (0.665 vs 0.614 for E05dn). *[corrected]* At night B04's
+  precision is 0.745, E05's 0.515 and E05dn's 0.675 (0.80 was B04's overall precision). The judge computed the
+  night interval E05dn − B04: [−0.093, −0.012], so the forest's night lead is real.
   So overall E05 and B04 are level: E05 wins by day, B04 by night.
 - **The new inputs help, and they add up:** bands (6 and 15) help most, then time history; the wider
   neighbourhood alone shows no proven gain, but the three together give +0.094 over E01.
@@ -77,3 +81,56 @@ All `dn` rows and the importances are in `experiments.csv`.
 - **Training noise.** E06 and E07 use exactly the same inputs, only in a different column order (which changes
   LightGBM's random input sampling). Their F1 differs by 0.006 and their importances differ a lot. Differences
   between models smaller than ~0.01 should not be trusted; round 2 measures this with extra seeds.
+  *[corrected]* That understated it: E06 and E07 also differ in fires found (0.39 vs 0.30) and big fires
+  (0.90 vs 0.80), and their thresholds (0.51 vs 0.955). Per-fire scores are much noisier than F1.
+- *[added]* LightGBM trained on all 10.8 M training rows, the forest on a 1.5 M sample, so E01 vs B04 compares
+  both the method and the amount of data. Round 2 separates them (E09, R05).
+- *[added]* R4 used NOAA strict (0.60) as the bar; test criterion 5 will be scored against the stronger of the
+  two NOAA variants (all codes, 0.76 on validation). This is written into `test_plan.md` before the test.
+
+## Round 2 (set 2026-12-14, before running)
+
+Answers judge round 1 (`judge/round_1.md`). Code changes first, then experiments, one change at a time.
+
+**Fixes in the code**
+- Corrientes training mask widened by 50 km on each side (plan: "14-day / 50 km buffer"; judge bug 6). This
+  changes the training data slightly, so B04 and E05 are retrained too.
+- LightGBM thresholds are searched on raw scores (log-odds) instead of probabilities near 1 (bug 8).
+- Threshold candidates come from the day or night rows being tuned (found in a smoke test: day and night scores
+  of a hybrid are on different scales).
+- Every row has the git `commit` (bug 12), GOES-16 and GOES-19 scores with an interval vs NOAA strict on that
+  satellite (early read of test criterion 6), intervals vs B04 for all / day / night, and a big-fire interval
+  vs NOAA all codes (bug 3). `seconds` = training + threshold search for that row, no bootstraps (bug 11).
+- Shortcut check with a trained model (rule 8, bug 13): E05 (round 1) on 40 validation passes, every pixel of
+  each image vs the weighted tables (`pipeline/s2_4_check_shortcut.py`, laptop, cubes on disk).
+
+**Experiments** (one Kaggle run; ids in `pipeline/s2_5_experiments.py`)
+
+| id | Change | Question |
+|---|---|---|
+| B04, B04s1 | model v1 recipe, seeds 0 and 1 | reference; training noise of the forest |
+| E05, E05s1, E05s2 | LightGBM with all new inputs, seeds 0, 1, 2 | training noise of LightGBM |
+| R05 | random forest on E05's inputs, same rows as B04 | new inputs vs model type (bug 10) |
+| E08 | E05 without the 8 pixels around each fire in training | train/score mismatch (bug 7) |
+| E09 | E05 on the forest's 1.5 M rows | data volume vs model type (bug 10) |
+| E10 | E05 more regularised (31 leaves, ≥ 500 rows per leaf, L2 10, 800 rounds) | settings (bug 9) |
+| E11 | separate LightGBM models for day and night | night precision |
+| E12 | E05 with non-fire rows weighted × 0.1 | night precision |
+| **H01** | **E05 by day + B04 at night** (day/night thresholds) | **main candidate** (judge found it after seeing round 1; registered here) |
+| H02 | E05 by day + R05 at night | candidate if R05 is the better night model |
+
+**Targets (validation)**
+
+| # | Check | Target |
+|---|---|---|
+| Q1 | Shortcut check with a trained model (E05), 40 passes | precision and recall: tables vs every pixel differ ≤ 0.02 |
+| Q2 | Training noise measured | spread (max − min) of F1 all / day / night over E05 seeds 0–2 and B04 seeds 0–1 reported |
+| Q3 | A candidate beats B04 overall | F1 all interval vs B04 above 0, and the gain larger than the seed spread |
+| Q4 | It beats NOAA by day | day F1 interval vs NOAA all codes above 0 |
+| Q5 | It doesn't lose the night | night F1 ≥ B04's − 0.02 |
+| Q6 | Big fires | big-fire detection interval vs NOAA all codes not below 0 (lower end ≥ −0.05 counts as "not worse") |
+| Q7 | GOES-19 early read | the candidate's F1 on the GOES-19 validation passes ≥ NOAA strict's there (point value; interval reported) |
+
+**How the final model is chosen** (fixed now): among the models that pass Q3–Q6, the highest F1 all; if two are
+within the seed spread of each other, the simpler one (one model before a hybrid). If none passes, round 3 is
+planned from what round 2 shows, and the test is not opened yet.

@@ -86,11 +86,14 @@ class Scorer:
     def best_threshold(self, part="all", n=300):
         """Best-F1 threshold (use on validation data only). Candidates: midpoints between distinct scores if
         there are few (e.g. yes/no scores), else n quantiles spread over the top 5% of rows (log-spaced)."""
-        u = np.unique(self.s)
+        # candidates come from the rows of the part being tuned: day and night scores may be on different
+        # scales (hybrids of two models), so all-row quantiles could miss one part's range
+        s = {"all": self.s, "day": self.s[self.day], "night": self.s[~self.day]}[part]
+        u = np.unique(s)
         if len(u) <= n:
             cand = (u[:-1] + u[1:]) / 2
         else:
-            cand = np.unique(np.quantile(self.s, 1 - np.geomspace(0.05, 1e-6, n)))
+            cand = np.unique(np.quantile(s, 1 - np.geomspace(0.05, 1e-6, n)))
         best = (np.nan, -1.0)
         for t in cand:
             f1 = self.score(t)[part]["f1"]

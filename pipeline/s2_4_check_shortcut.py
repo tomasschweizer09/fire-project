@@ -42,6 +42,7 @@ def main():
     ap.add_argument("--features")
     ap.add_argument("--thr", type=float)
     ap.add_argument("--rule_thr", type=float, default=10.0)
+    ap.add_argument("--out", default=str(RESULTS / "dataset_v2" / "shortcut_check.json"))
     a = ap.parse_args()
     model = feats = None
     if a.model:
@@ -96,7 +97,7 @@ def main():
                   "exact_recall": round(re, 4), "table_recall": round(sc["recall"], 4),
                   "exact_alarms": e["alarms"], "table_alarms_weighted": round(sc["alarms"], 1),
                   "pass": bool(abs(pe - sc["precision"]) <= 0.02 and abs(re - sc["recall"]) <= 0.02)}
-    out = RESULTS / "dataset_v2" / "shortcut_check.json"
+    out = Path(a.out)
     out.write_text(json.dumps({"passes": list(S.pass_id), "results": res}, indent=1), encoding="utf-8")
     print(json.dumps(res, indent=1))
 
