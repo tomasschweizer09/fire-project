@@ -23,7 +23,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.2 | Train/test split | Split by date; no fire in both sides | ✅ done, 7/7 checks |
 | 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ✅ done (to beat: NOAA F1 0.17, rule F1 0.06); 1 sanity check ❌, explained |
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
-| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 🟡 round 2: F1 0.70 vs v1 0.56 and NOAA 0.38 (validation); round 3 running |
+| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test next |
 | 3 | Combine sources | to be set | ⬜ |
 | 4 | Deep learning | to be set | ⬜ |
 
@@ -46,6 +46,49 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-14 (night): Stage 2.5 round 3, model v2 chosen and frozen; test plan ready
+
+**What we did.**
+- **Kaggle, round 3a** (3 h): the finalists and two variants, 3 seeds each, chosen by a rule written before the run.
+- **Laptop**:
+  - GOES-19 diagnostic;
+  - learning curves;
+  - the chosen model, NOAA and model v1's recipe scored on **every pixel** of the 393 validation images (about 4 h);
+  - threshold frozen;
+  - `results/model_v2/test_plan.md` written.
+- Judge round 3 (`results/model_v2/judge/round_3.md`): every score ≥ 4; **GO** for the test after 3 text
+  clarifications, now done.
+- New explanations in `docs/how_it_works.html` sections 7–8 (why this model, how we score it).
+
+**Why.** Plan step 2.5; judge round 2's list; owner's request to use the laptop to decide better and to get more
+data if needed.
+
+**Checks.**
+
+| Check | Result | Target |
+|---|---|---|
+| ✅ T1 Same code, same numbers | E12 and R05 round 2 scores reproduced exactly | same to 3 decimals |
+| ✅ T2 Training noise | E13 seeds within 0.003, forest 0.004, E12 0.042 | reported |
+| ✅ T3 A model qualifies | E13 wins: F1 0.746 (3-seed mean), runner-up 0.709 | ≥ 1 |
+| ✅ Whole-image check | laptop scores equal Kaggle's; judge found 0 label differences over 5.76 M rows | equal |
+| ✅ All 7 test criteria on validation (every pixel) | F1 0.749 vs NOAA 0.380 and v1 0.570; day 0.703 vs 0.504; precision 0.865 vs 0.896 | each passes |
+
+**In plain words.**
+- **The model is E13**: LightGBM with a cap on how big a step each tree can take. That cap fixed the instability
+  of earlier versions.
+- On validation it finds **two thirds of VIIRS fire pixels and 93% of big fires**, with 87% of its alarms
+  correct. NOAA finds a quarter of fire pixels and 76% of big fires.
+- **More data: not now.** With the stable recipe, 4× more data added only +0.005.
+- **GOES-19: lower scores** come mostly from autumn 2025 having fewer, weaker fires, not from the satellite.
+
+**Your call.**
+1. The precision-first threshold rule (asked in the round 2 entry): no objection received, so it stands. It cost
+   only 0.004 F1.
+2. Where to score the test (522 images, every pixel): laptop overnight (~5–6 h), or build the Kaggle data
+   factory first.
 
 ---
 

@@ -164,6 +164,14 @@ def main():
     alarms = {"model": (s > t_model).astype(float), "noaa_strict": noaa_s, "noaa_all": noaa_a,
               "b04": (df.B04.values > t_b04).astype(float)}
     res.update(criteria(df, alarms, a.tag))
+    yr = pd.to_datetime(df.t_med).dt.year.values   # label source: FIRMS up to 2025, INPE in 2026 (test_plan M1)
+    for name, m in (("2025 and earlier (FIRMS labels)", yr <= 2025), ("2026 (INPE labels)", yr == 2026)):
+        if m.any():
+            sub = df[m].copy()
+            sub["pass_id"] = sub.pass_id.cat.remove_unused_categories()
+            res.setdefault("by_label_source", {})[name] = {
+                "passes": int(sub.pass_id.nunique()),
+                **{k: summary(Scorer(sub, v[m])) for k, v in alarms.items()}}
     if a.extra_tag:   # the named Corrientes event alone, inside its box
         m = df.pass_id.astype(str).isin(set(co.pass_id.astype(str))).values
         sub = df[m].copy()

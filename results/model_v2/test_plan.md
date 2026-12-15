@@ -26,15 +26,40 @@ Kaggle's to 3e-8).
   files in step 2.3). Includes Feb and Oct 2026, the Stage 1 test months, looked at once in Stage 1.
 - **Corrientes 2022** (named hold-out event): 24 passes, 7 Jan – 28 Feb 2022, GOES-16, scored **only inside the
   Corrientes box** (59.8–55.6°W, 31.0–27.2°S). Pooled with the test for the 7 criteria, and also reported alone.
-- Labels: VIIRS from INPE for 2026 and FIRMS for 2025 (agreement checked in step 2.1, 97–99.9%).
+- Labels: VIIRS from FIRMS for 2025 and INPE for 2026 (agreement checked in step 2.1, 97–99.9%).
+- **Label source (added after judge round 3, before the opening; M1).** 319 of the 500 test passes (all of 2026)
+  have INPE labels. INPE points have no confidence and no type, so `src/fires/labels2.py` counts every INPE point
+  as fire: low-confidence points and static sources (industry, gas flares), which are *ignored* with FIRMS labels
+  (8.6% of points on validation), become fire labels in 2026. Expected effect, for every method alike: more weak or
+  non-vegetation "fires", so **recall should be lower** in 2026, and alarms on static hot spots count as hits
+  instead of being ignored, so **precision may be a little higher**. **Pass / fail stays on the pooled test.** The
+  2025 (FIRMS) and 2026 (INPE) parts are also reported separately for the model, NOAA (both variants) and B04.
+- **Region (M2).** The 7 criteria are judged on the **whole region** scored (15–55°S, 75–44°W, every pixel VIIRS
+  observed), as on validation. Argentina alone is reported in the model card as a breakdown, not as pass / fail.
 
 ## How it is scored (same code as the validation reading below)
 
-1. `pipeline/s2_6_whole_image.py --split test --tag test_v2` and `--split corrientes --tag corrientes_v2`, models
-   `E13=lgb:E13.lgb.txt,B04=v1:B04.rf.joblib`: every observed pixel of every image, from the cubes, same labels as
-   the tables. The script refuses to run before this file is committed and the opening is logged.
-2. `pipeline/s2_6_score_whole.py --tag test_v2 --extra_tag corrientes_v2 --model E13 --threshold_file
-   results/model_v2/frozen_threshold.json`: the frozen threshold only, nothing tuned. Output `whole_test_v2.json`.
+1. Every observed pixel of every image, from the cubes, same labels as the tables (checked by judge 3: 0
+   differences over 5.76 M validation rows). Exact commands (M3), from the project root, laptop, one worker:
+
+   ```
+   export FIRES_DATA_DIR=C:/fires-data      (Git Bash)
+   R=C:/fires-data/kaggle/out_r3/out/model_v2
+   uv run --with "scikit-learn==1.6.1" python -X utf8 pipeline/s2_6_whole_image.py --split test --tag test_v2 \
+       --models E13=lgb:$R/E13.lgb.txt,B04=v1:$R/B04.rf.joblib --workers 1 --opening "Opening 1"
+   (same with --split corrientes --tag corrientes_v2)
+   ```
+
+   `--with scikit-learn==1.6.1`: the version that saved B04 (the project has 1.10.0, which can't load it). B04 is
+   exactly what `s2_6_whole_image.py` computes: forest on the 7 base inputs at night (sun angle ≥ 90°), run on
+   pixels with anomaly ≥ 0.5 K or near a fire / NOAA alarm, max with NOAA strict; NOAA strict by day; alarm if
+   > 0.5857764838182227. The script refuses to run before this file is committed and "Opening 1" is logged in
+   `test_openings.md`. **If the run stops (crash, power, memory) and is resumed, that is the same opening**; passes
+   already scored are skipped, nothing is rescored or changed.
+2. `uv run python -X utf8 pipeline/s2_6_score_whole.py --tag test_v2 --extra_tag corrientes_v2 --model E13
+   --threshold_file results/model_v2/frozen_threshold.json`: the frozen threshold only, nothing tuned. Output
+   `whole_test_v2.json`, with the 7 criteria on the pooled test, Corrientes alone, and the 2025 / 2026 breakdown.
+   Further breakdowns for the model card (step 2.6), descriptive only: day / night, fire size, Argentina.
 3. 3×3 pixel tolerance; per-fire detection = a VIIRS fire (touching fire pixels of one pass) with an alarm on any
    of its pixels within 3×3; big fire = VIIRS fire power ≥ 50 MW; 95% intervals from 2,000 bootstrap draws over
    overpass-days, thresholds fixed.
