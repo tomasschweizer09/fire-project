@@ -370,3 +370,21 @@ memory, not by an error):
 F1 rises only +0.005 and day F1 not at all. 11× more passes of the same kind would likely add ~0.01. The earlier
 E12 curve looked steeper because E12 was unstable (seed noise). Better inputs (longer time history, known hot-spot
 mask, land cover) and GOES-19 training data are the better levers; they belong to model v3, after the test.
+
+### Round 3b results: every pixel of the 393 validation images (laptop, ~4 h)
+
+`pipeline/s2_6_whole_image.py` (E13 and B04 from Kaggle run r3, B04 loaded with scikit-learn 1.6.1, the version
+that saved it; laptop scores equal Kaggle's to 5e-7) and `pipeline/s2_6_score_whole.py --freeze`
+(`whole_val_r3.json`, `frozen_threshold.json`).
+
+- **Threshold frozen** by the round-3 rule: raw score > 1.5903 (probability 0.83). Rule met: whole-image
+  precision 0.865 vs NOAA strict 0.896. It costs little F1: 0.749 vs 0.753 for the best threshold without the rule.
+- Cross-fitted (rule tuned on odd months, applied to even ones and back): F1 0.750, day 0.705, night 0.812.
+- E13 on every pixel: F1 0.749 (day 0.703, night 0.812), precision 0.865, recall 0.661, fires found 42%, big fires
+  93%. GOES-16 passes 0.757, GOES-19 passes 0.481.
+- NOAA's whole-image numbers equal its table numbers exactly (as in step 2.4).
+- Forest prefilter (only pixels with anomaly ≥ 0.5 K): 0 of B04's validation alarms lost (checked on the tables;
+  2.0 K would have lost 2.4%).
+
+**All 7 test criteria pass on validation** (table in `test_plan.md`). Criterion 4 has the smallest margin
+(−0.031 vs the −0.05 limit).

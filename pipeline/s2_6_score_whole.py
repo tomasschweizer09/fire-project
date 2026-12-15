@@ -164,6 +164,11 @@ def main():
     alarms = {"model": (s > t_model).astype(float), "noaa_strict": noaa_s, "noaa_all": noaa_a,
               "b04": (df.B04.values > t_b04).astype(float)}
     res.update(criteria(df, alarms, a.tag))
+    if a.extra_tag:   # the named Corrientes event alone, inside its box
+        m = df.pass_id.astype(str).isin(set(co.pass_id.astype(str))).values
+        sub = df[m].copy()
+        sub["pass_id"] = sub.pass_id.cat.remove_unused_categories()
+        res["corrientes_alone"] = criteria(sub, {k: v[m] for k, v in alarms.items()}, a.extra_tag)
     path = OUT / f"whole_{a.tag}.json"
     path.write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(json.dumps(res, indent=1))

@@ -1,0 +1,7 @@
+{
+ "model": "E13",
+ "threshold": 1.5903062739766605,
+ "rule": "best F1 with precision >= NOAA strict precision - 0.04",
+ "rule_met": true,
+ "set": "val_r3"
+}

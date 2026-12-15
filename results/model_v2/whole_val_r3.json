@@ -1,0 +1,247 @@
+{
+ "tag": "val_r3",
+ "model": "E13",
+ "b04_threshold": 0.5857764838182227,
+ "noaa_strict_precision": 0.8963,
+ "rule": "best F1 with precision >= NOAA strict precision - 0.04",
+ "rule_met": true,
+ "threshold": 1.5903062739766605,
+ "at_threshold": {
+  "f1": 0.7492,
+  "precision": 0.8653,
+  "recall": 0.6605
+ },
+ "best_f1_without_rule": {
+  "t": 1.2085,
+  "f1": 0.7532,
+  "precision": 0.8353,
+  "recall": 0.6858
+ },
+ "cross_fitted": {
+  "all": {
+   "precision": 0.8607,
+   "recall": 0.6649,
+   "f1": 0.7502,
+   "fire_recall": 0.4246,
+   "big_fire_recall": 0.933,
+   "alarms": 89279.0
+  },
+  "day": {
+   "precision": 0.8501,
+   "recall": 0.6022,
+   "f1": 0.705,
+   "fire_recall": 0.391,
+   "big_fire_recall": 0.9152,
+   "alarms": 49666.0
+  },
+  "night": {
+   "precision": 0.874,
+   "recall": 0.7582,
+   "f1": 0.812,
+   "fire_recall": 0.4909,
+   "big_fire_recall": 0.9973,
+   "alarms": 39613.0
+  }
+ },
+ "set": "val_r3",
+ "passes": 393,
+ "scores": {
+  "model": {
+   "all": {
+    "precision": 0.8653,
+    "recall": 0.6605,
+    "f1": 0.7492,
+    "fire_recall": 0.4192,
+    "big_fire_recall": 0.9318,
+    "alarms": 87036.0
+   },
+   "day": {
+    "precision": 0.8552,
+    "recall": 0.5967,
+    "f1": 0.703,
+    "fire_recall": 0.3848,
+    "big_fire_recall": 0.9137,
+    "alarms": 48164.0
+   },
+   "night": {
+    "precision": 0.8778,
+    "recall": 0.7555,
+    "f1": 0.8121,
+    "fire_recall": 0.4871,
+    "big_fire_recall": 0.9973,
+    "alarms": 38872.0
+   }
+  },
+  "noaa_strict": {
+   "all": {
+    "precision": 0.8963,
+    "recall": 0.2413,
+    "f1": 0.3802,
+    "fire_recall": 0.1167,
+    "big_fire_recall": 0.5994,
+    "alarms": 15628.0
+   },
+   "day": {
+    "precision": 0.8897,
+    "recall": 0.3157,
+    "f1": 0.4661,
+    "fire_recall": 0.1414,
+    "big_fire_recall": 0.607,
+    "alarms": 13890.0
+   },
+   "night": {
+    "precision": 0.9494,
+    "recall": 0.1303,
+    "f1": 0.2292,
+    "fire_recall": 0.0681,
+    "big_fire_recall": 0.572,
+    "alarms": 1738.0
+   }
+  },
+  "noaa_all": {
+   "all": {
+    "precision": 0.484,
+    "recall": 0.2911,
+    "f1": 0.3635,
+    "fire_recall": 0.1573,
+    "big_fire_recall": 0.7561,
+    "alarms": 39521.0
+   },
+   "day": {
+    "precision": 0.7276,
+    "recall": 0.3857,
+    "f1": 0.5042,
+    "fire_recall": 0.1925,
+    "big_fire_recall": 0.7758,
+    "alarms": 23533.0
+   },
+   "night": {
+    "precision": 0.1253,
+    "recall": 0.1501,
+    "f1": 0.1366,
+    "fire_recall": 0.0877,
+    "big_fire_recall": 0.6847,
+    "alarms": 15988.0
+   }
+  },
+  "b04": {
+   "all": {
+    "precision": 0.8777,
+    "recall": 0.4216,
+    "f1": 0.5696,
+    "fire_recall": 0.2056,
+    "big_fire_recall": 0.6805,
+    "alarms": 31421.0
+   },
+   "day": {
+    "precision": 0.8897,
+    "recall": 0.3157,
+    "f1": 0.4661,
+    "fire_recall": 0.1414,
+    "big_fire_recall": 0.607,
+    "alarms": 13890.0
+   },
+   "night": {
+    "precision": 0.8682,
+    "recall": 0.5793,
+    "f1": 0.6949,
+    "fire_recall": 0.3325,
+    "big_fire_recall": 0.9468,
+    "alarms": 17531.0
+   }
+  }
+ },
+ "goes19": {
+  "passes": 61,
+  "model": {
+   "all": {
+    "precision": 0.7639,
+    "recall": 0.3512,
+    "f1": 0.4812,
+    "fire_recall": 0.3005,
+    "big_fire_recall": 0.9083,
+    "alarms": 1724.0
+   },
+   "day": {
+    "precision": 0.8155,
+    "recall": 0.3325,
+    "f1": 0.4724,
+    "fire_recall": 0.2903,
+    "big_fire_recall": 0.9027,
+    "alarms": 1068.0
+   },
+   "night": {
+    "precision": 0.6799,
+    "recall": 0.3966,
+    "f1": 0.501,
+    "fire_recall": 0.3245,
+    "big_fire_recall": 1.0,
+    "alarms": 656.0
+   }
+  },
+  "noaa_strict": {
+   "all": {
+    "precision": 0.95,
+    "recall": 0.0534,
+    "f1": 0.1011,
+    "fire_recall": 0.0438,
+    "big_fire_recall": 0.3583,
+    "alarms": 120.0
+   },
+   "day": {
+    "precision": 0.9464,
+    "recall": 0.067,
+    "f1": 0.1251,
+    "fire_recall": 0.0573,
+    "big_fire_recall": 0.3628,
+    "alarms": 112.0
+   },
+   "night": {
+    "precision": 1.0,
+    "recall": 0.0204,
+    "f1": 0.04,
+    "fire_recall": 0.0118,
+    "big_fire_recall": 0.2857,
+    "alarms": 8.0
+   }
+  }
+ },
+ "criteria": {
+  "1 beats NOAA overall (F1 - NOAA strict, interval > 0)": [
+   0.3076,
+   0.4269
+  ],
+  "2 beats NOAA by day (day F1 - NOAA all codes, interval > 0)": [
+   0.1717,
+   0.2288
+  ],
+  "3 night recall >= 0.30 and precision >= 0.50 (point)": [
+   0.7555,
+   0.8778
+  ],
+  "4 precision >= NOAA strict - 0.05 (point: model, NOAA strict; interval of difference)": [
+   0.8653,
+   0.8963,
+   [
+    -0.0518,
+    -0.0107
+   ]
+  ],
+  "5 big fires >= NOAA all codes (point: model, NOAA all; interval of difference)": [
+   0.9318,
+   0.7561,
+   [
+    0.1468,
+    0.2054
+   ]
+  ],
+  "6 criterion 1 on GOES-19 alone (interval > 0)": [
+   0.3382,
+   0.42
+  ],
+  "7 beats model v1 recipe B04 (F1 difference, interval > 0)": [
+   0.1564,
+   0.208
+  ]
+ }
+}
