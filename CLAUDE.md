@@ -41,7 +41,8 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 - [ ] Stage 2.8 laptop holds no needed data (training works without C:\fires-data)
 - [ ] Stage 3.0 benchmark research + targets for the three real-life questions; plan `research/13_stage3_plan.md` (owner approves)
 - [ ] Stage 3.x (draft) E13's real-life scorecard at all hours, then model v3 (normal-for-this-hour background, SLSTR labels, hot-spot mask, new inputs)
-- [ ] Stage 4 deep learning; Stage 5 website
+- [ ] Stage 4 deep learning
+- [ ] Stage 5 trial on new data before going live: a daily scheduled Kaggle run on ~20 fresh images for 3 days; build the live runner and website only if the scores stay good (owner decision, 2026-12-15)
 
 Update this list when a step is finished.
 
