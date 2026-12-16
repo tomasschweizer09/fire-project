@@ -7,6 +7,18 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 1. **Research and planning.** Prompt: `prompts/phase1_research_prompt.md`. Output goes in `research/`.
 2. **Implementation.** Model-first since 2026-12-11: follow `research/11_model_plan.md` (stages 1–4). Stage 2 details and targets: `research/12_stage2_plan.md`. `research/10_phase2_plan.md` (alert-first) is kept for reference. Visual explainer: `explainer/index.html`.
 
+## Goals (set by the owner, 2026-12-15)
+
+- **End product:** a web page with **live fire detection from two models side by side**: the tree model (E13 line) and a deep learning model. It shows their evaluation and metrics, and documents the whole project. Models should be decent enough to get the attention of companies and people ("shockingly good for one person"), not perfect.
+- **The three real-life questions.** Every test from Stage 3 on is judged on these, not on pixel F1 against VIIRS alone:
+  1. **Detection:** of the real fires, what share do we catch, by fire size?
+  2. **False alarms:** how many false alarms per day over Argentina, **at all hours**, not only at the VIIRS overpasses (~13:30 / 01:30)? Checked against independent evidence (persistence, other satellites, burn scars, official records).
+  3. **Speed:** how many minutes before VIIRS / FIRMS do we flag a fire?
+
+  Targets come from published benchmarks (with some leeway: one person, free tools) and are fixed by the owner before any run.
+- **Production lives on Kaggle.** Anything we keep (data, models, evaluations that count) must run on Kaggle from a pinned dataset version and git commit, with the model fingerprint (SHA-256) recorded. The laptop only controls things and runs quick checks. The 2.6 test runs on the laptop only because the whole images exist only there; it gets reproduced on Kaggle once the data factory exists.
+- **No new loops without the owner's criteria.** Finish what is pre-registered, then propose and wait.
+
 ## Status
 
 - [x] Phase 1 prompt written
@@ -24,9 +36,12 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 - [x] Stage 2.3b all 2,007 tables on Kaggle dataset `tomasschweizer09/fires-tables-v2` (version 2; `pipeline/s2_kaggle_upload.py`)
 - [x] Stage 2.4 split checks + baselines v2 on Kaggle (5/5 checks; validation F1: model v1 recipe 0.56, NOAA 0.38, best day 0.50; `results/baselines_v2/README.md`)
 - [x] Stage 2.5 model v2 chosen and frozen: E13 (LightGBM, `max_delta_step`), validation F1 0.749 on every pixel vs NOAA 0.38; all 7 criteria pass on validation; 3 judge rounds (`results/model_v2/README.md`, `test_plan.md`)
-- [ ] Stage 2.6 test (locked; scored on every pixel per `results/model_v2/test_plan.md`) and model card
-- [ ] Stage 2.7 cloud "data factory" on Kaggle (NOAA → tables in batches, no stored images), checked against laptop tables
+- [ ] Stage 2.6 test (locked; scored on every pixel per `results/model_v2/test_plan.md`) and model card. Opening 1 logged 2026-12-15, scoring on the laptop
+- [ ] Stage 2.7 cloud "data factory" on Kaggle (NOAA → tables in batches, no stored images, all 144 images a day, not only overpasses), checked against laptop tables; reproduce the 2.6 test on Kaggle
 - [ ] Stage 2.8 laptop holds no needed data (training works without C:\fires-data)
+- [ ] Stage 3.0 benchmark research + targets for the three real-life questions; plan `research/13_stage3_plan.md` (owner approves)
+- [ ] Stage 3.x (draft) E13's real-life scorecard at all hours, then model v3 (normal-for-this-hour background, SLSTR labels, hot-spot mask, new inputs)
+- [ ] Stage 4 deep learning; Stage 5 website
 
 Update this list when a step is finished.
 
