@@ -122,6 +122,8 @@ def compare_tables(new, ref):
 
 def pick(a):
     S = M.selected()
+    if a.compare_dir:   # reproduction runs: only passes that have a reference table (17 passes never had one)
+        S = S[[(Path(a.compare_dir) / f"{p}.parquet").exists() for p in S.pass_id]]
     if a.ids:
         return S[S.pass_id.isin(a.ids.split(","))]
     if a.split:
@@ -130,9 +132,7 @@ def pick(a):
             k, n = (int(v) for v in a.batch.split("/"))
             sub = sub.iloc[k::n]
         return sub.head(a.first) if a.first else sub
-    if a.sample:   # deterministic trial sample: N train, N val, N test passes (with a reference table if comparing)
-        if a.compare_dir:
-            S = S[[(Path(a.compare_dir) / f"{p}.parquet").exists() for p in S.pass_id]]
+    if a.sample:   # deterministic trial sample: N train, N val, N test passes
         parts = []
         for split, n in zip(("train", "val", "test"), (int(v) for v in a.sample.split(","))):
             parts.append(S[S.split == split].sample(n, random_state=7))

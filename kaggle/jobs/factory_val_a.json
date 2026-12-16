@@ -1,0 +1,24 @@
+{
+ "script": "pipeline/s2_7_factory.py",
+ "data_mode": "factory",
+ "pip": [
+  "scikit-learn==1.6.1"
+ ],
+ "args": [
+  "--split",
+  "val",
+  "--compare_dir",
+  "{tables_ref}",
+  "--models",
+  "E13=lgb:{models}/E13.lgb.txt,B04=v1:{models}/B04.rf.joblib",
+  "--whole_tag",
+  "val_r3",
+  "--workers",
+  "4",
+  "--report",
+  "{out}/factory_report.json",
+  "--batch",
+  "0/2"
+ ],
+ "note": "Stage 2.7: rebuild val 0/2 on Kaggle from NOAA, tables compared with fires-tables-v2"
+}

@@ -1,0 +1,75 @@
+{
+ "script": "",
+ "data_mode": "factory",
+ "link_whole": [
+  "val_r3",
+  "test_v2",
+  "corrientes_v2"
+ ],
+ "steps": [
+  {
+   "script": "pipeline/s2_6_score_whole.py",
+   "args": [
+    "--tag",
+    "test_v2",
+    "--extra_tag",
+    "corrientes_v2",
+    "--model",
+    "E13",
+    "--threshold_file",
+    "{models}/frozen_threshold.json"
+   ]
+  },
+  {
+   "script": "pipeline/s2_7_compare_json.py",
+   "args": [
+    "results/model_v2/whole_test_v2.json",
+    "--report",
+    "{out}/compare_whole_test_v2.json"
+   ]
+  },
+  {
+   "script": "pipeline/s2_6_model_card.py",
+   "args": []
+  },
+  {
+   "script": "pipeline/s2_7_compare_json.py",
+   "args": [
+    "results/model_v2/model_card_breakdowns.json",
+    "--report",
+    "{out}/compare_model_card.json"
+   ]
+  },
+  {
+   "script": "pipeline/s2_6_score_whole.py",
+   "args": [
+    "--tag",
+    "val_r3",
+    "--model",
+    "E13",
+    "--freeze"
+   ]
+  },
+  {
+   "script": "pipeline/s2_7_compare_json.py",
+   "args": [
+    "results/model_v2/frozen_threshold.json",
+    "--tol",
+    "1e-9",
+    "--report",
+    "{out}/compare_threshold.json"
+   ]
+  },
+  {
+   "script": "pipeline/s2_7_compare_json.py",
+   "args": [
+    "results/model_v2/whole_val_r3.json",
+    "--report",
+    "{out}/compare_whole_val_r3.json",
+    "--ignore",
+    "by_label_source"
+   ]
+  }
+ ],
+ "note": "Stage 2.7 F5/F6: score the Kaggle-built whole-image outputs on Kaggle and compare every number with the committed laptop results"
+}

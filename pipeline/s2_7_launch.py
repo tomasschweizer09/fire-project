@@ -36,6 +36,7 @@ def main():
     ap.add_argument("--wait", action="store_true")
     ap.add_argument("--fetch", action="store_true")
     ap.add_argument("--gpu", action="store_true")
+    ap.add_argument("--kernels", default="", help="comma list of kernel names whose outputs are attached")
     a = ap.parse_args()
     kdir = DATA / "kaggle" / "kernels" / a.name
     if a.job:
@@ -45,7 +46,8 @@ def main():
         (kdir / "run_job.py").write_text(code, encoding="utf-8")
         meta = {"id": f"{USER}/{a.name}", "title": a.name, "code_file": "run_job.py", "language": "python",
                 "kernel_type": "script", "is_private": True, "enable_gpu": a.gpu, "enable_internet": True,
-                "dataset_sources": DATASETS, "competition_sources": [], "kernel_sources": []}
+                "dataset_sources": DATASETS, "competition_sources": [],
+                "kernel_sources": [f"{USER}/{k}" for k in a.kernels.split(",") if k]}
         (kdir / "kernel-metadata.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
         subprocess.run([KAGGLE, "kernels", "push", "-p", "."], cwd=kdir, check=True)
     if a.wait:

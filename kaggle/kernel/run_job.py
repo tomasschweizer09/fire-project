@@ -71,16 +71,32 @@ subprocess.run([sys.executable, "-c", "import sklearn, lightgbm, pandas, numpy, 
                 "print('versions: sklearn', sklearn.__version__, 'lightgbm', lightgbm.__version__, "
                 "'pandas', pandas.__version__, 'numpy', numpy.__version__)"])
 
-subs = {"{models}": models_dir, "{tables_ref}": f"{src}/tables", "{out}": OUT}
-args = []
-for x in job["args"]:
-    for k, v in subs.items():
-        x = x.replace(k, v)
-    args.append(x)
-env = dict(os.environ, FIRES_DATA_DIR=data, PYTHONUNBUFFERED="1")
-r = subprocess.run([sys.executable, "-X", "utf8", job["script"], *args], cwd=f"{W}/repo", env=env)
+for tag in job.get("link_whole", []):   # whole-image outputs of earlier factory runs (attached kernel outputs)
+    dst = f"{data}/stage2/whole/{tag}"
+    os.makedirs(dst, exist_ok=True)
+    n = 0
+    for f in glob.glob(f"/kaggle/input/**/whole/{tag}/*.parquet", recursive=True):
+        if not os.path.exists(f"{dst}/{os.path.basename(f)}"):
+            os.symlink(f, f"{dst}/{os.path.basename(f)}")
+            n += 1
+    print(f"linked {n} whole-image files for {tag}", flush=True)
 
-json.dump({"commit": commit, "job": JOB_FILE, "returncode": r.returncode}, open(f"{OUT}/run_info.json", "w"))
+subs = {"{models}": models_dir, "{tables_ref}": f"{src}/tables", "{out}": OUT}
+steps = job.get("steps") or [{"script": job["script"], "args": job["args"]}]
+env = dict(os.environ, FIRES_DATA_DIR=data, PYTHONUNBUFFERED="1")
+codes = []
+for st in steps:
+    args = []
+    for x in st["args"]:
+        for k, v in subs.items():
+            x = x.replace(k, v)
+        args.append(x)
+    print("step:", st["script"], *args, flush=True)
+    codes.append(subprocess.run([sys.executable, "-X", "utf8", st["script"], *args], cwd=f"{W}/repo", env=env).returncode)
+r = subprocess.CompletedProcess([], max(codes))
+
+json.dump({"commit": commit, "job": JOB_FILE, "returncode": r.returncode, "steps": codes},
+          open(f"{OUT}/run_info.json", "w"))
 shutil.copytree(f"{W}/repo/results", f"{OUT}/results", dirs_exist_ok=True)
 if job.get("data_mode") == "factory":
     for d in job.get("keep", ["tables", "whole"]):
