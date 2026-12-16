@@ -22,3 +22,7 @@ with `pipeline/s2_7_launch.py`, run on Kaggle by `kaggle/kernel/run_job.py`. Pro
 | # | Result |
 |---|---|
 | F0 | ✅ 2/2 tables and 1/1 whole-image output identical (max difference 0.0), laptop, 2026-12-15 |
+| F1 | ✅ Kaggle trial (`fires-factory-trial`, commit `df7e37a`): 10/10 passes built from NOAA; model fingerprints OK. Kaggle has other package versions (lightgbm 4.6.0, pandas 2.3.3, numpy 2.1.3; sklearn 1.6.1 installed) |
+| F2 | ✅ 10/10 tables identical to `fires-tables-v2` (max difference 0.0) |
+| F3 | ✅ 6/6 whole-image outputs (3 val, 3 test) identical to the laptop's (max difference 0.0) |
+| F4 | ✅ 137.6 passes per hour (4 workers, 4 CPUs; median 97 s per pass). Batches: test 2 × ~249, validation 2 × ~197, Corrientes 24, each ~2 h |

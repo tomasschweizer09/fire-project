@@ -8,6 +8,13 @@
  ],
  "steps": [
   {
+   "script": "pipeline/s2_7_summarize.py",
+   "args": [
+    "--out",
+    "{out}/factory_summary.json"
+   ]
+  },
+  {
    "script": "pipeline/s2_6_score_whole.py",
    "args": [
     "--tag",
