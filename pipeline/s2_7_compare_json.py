@@ -18,6 +18,8 @@ def walk(a, b, path, diffs, ignore):
         return
     if isinstance(a, dict) and isinstance(b, dict):
         for k in sorted(set(a) | set(b)):
+            if k in ignore:
+                continue
             if k not in a or k not in b:
                 diffs.append((f"{path}/{k}", "missing in " + ("new" if k not in a else "ref"), None))
             else:
