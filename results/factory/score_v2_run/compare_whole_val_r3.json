@@ -1,0 +1,8 @@
+{
+ "file": "results/model_v2/whole_val_r3.json",
+ "numbers_compared": 156,
+ "max_abs_diff": 0.0,
+ "tol": 0.0001,
+ "differences_over_tol": [],
+ "same": true
+}

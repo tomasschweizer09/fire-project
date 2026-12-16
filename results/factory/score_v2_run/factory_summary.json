@@ -1,0 +1,55 @@
+{
+ "runs": {
+  "notebooks/tomasschweizer09/fires-factory-corr/out/factory_report.json": {
+   "passes": 24,
+   "ok": 24,
+   "failed": [],
+   "passes_per_hour": 128.8,
+   "tables_compared": 24,
+   "tables_identical": 24,
+   "not_identical": {}
+  },
+  "notebooks/tomasschweizer09/fires-factory-test-a/out/factory_report.json": {
+   "passes": 249,
+   "ok": 249,
+   "failed": [],
+   "passes_per_hour": 170.7,
+   "tables_compared": 249,
+   "tables_identical": 249,
+   "not_identical": {}
+  },
+  "notebooks/tomasschweizer09/fires-factory-test-b/out/factory_report.json": {
+   "passes": 249,
+   "ok": 249,
+   "failed": [],
+   "passes_per_hour": 159.3,
+   "tables_compared": 249,
+   "tables_identical": 249,
+   "not_identical": {}
+  },
+  "notebooks/tomasschweizer09/fires-factory-val-a/out/factory_report.json": {
+   "passes": 197,
+   "ok": 197,
+   "failed": [],
+   "passes_per_hour": 157.8,
+   "tables_compared": 197,
+   "tables_identical": 197,
+   "not_identical": {}
+  },
+  "notebooks/tomasschweizer09/fires-factory-val-b/out/factory_report.json": {
+   "passes": 196,
+   "ok": 196,
+   "failed": [],
+   "passes_per_hour": 165.8,
+   "tables_compared": 196,
+   "tables_identical": 196,
+   "not_identical": {}
+  }
+ },
+ "total": {
+  "passes": 915,
+  "ok": 915,
+  "tables_compared": 915,
+  "tables_identical": 915
+ }
+}

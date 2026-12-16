@@ -47,4 +47,4 @@ same scoring code, run again on Kaggle from images re-downloaded from NOAA by th
 Owner's instruction (2026-12-15): production lives on Kaggle; reproduce the test there. Expected: the same per-pass
 outputs and the same numbers as opening 1. Any difference is reported here.
 
-Result: (filled in after the runs)
+Result (2026-12-16): **reproduced exactly.** Kaggle rebuilt all 522 test and Corrientes passes from NOAA (`fires-factory-test-a`, `-test-b`, `-corr`), and `fires-score-v2` (version 2, commit `20d9bc0`, model fingerprint checked) recomputed the 7 criteria: 365 of 365 numbers in `whole_test_v2.json` are identical to opening 1 (max difference 0.0). Same 6/7 result, criterion 4 still fails. The frozen threshold, re-derived on Kaggle from the validation images, is identical too. Reports: `results/factory/score_v2_run/`.

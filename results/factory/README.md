@@ -26,3 +26,14 @@ with `pipeline/s2_7_launch.py`, run on Kaggle by `kaggle/kernel/run_job.py`. Pro
 | F2 | ✅ 10/10 tables identical to `fires-tables-v2` (max difference 0.0) |
 | F3 | ✅ 6/6 whole-image outputs (3 val, 3 test) identical to the laptop's (max difference 0.0) |
 | F4 | ✅ 137.6 passes per hour (4 workers, 4 CPUs; median 97 s per pass). Batches: test 2 × ~249, validation 2 × ~197, Corrientes 24, each ~2 h |
+| F5 | ✅ Kaggle (`fires-score-v2` version 2, commit `20d9bc0`): 915/915 passes built from NOAA in 5 batches, 0 failed, all 915 tables identical to `fires-tables-v2`. The test result `whole_test_v2.json` recomputed on Kaggle: 365/365 numbers identical (max difference 0.0); model card breakdowns 131/131 identical |
+| F6 | ✅ Validation scores 156/156 numbers identical; frozen threshold re-derived on Kaggle, identical (difference 0.0). Version 1 of the run flagged one "difference" that was a bug in the comparison script (`--ignore` missed keys absent from the reference; all numbers were already equal); fixed in `20d9bc0` and re-run |
+| F7 | ⚠️ Partly. Outputs are kept as versioned Kaggle kernel outputs (`fires-factory-test-a`, `-test-b`, `-corr`, `-val-a`, `-val-b`, version 1), which later runs attach, as `fires-score-v2` does. Not yet a separate private dataset as planned: the Kaggle command line cannot turn a kernel output into a dataset, and uploading the laptop's copies would make production depend on the laptop again. A dataset can be made from these outputs on kaggle.com ("New dataset → notebook output") when Stage 3 needs it |
+
+Speeds in production: 129–171 passes per hour per batch (4 workers). Reports from the scoring run, including
+`factory_summary.json`: `results/factory/score_v2_run/`.
+
+**Verdict:** production works on Kaggle. Models, tables and the official numbers are rebuilt there from NOAA, a
+pinned git commit and a fingerprinted model, and they match the laptop to the last digit. Not done yet in 2.7: the
+"all 144 images a day" mode (the factory only builds the VIIRS overpass images). It needs new code and is planned
+with Stage 3's false-alarm question, after the owner sets the targets.

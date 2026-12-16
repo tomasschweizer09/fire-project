@@ -23,7 +23,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.2 | Train/test split | Split by date; no fire in both sides | ✅ done, 7/7 checks |
 | 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ✅ done (to beat: NOAA F1 0.17, rule F1 0.06); 1 sanity check ❌, explained |
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
-| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924) |
+| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
 | 3 | Combine sources | to be set | ⬜ |
 | 4 | Deep learning | to be set | ⬜ |
 
@@ -46,6 +46,49 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-16: Stage 2.7, production now runs on Kaggle and reproduces the test exactly
+
+**What we did.**
+- Built the "data factory" (`pipeline/s2_7_factory.py`): on Kaggle it downloads the GOES images straight from
+  NOAA, makes the pixel table, scores every pixel with the models, and throws the images away. Nothing is stored
+  on the laptop.
+- Put the production models in a private Kaggle dataset (`fires-models`) with their fingerprints. Every run checks
+  them first and stops if one differs.
+- Ran it on Kaggle: a 10-image trial, then all 915 validation, test and Corrientes images in 5 batches (about 2 hours,
+  running at the same time). Then one run recomputed the official numbers and compared each one with the laptop's.
+- How to start runs from the laptop: `kaggle/README.md`.
+
+**Why.** Owner's decision (2026-12-15): production lives on Kaggle; the laptop is for development.
+
+**Checks (written before the runs, `results/factory/README.md`).**
+
+| Check | Result | Target |
+|---|---|---|
+| ✅ F0 Factory on the laptop | 2/2 tables, 1/1 whole-image output identical | identical |
+| ✅ F1 Kaggle trial | 10/10 images built, fingerprints OK | 10/10 |
+| ✅ F2 Trial tables | 10/10 identical to the laptop's | identical |
+| ✅ F3 Trial whole-image outputs | 6/6 identical | identical |
+| ✅ F4 Speed | 138 images per hour (129–171 in production) | reported |
+| ✅ F5 Test reproduced | 915/915 images built, 915 tables identical; 365/365 test numbers identical | same to 4 decimals |
+| ✅ F6 Threshold reproduced | identical (difference 0.0); validation 156/156 numbers identical | same threshold |
+| ⚠️ F7 Outputs kept | kept as versioned Kaggle run outputs, not yet as a separate dataset | versioned private dataset |
+
+**In plain words.**
+- The test result (F1 0.602, 6 of 7 criteria) no longer depends on the laptop. Kaggle rebuilt it from NOAA's
+  archive, a fixed version of the code and the fingerprinted model, and got exactly the same numbers.
+- One hiccup: the first scoring run reported a "difference" that was a bug in my comparison script (all numbers
+  were equal). Fixed it and ran again to get a clean pass.
+- Not done yet: the factory only builds the images at the VIIRS overpass times. Making alarms for all 144 images a
+  day (needed for the false-alarm question) needs new code. It is planned with Stage 3.
+
+**Look at this.** `results/factory/README.md`, `results/factory/score_v2_run/` (the Kaggle reports),
+`results/model_v2/test_openings.md` ("Reproduction 1").
+
+**Your call.** Set the Stage 3 targets for the three real-life questions (`research/13_benchmarks.md` §6). The
+next steps are listed in the chat.
 
 ---
 

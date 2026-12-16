@@ -16,7 +16,7 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
   3. **Speed:** how many minutes before VIIRS / FIRMS do we flag a fire?
 
   Targets come from published benchmarks (with some leeway: one person, free tools) and are fixed by the owner before any run.
-- **Production lives on Kaggle.** Anything we keep (data, models, evaluations that count) must run on Kaggle from a pinned dataset version and git commit, with the model fingerprint (SHA-256) recorded. The laptop only controls things and runs quick checks. The 2.6 test runs on the laptop only because the whole images exist only there; it gets reproduced on Kaggle once the data factory exists.
+- **Production lives on Kaggle.** Anything we keep (data, models, evaluations that count) must run on Kaggle from a pinned dataset version and git commit, with the model fingerprint (SHA-256) recorded. The laptop only controls things and runs quick checks. The 2.6 test was reproduced on Kaggle exactly (2026-12-16); `kaggle/README.md` says how runs work.
 - **No new loops without the owner's criteria.** Finish what is pre-registered, then propose and wait.
 
 ## Status
@@ -38,7 +38,7 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 - [x] Stage 2.5 model v2 chosen and frozen: E13 (LightGBM, `max_delta_step`), validation F1 0.749 on every pixel vs NOAA 0.38; all 7 criteria pass on validation; 3 judge rounds (`results/model_v2/README.md`, `test_plan.md`)
 - [x] Stage 2.6 test, opening 1 (2026-12-15, laptop): 6/7 criteria pass. F1 0.602 vs NOAA 0.227, 90% of big fires found; criterion 4 fails (precision 0.852 vs NOAA strict 0.924) (`results/model_v2/test_openings.md`)
 - [x] Stage 2.6b model card (`results/model_v2/MODEL_CARD.md`)
-- [ ] Stage 2.7 cloud "data factory" on Kaggle (NOAA → tables in batches, no stored images, all 144 images a day, not only overpasses), checked against laptop tables; reproduce the 2.6 test on Kaggle
+- [x] Stage 2.7 production on Kaggle (2026-12-16): data factory (NOAA → tables + whole-image scores, no stored images) rebuilt all 915 val/test/Corrientes passes, tables identical to the laptop's; the 2.6 test and the frozen threshold reproduced on Kaggle to the last digit (`results/factory/README.md`). The all-144-images-a-day mode is not built yet: it moves to Stage 3 (false-alarm question)
 - [ ] Stage 2.8 laptop holds no needed data (training works without C:\fires-data)
 - [ ] Stage 3.0 benchmark research done (`research/13_benchmarks.md`, proposed targets in §6); owner sets the targets; plan `research/13_stage3_plan.md` (owner approves)
 - [ ] Stage 3.x (draft) E13's real-life scorecard at all hours, then model v3 (normal-for-this-hour background, SLSTR labels, hot-spot mask, new inputs)

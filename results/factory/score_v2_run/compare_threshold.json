@@ -1,0 +1,8 @@
+{
+ "file": "results/model_v2/frozen_threshold.json",
+ "numbers_compared": 1,
+ "max_abs_diff": 0.0,
+ "tol": 1e-09,
+ "differences_over_tol": [],
+ "same": true
+}
