@@ -64,6 +64,18 @@ if job.get("data_mode") == "factory":
     for f in ("passes.parquet", "viirs_points.parquet", "grid.npz", "keep_mask.npz"):
         if not os.path.exists(f"{s2}/{f}"):
             os.symlink(f"{src}/{f}", f"{s2}/{f}")
+    for f in ("modis_points.parquet", "masks_s3.npz"):   # private dataset fires-stage3-inputs (stage 3 jobs)
+        got = glob.glob(f"/kaggle/input/**/{f}", recursive=True)
+        if got and not os.path.exists(f"{s2}/{f}"):
+            os.symlink(got[0], f"{s2}/{f}")
+    if job.get("link_allday"):   # all-day factory outputs of earlier runs (attached kernel outputs)
+        os.makedirs(f"{s2}/allday", exist_ok=True)
+        n = 0
+        for f in glob.glob("/kaggle/input/**/allday/*.*", recursive=True):
+            if not os.path.exists(f"{s2}/allday/{os.path.basename(f)}"):
+                os.symlink(f, f"{s2}/allday/{os.path.basename(f)}")
+                n += 1
+        print(f"linked {n} all-day files", flush=True)
 elif not os.path.exists(f"{data}/stage2"):
     os.symlink(src, f"{data}/stage2")
 

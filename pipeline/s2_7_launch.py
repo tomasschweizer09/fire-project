@@ -21,7 +21,7 @@ from fires.config import DATA  # noqa: E402
 
 USER = "tomasschweizer09"
 KAGGLE = str(Path(sys.executable).with_name("kaggle"))
-DATASETS = [f"{USER}/fires-tables-v2", f"{USER}/fires-models"]
+DATASETS = [f"{USER}/fires-tables-v2", f"{USER}/fires-models", f"{USER}/fires-stage3-inputs"]
 
 
 def status(name):

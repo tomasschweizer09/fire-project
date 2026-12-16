@@ -198,4 +198,5 @@ Deep learning (Stage 4), the live trial on new images and the web page (Stage 5)
 
 1. ~~Approve this plan.~~ Approved 2026-12-16.
 2. ~~After 3.3: say go for training.~~ Given in advance, 2026-12-16.
-3. Before 3.6: say go for opening the test, and whether an independent AI judge reviews the work once first.
+3. ~~Before 3.6: say go for opening the test.~~ Given in advance, 2026-12-16: one opening for v3, once the model,
+   threshold and alert rule are frozen and committed. No AI judge review was asked for.

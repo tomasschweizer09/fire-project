@@ -66,9 +66,8 @@ def events(a, shape):
     plon = np.full((H + 2 * P, W + 2 * P), np.nan)
     for ts, idx in a.groupby("ts", sort=True).indices.items():
         r, c = a.row.values[idx] + P, a["col"].values[idx] + P
-        before = last.copy() if len(idx) > 5000 else None
         olds = []
-        for k, (i, y, x) in enumerate(zip(idx, r, c)):   # what was there before this image
+        for i, y, x in zip(idx, r, c):   # what was there before this image
             w = (slice(y - P, y + P + 1), slice(x - P, x + P + 1))
             t_w = last[w]
             recent = t_w > ts - NEW_S
@@ -79,7 +78,7 @@ def events(a, shape):
             ids = np.unique(eid[w][last[w] > ts - LINK_S])
             ids = {find(j) for j in ids if j >= 0}
             if ids:
-                root = min(ids)
+                root = min(ids)   # event numbers grow with time, so the smallest is the oldest
                 for j in ids:
                     parent[j] = root
             else:
@@ -91,13 +90,11 @@ def events(a, shape):
                 quiet[root] &= not olds[k]
             last[y, x], eid[y, x], plat[y, x], plon[y, x] = ts, root, lat[i], lon[i]
             out[i] = root
-        del before
     roots = np.array([find(j) for j in range(len(parent))], "int64")
     a = a.assign(event=roots[out] if len(a) else out)
     rows = []
     for j in np.unique(roots):
-        t0 = min(first[k][0] for k in np.nonzero(roots == j)[0]) if len(roots) < 2000 else first[j][0]
-        px = first[j][1]
+        t0, px = first[j]
         rows.append((j, t0, float(lat[px].mean()), float(lon[px].mean()), int(a.row.values[px[0]]),
                      int(a["col"].values[px[0]]), quiet[j]))
     E = pd.DataFrame(rows, columns=["event", "start", "lat", "lon", "row", "col", "new"])
