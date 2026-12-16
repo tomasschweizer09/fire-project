@@ -36,7 +36,8 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 - [x] Stage 2.3b all 2,007 tables on Kaggle dataset `tomasschweizer09/fires-tables-v2` (version 2; `pipeline/s2_kaggle_upload.py`)
 - [x] Stage 2.4 split checks + baselines v2 on Kaggle (5/5 checks; validation F1: model v1 recipe 0.56, NOAA 0.38, best day 0.50; `results/baselines_v2/README.md`)
 - [x] Stage 2.5 model v2 chosen and frozen: E13 (LightGBM, `max_delta_step`), validation F1 0.749 on every pixel vs NOAA 0.38; all 7 criteria pass on validation; 3 judge rounds (`results/model_v2/README.md`, `test_plan.md`)
-- [ ] Stage 2.6 test (locked; scored on every pixel per `results/model_v2/test_plan.md`) and model card. Opening 1 logged 2026-12-15, scoring on the laptop
+- [x] Stage 2.6 test, opening 1 (2026-12-15, laptop): 6/7 criteria pass. F1 0.602 vs NOAA 0.227, 90% of big fires found; criterion 4 fails (precision 0.852 vs NOAA strict 0.924) (`results/model_v2/test_openings.md`)
+- [ ] Stage 2.6b model card
 - [ ] Stage 2.7 cloud "data factory" on Kaggle (NOAA → tables in batches, no stored images, all 144 images a day, not only overpasses), checked against laptop tables; reproduce the 2.6 test on Kaggle
 - [ ] Stage 2.8 laptop holds no needed data (training works without C:\fires-data)
 - [ ] Stage 3.0 benchmark research + targets for the three real-life questions; plan `research/13_stage3_plan.md` (owner approves)

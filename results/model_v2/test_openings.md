@@ -13,4 +13,28 @@ Checked before starting: SHA-256 of `E13.lgb.txt` (`f7ef2254…9953`) and `B04.r
 
 Runs: `--split test --tag test_v2` and `--split corrientes --tag corrientes_v2`, exactly as in `test_plan.md`.
 
-Result: (filled in after scoring)
+Run notes: Claude Code stopped the first run at test pass 357/498 (laptop low on memory); resumed the same evening
+as the same opening (already-scored passes skipped). Before scoring, all 522 per-pass files were opened and each
+row count matched the count logged when it was saved (0 broken files). Scored with
+`s2_6_score_whole.py --tag test_v2 --extra_tag corrientes_v2 --model E13 --threshold_file
+results/model_v2/frozen_threshold.json`, frozen threshold only. Output: `whole_test_v2.json`.
+
+Passes scored: 519 = 497 test (1 of the 498 had no observed pixels) + 22 Corrientes (2 had no VIIRS pixels inside
+the Corrientes box).
+
+Result: **6 of 7 criteria pass; criterion 4 (few false alarms) fails.**
+
+| # | Criterion | Test result | Pass? |
+|---|---|---|---|
+| 1 | Beats NOAA overall | F1 0.602 vs NOAA strict 0.227, difference [+0.354, +0.396] | ✅ |
+| 2 | Beats NOAA by day | day F1 0.564 vs NOAA all codes 0.319, difference [+0.219, +0.271] | ✅ |
+| 3 | Night recall ≥ 0.30, precision ≥ 0.50 | recall 0.600, precision 0.831 | ✅ |
+| 4 | Precision ≥ NOAA strict − 0.05 | 0.852 vs 0.924 (needs ≥ 0.874), difference [−0.085, −0.059] | ❌ |
+| 5 | Big fires (≥ 50 MW) ≥ NOAA all codes | 0.901 vs 0.744, difference [+0.140, +0.176] | ✅ |
+| 6 | Criterion 1 on GOES-19 alone | 497 passes, difference [+0.353, +0.396] | ✅ |
+| 7 | Beats model v1 recipe (B04) | F1 0.602 vs 0.342, difference [+0.238, +0.284] | ✅ |
+
+Breakdowns (descriptive): 2025 FIRMS labels (203 passes) F1 0.616, precision 0.869; 2026 INPE labels (316 passes)
+F1 0.586, precision 0.831. Corrientes alone (22 passes) F1 0.776, precision 0.954 vs NOAA strict 0.960 (passes
+criterion 4 there). Validation was F1 0.749; the test landed inside the 0.48–0.76 range expected in `test_plan.md`.
+Model and threshold not changed after reading these numbers.

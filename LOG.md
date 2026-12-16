@@ -23,7 +23,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.2 | Train/test split | Split by date; no fire in both sides | ✅ done, 7/7 checks |
 | 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ✅ done (to beat: NOAA F1 0.17, rule F1 0.06); 1 sanity check ❌, explained |
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
-| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test next |
+| 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924) |
 | 3 | Combine sources | to be set | ⬜ |
 | 4 | Deep learning | to be set | ⬜ |
 
@@ -46,6 +46,56 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-15: Stage 2.6, the locked test (opening 1): 6 of 7 criteria pass; new project goals
+
+**What we did.**
+- Opened the test once (logged first in `results/model_v2/test_openings.md`). Scored the frozen E13, NOAA and
+  model v1's recipe on every pixel of 497 test images (Jul 2025 – Nov 2026, GOES-19) and 22 Corrientes 2022 images, on
+  the laptop.
+- The run was stopped once by Claude Code (laptop low on memory) at image 357 and resumed as the same opening. All
+  522 result files were checked complete before scoring.
+- Talked through the project with the owner and wrote down new goals in `CLAUDE.md` (below).
+
+**Why.** Plan step 2.6 (`results/model_v2/test_plan.md`, fixed before the opening).
+
+**Checks (the 7 criteria from `research/12_stage2_plan.md`, fixed 2026-12-13).**
+
+| Check | Test result | Target |
+|---|---|---|
+| ✅ 1 Beats NOAA overall | F1 0.602 vs 0.227, [+0.354, +0.396] | interval above 0 |
+| ✅ 2 Beats NOAA by day | 0.564 vs 0.319, [+0.219, +0.271] | interval above 0 |
+| ✅ 3 Night | recall 0.600, precision 0.831 | ≥ 0.30 and ≥ 0.50 |
+| ❌ 4 Few false alarms | precision 0.852 vs NOAA strict 0.924 | ≥ 0.874 (NOAA − 0.05) |
+| ✅ 5 Big fires | 90% found vs NOAA 74% | not worse than NOAA |
+| ✅ 6 GOES-19 | [+0.353, +0.396] | interval above 0 |
+| ✅ 7 Beats model v1 recipe | 0.602 vs 0.342, [+0.238, +0.284] | interval above 0 |
+
+**In plain words.**
+- On images it had never seen, E13 still beats NOAA by far: it finds **47% of VIIRS fire pixels and 90% of big
+  fires**, NOAA finds 13% and 54% (strict) or 74% (all codes).
+- **Criterion 4 fails**: 85 of 100 alarms are real, NOAA strict 92. Our precision held (0.865 on validation), but
+  NOAA's went up. We report it as failed and change nothing.
+- **F1 0.60, down from 0.75 on validation**: expected (validation flattered the winner, and the test is all
+  GOES-19). It landed inside the range written before the test.
+- 2026 labels from INPE give slightly lower scores for every method, as expected.
+
+**New goals (owner, written into `CLAUDE.md`).**
+- End product: a web page with live detection from two models (trees + deep learning), their metrics and the whole
+  project as documentation.
+- From now on tests answer **three real-life questions**: share of real fires caught (by size), false alarms per
+  day at all hours, minutes ahead of VIIRS / FIRMS.
+- **Production lives on Kaggle**; the laptop is for development. This test gets reproduced on Kaggle once the data
+  factory exists.
+- No new experiment loops until the owner sets the criteria. Before the live part: a few days of scoring on the
+  newest images.
+
+**Look at this.** `results/model_v2/test_openings.md` (full table and breakdowns), `whole_test_v2.json`.
+
+**Your call.** Next steps proposed: benchmark research for the three questions (you set the targets) and the Kaggle
+data factory, in parallel. Nothing starts until you say so.
 
 ---
 
