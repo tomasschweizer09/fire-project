@@ -1,0 +1,10 @@
+{"data_mode": "factory",
+ "keep": ["allday"],
+ "link_whole": [""],
+ "steps": [
+  {"script": "pipeline/s3_2_allday.py",
+   "args": ["--dates", "2024-03-03", "--models", "E13=lgb:{models}/E13.lgb.txt", "--workers", "4",
+            "--report", "{out}/allday_report.json"]},
+  {"script": "pipeline/s3_2_check.py",
+   "args": ["--ref", "/kaggle/working/data/stage2/whole/", "--report", "{out}/allday_check.json"]}],
+ "note": "Stage 3.2 trial: all 144 images of one validation day. Targets: >= 95% of available images done; E13 scores identical at the 3 VIIRS passes of that day; time that fits 8 days in 12 hours."}
