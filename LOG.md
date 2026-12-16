@@ -24,7 +24,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ✅ done (to beat: NOAA F1 0.17, rule F1 0.06); 1 sanity check ❌, explained |
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
-| 3 | Combine sources | to be set | ⬜ |
+| 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | 🟡 plan approved, 3.1 started |
 | 4 | Deep learning | to be set | ⬜ |
 
 ## Words you will see
@@ -46,6 +46,24 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-16 (later): Stage 3 targets set, plan written
+
+**What we did.**
+- The owner set the Stage 3 targets: the "minimum" column of `research/13_benchmarks.md` §6.
+- Wrote the Stage 3 plan (`research/13_stage3_plan.md`): measure E13 at all hours, then improve it, then one locked test.
+- Counted the hours E13 was trained on: only 0:00–3:59 and 13:00–16:59, Argentine time.
+
+**Why.** Targets come before any run, so the results can't bend them.
+
+**Checks.** None: no model was run. One finding: NASA FIRMS has free Terra MODIS fire points at about 10:00–12:59 and
+22:00–0:59 (1,745 days with fires in Argentina, 2019–2023), so we can get labels at new hours without a new account.
+
+**Look at this.** `research/13_stage3_plan.md`, sections 1 and 2.
+
+**Your call.** Plan approved the same day; training may follow the scorecard without a stop.
 
 ---
 

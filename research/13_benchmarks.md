@@ -200,6 +200,8 @@ None of these companies publishes a method, a test set or a false-alarm rate. Re
 
 ## 6. Proposed targets for this project (proposals; the owner decides)
 
+**Decided 2026-12-16:** the owner adopted the "Minimum" column as the Stage 3 targets (`13_stage3_plan.md` §2).
+
 **Ground rules for all three.** Scored on Argentina (and the full region as a second line), split day / night, with
 Patagonia (south of 40°S) reported apart. Scored on the **alert output the live system would really send**, i.e.
 after the persistence / cleaning rule, not the raw pixel model. 95% bootstrap intervals over days, as now.
