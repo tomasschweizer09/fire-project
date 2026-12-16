@@ -34,7 +34,9 @@ print("code commit", commit, "job", JOB_FILE, flush=True)
 job = json.load(open(f"{W}/repo/{JOB_FILE}"))
 os.makedirs(OUT, exist_ok=True)
 
-hits = glob.glob("/kaggle/input/**/passes_selected.csv", recursive=True)
+# attached kernel outputs also hold a copy of passes_selected.csv (in results/), so ask for the dataset's grid.npz too
+hits = [h for h in glob.glob("/kaggle/input/**/passes_selected.csv", recursive=True)
+        if os.path.exists(os.path.join(os.path.dirname(h), "grid.npz"))]
 if not hits:
     sys.exit("dataset fires-tables-v2 not found under /kaggle/input")
 src = os.path.dirname(hits[0])
