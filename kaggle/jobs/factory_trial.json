@@ -1,0 +1,8 @@
+{"script": "pipeline/s2_7_factory.py",
+ "data_mode": "factory",
+ "pip": ["scikit-learn==1.6.1"],
+ "args": ["--sample", "4,3,3", "--compare_dir", "{tables_ref}",
+          "--models", "E13=lgb:{models}/E13.lgb.txt,B04=v1:{models}/B04.rf.joblib",
+          "--whole_tag", "trial", "--workers", "4", "--opening", "Reproduction 1 (Kaggle)",
+          "--report", "{out}/factory_report.json"],
+ "note": "Stage 2.7 trial: 10 passes (4 train, 3 val, 3 test) rebuilt from NOAA on Kaggle; tables compared with the laptop-built tables in fires-tables-v2; whole-image outputs compared on the laptop afterwards."}

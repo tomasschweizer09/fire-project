@@ -38,3 +38,13 @@ Breakdowns (descriptive): 2025 FIRMS labels (203 passes) F1 0.616, precision 0.8
 F1 0.586, precision 0.831. Corrientes alone (22 passes) F1 0.776, precision 0.954 vs NOAA strict 0.960 (passes
 criterion 4 there). Validation was F1 0.749; the test landed inside the 0.48–0.76 range expected in `test_plan.md`.
 Model and threshold not changed after reading these numbers.
+
+## Reproduction 1 (Kaggle) (2026-12-15)
+
+Not a new opening: the same frozen model (`E13.lgb.txt`, SHA-256 `f7ef2254…9953`), the same frozen threshold and the
+same scoring code, run again on Kaggle from images re-downloaded from NOAA by the data factory
+(`pipeline/s2_7_factory.py`), so the result no longer depends on the laptop. Nothing is chosen or tuned from it.
+Owner's instruction (2026-12-15): production lives on Kaggle; reproduce the test there. Expected: the same per-pass
+outputs and the same numbers as opening 1. Any difference is reported here.
+
+Result: (filled in after the runs)

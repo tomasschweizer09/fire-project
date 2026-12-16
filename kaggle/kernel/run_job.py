@@ -1,34 +1,93 @@
-"""Kaggle notebook entry point (pushed with `kaggle kernels push -p kaggle/kernel`).
+"""Kaggle notebook entry point (pushed with `kaggle kernels push -p <kernel folder>`).
 
-1. Downloads the project code from GitHub.
-2. Finds the private dataset tomasschweizer09/fires-tables-v2 under /kaggle/input and points FIRES_DATA_DIR at it.
-3. Runs the script and arguments in kaggle/job.json, then copies results/ to /kaggle/working/out (fetched with
-   `kaggle kernels output`).
+1. Downloads the project code from GitHub (the commit is printed and saved).
+2. Finds the attached private datasets under /kaggle/input:
+   - fires-tables-v2 (pixel tables + small inputs), found by its passes_selected.csv;
+   - fires-models (production models), found by its SHA256SUMS; the fingerprints are checked before running.
+3. Data folder:
+   - "data_mode": "dataset" (default): FIRES_DATA_DIR/stage2 points at the read-only tables dataset (training);
+   - "data_mode": "factory": a writable FIRES_DATA_DIR/stage2 with links to the small input files only, so the
+     factory (pipeline/s2_7_factory.py) builds new tables, whole-image outputs and logs there.
+4. Optional "pip": packages to install first (e.g. scikit-learn==1.6.1 for model B04).
+5. Runs the script and arguments in the job file. In arguments, {models} becomes the models folder, {tables_ref}
+   the dataset's tables folder, {out} the output folder.
+6. Copies results/ (and, in factory mode, stage2/tables, stage2/whole and the factory log) to /kaggle/working/out,
+   fetched with `kaggle kernels output`.
+
+JOB_FILE is replaced by pipeline/s2_7_launch.py when a kernel is made for another job.
 """
 import glob
+import hashlib
 import json
 import os
 import shutil
 import subprocess
 import sys
 
+JOB_FILE = "kaggle/job.json"
 W = "/kaggle/working"
+OUT = f"{W}/out"
 subprocess.run(["git", "clone", "--depth", "1", "https://github.com/tomasschweizer09/fire-project.git", f"{W}/repo"],
                check=True)
+commit = subprocess.run(["git", "-C", f"{W}/repo", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+print("code commit", commit, "job", JOB_FILE, flush=True)
+job = json.load(open(f"{W}/repo/{JOB_FILE}"))
+os.makedirs(OUT, exist_ok=True)
+
 hits = glob.glob("/kaggle/input/**/passes_selected.csv", recursive=True)
 if not hits:
-    sys.exit("dataset not found under /kaggle/input")
+    sys.exit("dataset fires-tables-v2 not found under /kaggle/input")
 src = os.path.dirname(hits[0])
-os.makedirs(f"{W}/data", exist_ok=True)
-if not os.path.exists(f"{W}/data/stage2"):
-    os.symlink(src, f"{W}/data/stage2")
-print("dataset at", src, "tables:", len(glob.glob(f"{src}/tables/*.parquet")), flush=True)
-commit = subprocess.run(["git", "-C", f"{W}/repo", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-print("code commit", commit, flush=True)
-job = json.load(open(f"{W}/repo/kaggle/job.json"))
-env = dict(os.environ, FIRES_DATA_DIR=f"{W}/data", PYTHONUNBUFFERED="1")
-r = subprocess.run([sys.executable, "-X", "utf8", job["script"], *job["args"]], cwd=f"{W}/repo", env=env)
-shutil.copytree(f"{W}/repo/results", f"{W}/out", dirs_exist_ok=True)
+print("tables dataset at", src, "tables:", len(glob.glob(f"{src}/tables/*.parquet")), flush=True)
+
+models_dir = ""
+sums = glob.glob("/kaggle/input/**/SHA256SUMS", recursive=True)
+if sums:
+    models_dir = os.path.dirname(sums[0])
+    checked = {}
+    for line in open(sums[0]):
+        want, name = line.split()
+        name = name.lstrip("*")
+        h = hashlib.sha256(open(f"{models_dir}/{name}", "rb").read()).hexdigest()
+        checked[name] = h == want
+        print(f"model file {name}: sha256 {'OK' if h == want else 'MISMATCH ' + h}", flush=True)
+    if not all(checked.values()):
+        sys.exit("model fingerprints do not match SHA256SUMS")
+
+data = f"{W}/data"
+os.makedirs(data, exist_ok=True)
+if job.get("data_mode") == "factory":
+    s2 = f"{data}/stage2"
+    os.makedirs(s2, exist_ok=True)
+    for f in ("passes.parquet", "viirs_points.parquet", "grid.npz", "keep_mask.npz"):
+        if not os.path.exists(f"{s2}/{f}"):
+            os.symlink(f"{src}/{f}", f"{s2}/{f}")
+elif not os.path.exists(f"{data}/stage2"):
+    os.symlink(src, f"{data}/stage2")
+
+if job.get("pip"):
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", *job["pip"]], check=True)
+subprocess.run([sys.executable, "-c", "import sklearn, lightgbm, pandas, numpy, s3fs, xarray, h5netcdf; "
+                "print('versions: sklearn', sklearn.__version__, 'lightgbm', lightgbm.__version__, "
+                "'pandas', pandas.__version__, 'numpy', numpy.__version__)"])
+
+subs = {"{models}": models_dir, "{tables_ref}": f"{src}/tables", "{out}": OUT}
+args = []
+for x in job["args"]:
+    for k, v in subs.items():
+        x = x.replace(k, v)
+    args.append(x)
+env = dict(os.environ, FIRES_DATA_DIR=data, PYTHONUNBUFFERED="1")
+r = subprocess.run([sys.executable, "-X", "utf8", job["script"], *args], cwd=f"{W}/repo", env=env)
+
+json.dump({"commit": commit, "job": JOB_FILE, "returncode": r.returncode}, open(f"{OUT}/run_info.json", "w"))
+shutil.copytree(f"{W}/repo/results", f"{OUT}/results", dirs_exist_ok=True)
+if job.get("data_mode") == "factory":
+    for d in job.get("keep", ["tables", "whole"]):
+        if os.path.isdir(f"{data}/stage2/{d}"):
+            shutil.copytree(f"{data}/stage2/{d}", f"{OUT}/{d}", dirs_exist_ok=True)
+    if os.path.exists(f"{data}/stage2/factory_log.jsonl"):
+        shutil.copy(f"{data}/stage2/factory_log.jsonl", OUT)
 shutil.rmtree(f"{W}/repo", ignore_errors=True)
-shutil.rmtree(f"{W}/data", ignore_errors=True)
+shutil.rmtree(data, ignore_errors=True)
 sys.exit(r.returncode)
