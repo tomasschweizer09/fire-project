@@ -24,7 +24,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ✅ done (to beat: NOAA F1 0.17, rule F1 0.06); 1 sanity check ❌, explained |
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
-| 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | 🟡 plan approved, 3.1 started |
+| 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | 🟡 E13 scorecard done: detection ✅, speed ✅, false alarms ❌ (136 a day, target 10); v3 training |
 | 4 | Deep learning | to be set | ⬜ |
 
 ## Words you will see
@@ -46,6 +46,36 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-17: Stage 3.3, E13 in real life: good at finding fires, far too many false alarms
+
+**What we did.**
+- Built a factory mode for all 144 images a day and ran it on 40 development days (30 scored) on Kaggle.
+- Built the scorecard for the three real-life questions and ran E13 and NOAA through it.
+- Prepared model v3: 691 new training images at hours E13 never saw (labels from Terra MODIS), "normal for this hour" maps,
+  and 8 experiments written down before seeing any score. Training is running.
+
+**Why.** Stage 3 plan, steps 3.1 to 3.5.
+
+**Checks (targets fixed 2026-12-16; alert at first detection, Argentina).**
+
+| Question | Result | Target |
+|---|---|---|
+| ✅ Detection (D1-D6) | 97% of fires >= 100 MW, 33% of all fires; beats NOAA in every size | 90%, 30% |
+| ❌ False alerts per day, fire season | 136 (176 with doubtful ones) | 10 |
+| ❌ Alerts that are real | 29% (24%) | 50% |
+| ❌ False alerts vs NOAA | 6.2x | 3x |
+| ✅ Speed (S1-S3) | 73% flagged before VIIRS; median 60 min before it | 40% |
+| ✅ All-day factory | 144/144 trial images; scores identical on 36 of 36 overpasses | 95%; identical |
+
+**In plain words.** The model sees fires early and well, but a live version would cry wolf over 100 times a day. Half of the
+false alerts last one image, and many come in the morning, when E13 was never trained. Waiting for a second image halves them.
+
+**Look at this.** `results/stage3/README.md`.
+
+**Your call.** Nothing now. v3 is compared next, by the rule already fixed.
 
 ---
 

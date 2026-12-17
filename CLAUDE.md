@@ -41,7 +41,8 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 - [x] Stage 2.7 production on Kaggle (2026-12-16): data factory (NOAA → tables + whole-image scores, no stored images) rebuilt all 915 val/test/Corrientes passes, tables identical to the laptop's; the 2.6 test and the frozen threshold reproduced on Kaggle to the last digit (`results/factory/README.md`). The all-144-images-a-day mode is not built yet: it moves to Stage 3 (false-alarm question)
 - [ ] Stage 2.8 laptop holds no needed data (training works without C:\fires-data)
 - [x] Stage 3.0 benchmark research done (`research/13_benchmarks.md`); targets set by the owner 2026-12-16 (the §6 minimums); plan written, `research/13_stage3_plan.md`, approved by the owner 2026-12-16 (no stop between E13's scorecard and training)
-- [ ] Stage 3.x (draft) E13's real-life scorecard at all hours, then model v3 (normal-for-this-hour background, SLSTR labels, hot-spot mask, new inputs)
+- [x] Stage 3.1-3.3 labels at new hours (Terra MODIS), all-day factory, E13's real-life scorecard on 30 development days: detection and speed targets pass, false alarms fail (136 a day over Argentina, target 10) (`results/stage3/README.md`)
+- [ ] Stage 3.4-3.7 model v3 (new-hour training images, normal-for-this-hour maps; at most 12 experiments), then the locked test once (opening 2, approved by the owner 2026-12-16)
 - [ ] Stage 4 deep learning
 - [ ] Stage 5 trial on newer images before going live: over a few days, score the model on the newest images (not live detection, just pictures newer than anything it has seen; how many images and days to be set later). Build the live runner and website only if the results stay good (owner decision, 2026-12-15)
 

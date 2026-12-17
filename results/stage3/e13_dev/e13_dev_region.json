@@ -1,0 +1,2907 @@
+{
+ "set": "dev",
+ "score": "E13",
+ "threshold": 1.5903062739766605,
+ "area": "region",
+ "missing_blocks": [],
+ "scored_days": 30,
+ "overpasses": 280,
+ "rules": {
+  "first": {
+   "model": {
+    "fires": {
+     "0-5 MW": {
+      "n": 11826,
+      "value": 0.273,
+      "ci": [
+       0.2072,
+       0.3171
+      ]
+     },
+     "5-10 MW": {
+      "n": 5606,
+      "value": 0.3965,
+      "ci": [
+       0.2971,
+       0.4728
+      ]
+     },
+     "10-50 MW": {
+      "n": 5116,
+      "value": 0.7111,
+      "ci": [
+       0.6044,
+       0.779
+      ]
+     },
+     "50-100 MW": {
+      "n": 556,
+      "value": 0.946,
+      "ci": [
+       0.8858,
+       0.9765
+      ]
+     },
+     ">=100 MW": {
+      "n": 459,
+      "value": 0.9913,
+      "ci": [
+       0.9726,
+       0.9982
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.4274,
+      "ci": [
+       0.3306,
+       0.4895
+      ]
+     }
+    },
+    "fires_by_sum": {
+     "0-5 MW": {
+      "n": 8992,
+      "value": 0.1581,
+      "ci": [
+       0.121,
+       0.1871
+      ]
+     },
+     "5-10 MW": {
+      "n": 4450,
+      "value": 0.3285,
+      "ci": [
+       0.2437,
+       0.3916
+      ]
+     },
+     "10-50 MW": {
+      "n": 6770,
+      "value": 0.6021,
+      "ci": [
+       0.4908,
+       0.6827
+      ]
+     },
+     "50-100 MW": {
+      "n": 1318,
+      "value": 0.8596,
+      "ci": [
+       0.7819,
+       0.9102
+      ]
+     },
+     ">=100 MW": {
+      "n": 2033,
+      "value": 0.9729,
+      "ci": [
+       0.9395,
+       0.9873
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.4274,
+      "ci": [
+       0.3339,
+       0.4901
+      ]
+     }
+    },
+    "events": {
+     "n": 23322,
+     "real": 5225,
+     "false": 14360,
+     "doubtful": 3737,
+     "real_or_seen_before": 6274,
+     "confirmed_by_luck": 0.0079
+    },
+    "precision_known": {
+     "value": 0.2668,
+     "ci": [
+      0.2282,
+      0.3015
+     ]
+    },
+    "precision_strict": {
+     "value": 0.224,
+     "ci": [
+      0.1927,
+      0.2491
+     ]
+    },
+    "false_per_day_season": {
+     "value": 513.75,
+     "ci": [
+      398.499,
+      636.7948
+     ]
+    },
+    "false_or_doubtful_per_day_season": {
+     "value": 650.7083,
+     "ci": [
+      537.0115,
+      770.8813
+     ]
+    },
+    "false_per_day_all": {
+     "value": 478.6667,
+     "ci": [
+      388.795,
+      591.2433
+     ]
+    },
+    "by_hour": {
+     "0": {
+      "events": 445,
+      "real": 92,
+      "false": 331,
+      "doubtful": 22
+     },
+     "1": {
+      "events": 949,
+      "real": 89,
+      "false": 824,
+      "doubtful": 36
+     },
+     "2": {
+      "events": 877,
+      "real": 29,
+      "false": 769,
+      "doubtful": 79
+     },
+     "3": {
+      "events": 228,
+      "real": 9,
+      "false": 193,
+      "doubtful": 26
+     },
+     "4": {
+      "events": 65,
+      "real": 9,
+      "false": 51,
+      "doubtful": 5
+     },
+     "5": {
+      "events": 45,
+      "real": 7,
+      "false": 34,
+      "doubtful": 4
+     },
+     "6": {
+      "events": 110,
+      "real": 7,
+      "false": 92,
+      "doubtful": 11
+     },
+     "7": {
+      "events": 285,
+      "real": 39,
+      "false": 234,
+      "doubtful": 12
+     },
+     "8": {
+      "events": 790,
+      "real": 119,
+      "false": 619,
+      "doubtful": 52
+     },
+     "9": {
+      "events": 1386,
+      "real": 230,
+      "false": 1072,
+      "doubtful": 84
+     },
+     "10": {
+      "events": 1749,
+      "real": 349,
+      "false": 1319,
+      "doubtful": 81
+     },
+     "11": {
+      "events": 1560,
+      "real": 354,
+      "false": 1140,
+      "doubtful": 66
+     },
+     "12": {
+      "events": 1396,
+      "real": 446,
+      "false": 922,
+      "doubtful": 28
+     },
+     "13": {
+      "events": 1703,
+      "real": 828,
+      "false": 860,
+      "doubtful": 15
+     },
+     "14": {
+      "events": 2223,
+      "real": 948,
+      "false": 1024,
+      "doubtful": 251
+     },
+     "15": {
+      "events": 2389,
+      "real": 566,
+      "false": 1283,
+      "doubtful": 540
+     },
+     "16": {
+      "events": 2119,
+      "real": 205,
+      "false": 1101,
+      "doubtful": 813
+     },
+     "17": {
+      "events": 1576,
+      "real": 160,
+      "false": 805,
+      "doubtful": 611
+     },
+     "18": {
+      "events": 1092,
+      "real": 155,
+      "false": 576,
+      "doubtful": 361
+     },
+     "19": {
+      "events": 655,
+      "real": 129,
+      "false": 344,
+      "doubtful": 182
+     },
+     "20": {
+      "events": 499,
+      "real": 144,
+      "false": 221,
+      "doubtful": 134
+     },
+     "21": {
+      "events": 401,
+      "real": 141,
+      "false": 153,
+      "doubtful": 107
+     },
+     "22": {
+      "events": 360,
+      "real": 94,
+      "false": 180,
+      "doubtful": 86
+     },
+     "23": {
+      "events": 420,
+      "real": 76,
+      "false": 213,
+      "doubtful": 131
+     }
+    },
+    "worst_hour": {
+     "known": 0.0363,
+     "strict": 0.0331,
+     "hour_strict": 2,
+     "hours_with_20_events": 24
+    },
+    "pixel_precision": {
+     "value": 0.8645,
+     "ci": [
+      0.8387,
+      0.878
+     ]
+    },
+    "speed": {
+     "new_fires": 11395,
+     "seen": 6937,
+     "flagged_before": {
+      "value": 0.7363,
+      "ci": [
+       0.6991,
+       0.763
+      ]
+     },
+     "median_lead_viirs_min": 70.0,
+     "median_lead_firms_min": 250.0
+    }
+   },
+   "noaa_strict": {
+    "fires": {
+     "0-5 MW": {
+      "n": 11826,
+      "value": 0.007,
+      "ci": [
+       0.0034,
+       0.0108
+      ]
+     },
+     "5-10 MW": {
+      "n": 5606,
+      "value": 0.064,
+      "ci": [
+       0.038,
+       0.0853
+      ]
+     },
+     "10-50 MW": {
+      "n": 5116,
+      "value": 0.329,
+      "ci": [
+       0.2478,
+       0.3892
+      ]
+     },
+     "50-100 MW": {
+      "n": 556,
+      "value": 0.7482,
+      "ci": [
+       0.6404,
+       0.8191
+      ]
+     },
+     ">=100 MW": {
+      "n": 459,
+      "value": 0.9194,
+      "ci": [
+       0.8741,
+       0.9437
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.1257,
+      "ci": [
+       0.0831,
+       0.1626
+      ]
+     }
+    },
+    "fires_by_sum": {
+     "0-5 MW": {
+      "n": 8992,
+      "value": 0.0012,
+      "ci": [
+       0.0007,
+       0.0017
+      ]
+     },
+     "5-10 MW": {
+      "n": 4450,
+      "value": 0.0117,
+      "ci": [
+       0.0081,
+       0.015
+      ]
+     },
+     "10-50 MW": {
+      "n": 6770,
+      "value": 0.1121,
+      "ci": [
+       0.0836,
+       0.1331
+      ]
+     },
+     "50-100 MW": {
+      "n": 1318,
+      "value": 0.4484,
+      "ci": [
+       0.3627,
+       0.5113
+      ]
+     },
+     ">=100 MW": {
+      "n": 2033,
+      "value": 0.7624,
+      "ci": [
+       0.6806,
+       0.817
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.1257,
+      "ci": [
+       0.0863,
+       0.1599
+      ]
+     }
+    },
+    "events": {
+     "n": 6395,
+     "real": 3146,
+     "false": 2338,
+     "doubtful": 911,
+     "real_or_seen_before": 3827,
+     "confirmed_by_luck": 0.0072
+    },
+    "precision_known": {
+     "value": 0.5737,
+     "ci": [
+      0.505,
+      0.6379
+     ]
+    },
+    "precision_strict": {
+     "value": 0.4919,
+     "ci": [
+      0.4361,
+      0.5346
+     ]
+    },
+    "false_per_day_season": {
+     "value": 89.9167,
+     "ci": [
+      67.6229,
+      119.001
+     ]
+    },
+    "false_or_doubtful_per_day_season": {
+     "value": 125.375,
+     "ci": [
+      99.2865,
+      154.0927
+     ]
+    },
+    "false_per_day_all": {
+     "value": 77.9333,
+     "ci": [
+      56.5983,
+      102.0667
+     ]
+    },
+    "by_hour": {
+     "0": {
+      "events": 17,
+      "real": 14,
+      "false": 3,
+      "doubtful": 0
+     },
+     "1": {
+      "events": 16,
+      "real": 12,
+      "false": 4,
+      "doubtful": 0
+     },
+     "2": {
+      "events": 10,
+      "real": 7,
+      "false": 3,
+      "doubtful": 0
+     },
+     "3": {
+      "events": 17,
+      "real": 9,
+      "false": 8,
+      "doubtful": 0
+     },
+     "4": {
+      "events": 8,
+      "real": 2,
+      "false": 6,
+      "doubtful": 0
+     },
+     "5": {
+      "events": 6,
+      "real": 4,
+      "false": 2,
+      "doubtful": 0
+     },
+     "6": {
+      "events": 16,
+      "real": 2,
+      "false": 11,
+      "doubtful": 3
+     },
+     "7": {
+      "events": 35,
+      "real": 21,
+      "false": 12,
+      "doubtful": 2
+     },
+     "8": {
+      "events": 82,
+      "real": 55,
+      "false": 25,
+      "doubtful": 2
+     },
+     "9": {
+      "events": 158,
+      "real": 108,
+      "false": 48,
+      "doubtful": 2
+     },
+     "10": {
+      "events": 256,
+      "real": 151,
+      "false": 94,
+      "doubtful": 11
+     },
+     "11": {
+      "events": 458,
+      "real": 247,
+      "false": 178,
+      "doubtful": 33
+     },
+     "12": {
+      "events": 621,
+      "real": 339,
+      "false": 250,
+      "doubtful": 32
+     },
+     "13": {
+      "events": 871,
+      "real": 507,
+      "false": 338,
+      "doubtful": 26
+     },
+     "14": {
+      "events": 999,
+      "real": 598,
+      "false": 312,
+      "doubtful": 89
+     },
+     "15": {
+      "events": 834,
+      "real": 406,
+      "false": 284,
+      "doubtful": 144
+     },
+     "16": {
+      "events": 784,
+      "real": 207,
+      "false": 309,
+      "doubtful": 268
+     },
+     "17": {
+      "events": 511,
+      "real": 143,
+      "false": 218,
+      "doubtful": 150
+     },
+     "18": {
+      "events": 318,
+      "real": 106,
+      "false": 125,
+      "doubtful": 87
+     },
+     "19": {
+      "events": 162,
+      "real": 65,
+      "false": 62,
+      "doubtful": 35
+     },
+     "20": {
+      "events": 98,
+      "real": 53,
+      "false": 29,
+      "doubtful": 16
+     },
+     "21": {
+      "events": 49,
+      "real": 40,
+      "false": 3,
+      "doubtful": 6
+     },
+     "22": {
+      "events": 46,
+      "real": 36,
+      "false": 8,
+      "doubtful": 2
+     },
+     "23": {
+      "events": 23,
+      "real": 14,
+      "false": 6,
+      "doubtful": 3
+     }
+    },
+    "worst_hour": {
+     "known": 0.3961,
+     "strict": 0.264,
+     "hour_strict": 16,
+     "hours_with_20_events": 17
+    },
+    "pixel_precision": {
+     "value": 0.9235,
+     "ci": [
+      0.8814,
+      0.94
+     ]
+    },
+    "speed": {
+     "new_fires": 11395,
+     "seen": 3076,
+     "flagged_before": {
+      "value": 0.6505,
+      "ci": [
+       0.6168,
+       0.6782
+      ]
+     },
+     "median_lead_viirs_min": 40.0,
+     "median_lead_firms_min": 220.0
+    }
+   },
+   "fires_both_see": 3023,
+   "targets": {
+    "D1": {
+     "value": 0.9913,
+     "target": 0.9,
+     "pass": true
+    },
+    "D2": {
+     "value": 0.946,
+     "target": 0.75,
+     "pass": true
+    },
+    "D3": {
+     "value": 0.7111,
+     "target": 0.4,
+     "pass": true
+    },
+    "D4": {
+     "value": 0.3965,
+     "target": 0.15,
+     "pass": true
+    },
+    "D5": {
+     "value": 0.4274,
+     "target": 0.3,
+     "pass": true
+    },
+    "D6": {
+     "value": null,
+     "target": "beats NOAA in every size group",
+     "pass": true
+    },
+    "F1": {
+     "value": [
+      0.2668,
+      0.224
+     ],
+     "target": 0.5,
+     "pass": "no"
+    },
+    "F2": {
+     "value": [
+      0.0363,
+      0.0331
+     ],
+     "target": 0.3,
+     "pass": "no"
+    },
+    "F3": {
+     "value": [
+      513.75,
+      650.7083
+     ],
+     "target": 10,
+     "pass": "no"
+    },
+    "F4": {
+     "value": [
+      0.8645,
+      0.9235
+     ],
+     "target": "NOAA strict - 0.05",
+     "pass": false
+    },
+    "F5": {
+     "value": [
+      478.6667,
+      77.9333
+     ],
+     "target": "<= 3x NOAA",
+     "pass": false
+    },
+    "S1": {
+     "value": 0.7363,
+     "target": 0.4,
+     "pass": true
+    },
+    "S2": {
+     "value": 250.0,
+     "target": 60,
+     "pass": true
+    },
+    "S3": {
+     "value": 0.9633,
+     "target": 0.6,
+     "pass": true
+    }
+   }
+  },
+  "first+mask": {
+   "model": {
+    "fires": {
+     "0-5 MW": {
+      "n": 11826,
+      "value": 0.2207,
+      "ci": [
+       0.1639,
+       0.2625
+      ]
+     },
+     "5-10 MW": {
+      "n": 5606,
+      "value": 0.3218,
+      "ci": [
+       0.2319,
+       0.389
+      ]
+     },
+     "10-50 MW": {
+      "n": 5116,
+      "value": 0.6032,
+      "ci": [
+       0.4989,
+       0.6733
+      ]
+     },
+     "50-100 MW": {
+      "n": 556,
+      "value": 0.8381,
+      "ci": [
+       0.7325,
+       0.8954
+      ]
+     },
+     ">=100 MW": {
+      "n": 459,
+      "value": 0.9521,
+      "ci": [
+       0.9086,
+       0.9703
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.3566,
+      "ci": [
+       0.2769,
+       0.4132
+      ]
+     }
+    },
+    "fires_by_sum": {
+     "0-5 MW": {
+      "n": 8992,
+      "value": 0.121,
+      "ci": [
+       0.0879,
+       0.1441
+      ]
+     },
+     "5-10 MW": {
+      "n": 4450,
+      "value": 0.2694,
+      "ci": [
+       0.198,
+       0.3249
+      ]
+     },
+     "10-50 MW": {
+      "n": 6770,
+      "value": 0.4905,
+      "ci": [
+       0.3912,
+       0.5605
+      ]
+     },
+     "50-100 MW": {
+      "n": 1318,
+      "value": 0.7246,
+      "ci": [
+       0.6336,
+       0.7842
+      ]
+     },
+     ">=100 MW": {
+      "n": 2033,
+      "value": 0.9051,
+      "ci": [
+       0.831,
+       0.9366
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.3566,
+      "ci": [
+       0.2709,
+       0.4178
+      ]
+     }
+    },
+    "events": {
+     "n": 21463,
+     "real": 4712,
+     "false": 13370,
+     "doubtful": 3381,
+     "real_or_seen_before": 5642,
+     "confirmed_by_luck": 0.0073
+    },
+    "precision_known": {
+     "value": 0.2606,
+     "ci": [
+      0.218,
+      0.2968
+     ]
+    },
+    "precision_strict": {
+     "value": 0.2195,
+     "ci": [
+      0.186,
+      0.2471
+     ]
+    },
+    "false_per_day_season": {
+     "value": 478.5417,
+     "ci": [
+      370.8302,
+      606.1313
+     ]
+    },
+    "false_or_doubtful_per_day_season": {
+     "value": 602.25,
+     "ci": [
+      494.7677,
+      727.1875
+     ]
+    },
+    "false_per_day_all": {
+     "value": 445.6667,
+     "ci": [
+      357.6983,
+      553.7125
+     ]
+    },
+    "by_hour": {
+     "0": {
+      "events": 399,
+      "real": 78,
+      "false": 301,
+      "doubtful": 20
+     },
+     "1": {
+      "events": 867,
+      "real": 61,
+      "false": 770,
+      "doubtful": 36
+     },
+     "2": {
+      "events": 808,
+      "real": 26,
+      "false": 709,
+      "doubtful": 73
+     },
+     "3": {
+      "events": 198,
+      "real": 9,
+      "false": 170,
+      "doubtful": 19
+     },
+     "4": {
+      "events": 53,
+      "real": 8,
+      "false": 40,
+      "doubtful": 5
+     },
+     "5": {
+      "events": 35,
+      "real": 3,
+      "false": 29,
+      "doubtful": 3
+     },
+     "6": {
+      "events": 103,
+      "real": 5,
+      "false": 88,
+      "doubtful": 10
+     },
+     "7": {
+      "events": 273,
+      "real": 35,
+      "false": 226,
+      "doubtful": 12
+     },
+     "8": {
+      "events": 750,
+      "real": 111,
+      "false": 589,
+      "doubtful": 50
+     },
+     "9": {
+      "events": 1313,
+      "real": 207,
+      "false": 1025,
+      "doubtful": 81
+     },
+     "10": {
+      "events": 1650,
+      "real": 318,
+      "false": 1256,
+      "doubtful": 76
+     },
+     "11": {
+      "events": 1427,
+      "real": 305,
+      "false": 1062,
+      "doubtful": 60
+     },
+     "12": {
+      "events": 1304,
+      "real": 397,
+      "false": 887,
+      "doubtful": 20
+     },
+     "13": {
+      "events": 1559,
+      "real": 740,
+      "false": 805,
+      "doubtful": 14
+     },
+     "14": {
+      "events": 2025,
+      "real": 856,
+      "false": 934,
+      "doubtful": 235
+     },
+     "15": {
+      "events": 2224,
+      "real": 528,
+      "false": 1218,
+      "doubtful": 478
+     },
+     "16": {
+      "events": 1961,
+      "real": 193,
+      "false": 1023,
+      "doubtful": 745
+     },
+     "17": {
+      "events": 1415,
+      "real": 150,
+      "false": 723,
+      "doubtful": 542
+     },
+     "18": {
+      "events": 992,
+      "real": 152,
+      "false": 512,
+      "doubtful": 328
+     },
+     "19": {
+      "events": 592,
+      "real": 115,
+      "false": 315,
+      "doubtful": 162
+     },
+     "20": {
+      "events": 436,
+      "real": 125,
+      "false": 192,
+      "doubtful": 119
+     },
+     "21": {
+      "events": 363,
+      "real": 136,
+      "false": 133,
+      "doubtful": 94
+     },
+     "22": {
+      "events": 339,
+      "real": 89,
+      "false": 169,
+      "doubtful": 81
+     },
+     "23": {
+      "events": 377,
+      "real": 65,
+      "false": 194,
+      "doubtful": 118
+     }
+    },
+    "worst_hour": {
+     "known": 0.0354,
+     "strict": 0.0322,
+     "hour_strict": 2,
+     "hours_with_20_events": 24
+    },
+    "pixel_precision": {
+     "value": 0.8596,
+     "ci": [
+      0.8312,
+      0.8722
+     ]
+    },
+    "speed": {
+     "new_fires": 11395,
+     "seen": 5960,
+     "flagged_before": {
+      "value": 0.7372,
+      "ci": [
+       0.7021,
+       0.7637
+      ]
+     },
+     "median_lead_viirs_min": 70.0,
+     "median_lead_firms_min": 250.0
+    }
+   },
+   "noaa_strict": {
+    "fires": {
+     "0-5 MW": {
+      "n": 11826,
+      "value": 0.0056,
+      "ci": [
+       0.0028,
+       0.0086
+      ]
+     },
+     "5-10 MW": {
+      "n": 5606,
+      "value": 0.0487,
+      "ci": [
+       0.0287,
+       0.0661
+      ]
+     },
+     "10-50 MW": {
+      "n": 5116,
+      "value": 0.2721,
+      "ci": [
+       0.2005,
+       0.3234
+      ]
+     },
+     "50-100 MW": {
+      "n": 556,
+      "value": 0.6565,
+      "ci": [
+       0.5249,
+       0.7475
+      ]
+     },
+     ">=100 MW": {
+      "n": 459,
+      "value": 0.8693,
+      "ci": [
+       0.7993,
+       0.9033
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.1059,
+      "ci": [
+       0.0684,
+       0.1377
+      ]
+     }
+    },
+    "fires_by_sum": {
+     "0-5 MW": {
+      "n": 8992,
+      "value": 0.001,
+      "ci": [
+       0.0005,
+       0.0015
+      ]
+     },
+     "5-10 MW": {
+      "n": 4450,
+      "value": 0.0092,
+      "ci": [
+       0.0058,
+       0.0125
+      ]
+     },
+     "10-50 MW": {
+      "n": 6770,
+      "value": 0.087,
+      "ci": [
+       0.0647,
+       0.104
+      ]
+     },
+     "50-100 MW": {
+      "n": 1318,
+      "value": 0.3589,
+      "ci": [
+       0.2799,
+       0.4172
+      ]
+     },
+     ">=100 MW": {
+      "n": 2033,
+      "value": 0.6803,
+      "ci": [
+       0.5795,
+       0.7377
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.1059,
+      "ci": [
+       0.0673,
+       0.1368
+      ]
+     }
+    },
+    "events": {
+     "n": 5483,
+     "real": 2661,
+     "false": 2031,
+     "doubtful": 791,
+     "real_or_seen_before": 3193,
+     "confirmed_by_luck": 0.0089
+    },
+    "precision_known": {
+     "value": 0.5671,
+     "ci": [
+      0.4922,
+      0.6276
+     ]
+    },
+    "precision_strict": {
+     "value": 0.4853,
+     "ci": [
+      0.4272,
+      0.5337
+     ]
+    },
+    "false_per_day_season": {
+     "value": 78.2917,
+     "ci": [
+      57.4115,
+      101.501
+     ]
+    },
+    "false_or_doubtful_per_day_season": {
+     "value": 109.125,
+     "ci": [
+      85.999,
+      135.7562
+     ]
+    },
+    "false_per_day_all": {
+     "value": 67.7,
+     "ci": [
+      49.5975,
+      88.6675
+     ]
+    },
+    "by_hour": {
+     "0": {
+      "events": 16,
+      "real": 13,
+      "false": 3,
+      "doubtful": 0
+     },
+     "1": {
+      "events": 13,
+      "real": 10,
+      "false": 3,
+      "doubtful": 0
+     },
+     "2": {
+      "events": 9,
+      "real": 6,
+      "false": 3,
+      "doubtful": 0
+     },
+     "3": {
+      "events": 11,
+      "real": 4,
+      "false": 7,
+      "doubtful": 0
+     },
+     "4": {
+      "events": 5,
+      "real": 0,
+      "false": 5,
+      "doubtful": 0
+     },
+     "5": {
+      "events": 6,
+      "real": 4,
+      "false": 2,
+      "doubtful": 0
+     },
+     "6": {
+      "events": 12,
+      "real": 1,
+      "false": 8,
+      "doubtful": 3
+     },
+     "7": {
+      "events": 31,
+      "real": 20,
+      "false": 9,
+      "doubtful": 2
+     },
+     "8": {
+      "events": 74,
+      "real": 50,
+      "false": 22,
+      "doubtful": 2
+     },
+     "9": {
+      "events": 143,
+      "real": 95,
+      "false": 47,
+      "doubtful": 1
+     },
+     "10": {
+      "events": 225,
+      "real": 132,
+      "false": 86,
+      "doubtful": 7
+     },
+     "11": {
+      "events": 404,
+      "real": 214,
+      "false": 162,
+      "doubtful": 28
+     },
+     "12": {
+      "events": 541,
+      "real": 280,
+      "false": 229,
+      "doubtful": 32
+     },
+     "13": {
+      "events": 740,
+      "real": 409,
+      "false": 306,
+      "doubtful": 25
+     },
+     "14": {
+      "events": 866,
+      "real": 513,
+      "false": 275,
+      "doubtful": 78
+     },
+     "15": {
+      "events": 716,
+      "real": 360,
+      "false": 233,
+      "doubtful": 123
+     },
+     "16": {
+      "events": 660,
+      "real": 177,
+      "false": 255,
+      "doubtful": 228
+     },
+     "17": {
+      "events": 432,
+      "real": 117,
+      "false": 184,
+      "doubtful": 131
+     },
+     "18": {
+      "events": 262,
+      "real": 83,
+      "false": 101,
+      "doubtful": 78
+     },
+     "19": {
+      "events": 143,
+      "real": 56,
+      "false": 53,
+      "doubtful": 34
+     },
+     "20": {
+      "events": 83,
+      "real": 43,
+      "false": 27,
+      "doubtful": 13
+     },
+     "21": {
+      "events": 38,
+      "real": 31,
+      "false": 2,
+      "doubtful": 5
+     },
+     "22": {
+      "events": 36,
+      "real": 31,
+      "false": 5,
+      "doubtful": 0
+     },
+     "23": {
+      "events": 17,
+      "real": 12,
+      "false": 4,
+      "doubtful": 1
+     }
+    },
+    "worst_hour": {
+     "known": 0.3887,
+     "strict": 0.2682,
+     "hour_strict": 16,
+     "hours_with_20_events": 16
+    },
+    "pixel_precision": {
+     "value": 0.9189,
+     "ci": [
+      0.879,
+      0.9353
+     ]
+    },
+    "speed": {
+     "new_fires": 11395,
+     "seen": 2658,
+     "flagged_before": {
+      "value": 0.6524,
+      "ci": [
+       0.6139,
+       0.6815
+      ]
+     },
+     "median_lead_viirs_min": 50.0,
+     "median_lead_firms_min": 230.0
+    }
+   },
+   "fires_both_see": 2617,
+   "targets": {
+    "D1": {
+     "value": 0.9521,
+     "target": 0.9,
+     "pass": true
+    },
+    "D2": {
+     "value": 0.8381,
+     "target": 0.75,
+     "pass": true
+    },
+    "D3": {
+     "value": 0.6032,
+     "target": 0.4,
+     "pass": true
+    },
+    "D4": {
+     "value": 0.3218,
+     "target": 0.15,
+     "pass": true
+    },
+    "D5": {
+     "value": 0.3566,
+     "target": 0.3,
+     "pass": true
+    },
+    "D6": {
+     "value": null,
+     "target": "beats NOAA in every size group",
+     "pass": true
+    },
+    "F1": {
+     "value": [
+      0.2606,
+      0.2195
+     ],
+     "target": 0.5,
+     "pass": "no"
+    },
+    "F2": {
+     "value": [
+      0.0354,
+      0.0322
+     ],
+     "target": 0.3,
+     "pass": "no"
+    },
+    "F3": {
+     "value": [
+      478.5417,
+      602.25
+     ],
+     "target": 10,
+     "pass": "no"
+    },
+    "F4": {
+     "value": [
+      0.8596,
+      0.9189
+     ],
+     "target": "NOAA strict - 0.05",
+     "pass": false
+    },
+    "F5": {
+     "value": [
+      445.6667,
+      67.7
+     ],
+     "target": "<= 3x NOAA",
+     "pass": false
+    },
+    "S1": {
+     "value": 0.7372,
+     "target": 0.4,
+     "pass": true
+    },
+    "S2": {
+     "value": 250.0,
+     "target": 60,
+     "pass": true
+    },
+    "S3": {
+     "value": 0.9629,
+     "target": 0.6,
+     "pass": true
+    }
+   }
+  },
+  "2of3": {
+   "model": {
+    "fires": {
+     "0-5 MW": {
+      "n": 11826,
+      "value": 0.2445,
+      "ci": [
+       0.1863,
+       0.2895
+      ]
+     },
+     "5-10 MW": {
+      "n": 5606,
+      "value": 0.3403,
+      "ci": [
+       0.2424,
+       0.4127
+      ]
+     },
+     "10-50 MW": {
+      "n": 5116,
+      "value": 0.637,
+      "ci": [
+       0.5214,
+       0.7092
+      ]
+     },
+     "50-100 MW": {
+      "n": 556,
+      "value": 0.9029,
+      "ci": [
+       0.8295,
+       0.9458
+      ]
+     },
+     ">=100 MW": {
+      "n": 459,
+      "value": 0.976,
+      "ci": [
+       0.9191,
+       0.9922
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.3823,
+      "ci": [
+       0.2835,
+       0.4452
+      ]
+     }
+    },
+    "fires_by_sum": {
+     "0-5 MW": {
+      "n": 8992,
+      "value": 0.1311,
+      "ci": [
+       0.0979,
+       0.1562
+      ]
+     },
+     "5-10 MW": {
+      "n": 4450,
+      "value": 0.2764,
+      "ci": [
+       0.2051,
+       0.3274
+      ]
+     },
+     "10-50 MW": {
+      "n": 6770,
+      "value": 0.5328,
+      "ci": [
+       0.414,
+       0.6149
+      ]
+     },
+     "50-100 MW": {
+      "n": 1318,
+      "value": 0.8027,
+      "ci": [
+       0.7075,
+       0.8661
+      ]
+     },
+     ">=100 MW": {
+      "n": 2033,
+      "value": 0.9513,
+      "ci": [
+       0.9076,
+       0.9714
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.3823,
+      "ci": [
+       0.2847,
+       0.441
+      ]
+     }
+    },
+    "events": {
+     "n": 13076,
+     "real": 4462,
+     "false": 6369,
+     "doubtful": 2245,
+     "real_or_seen_before": 5657,
+     "confirmed_by_luck": 0.0099
+    },
+    "precision_known": {
+     "value": 0.412,
+     "ci": [
+      0.3712,
+      0.4603
+     ]
+    },
+    "precision_strict": {
+     "value": 0.3412,
+     "ci": [
+      0.3166,
+      0.361
+     ]
+    },
+    "false_per_day_season": {
+     "value": 242.4167,
+     "ci": [
+      171.2896,
+      328.6396
+     ]
+    },
+    "false_or_doubtful_per_day_season": {
+     "value": 327.8333,
+     "ci": [
+      247.7469,
+      418.8906
+     ]
+    },
+    "false_per_day_all": {
+     "value": 212.3,
+     "ci": [
+      149.5325,
+      291.6125
+     ]
+    },
+    "by_hour": {
+     "0": {
+      "events": 168,
+      "real": 78,
+      "false": 84,
+      "doubtful": 6
+     },
+     "1": {
+      "events": 249,
+      "real": 79,
+      "false": 161,
+      "doubtful": 9
+     },
+     "2": {
+      "events": 176,
+      "real": 33,
+      "false": 130,
+      "doubtful": 13
+     },
+     "3": {
+      "events": 81,
+      "real": 13,
+      "false": 60,
+      "doubtful": 8
+     },
+     "4": {
+      "events": 35,
+      "real": 5,
+      "false": 27,
+      "doubtful": 3
+     },
+     "5": {
+      "events": 31,
+      "real": 3,
+      "false": 26,
+      "doubtful": 2
+     },
+     "6": {
+      "events": 25,
+      "real": 2,
+      "false": 21,
+      "doubtful": 2
+     },
+     "7": {
+      "events": 100,
+      "real": 22,
+      "false": 72,
+      "doubtful": 6
+     },
+     "8": {
+      "events": 341,
+      "real": 96,
+      "false": 238,
+      "doubtful": 7
+     },
+     "9": {
+      "events": 572,
+      "real": 163,
+      "false": 387,
+      "doubtful": 22
+     },
+     "10": {
+      "events": 646,
+      "real": 248,
+      "false": 376,
+      "doubtful": 22
+     },
+     "11": {
+      "events": 686,
+      "real": 276,
+      "false": 384,
+      "doubtful": 26
+     },
+     "12": {
+      "events": 683,
+      "real": 385,
+      "false": 291,
+      "doubtful": 7
+     },
+     "13": {
+      "events": 905,
+      "real": 647,
+      "false": 250,
+      "doubtful": 8
+     },
+     "14": {
+      "events": 1339,
+      "real": 768,
+      "false": 439,
+      "doubtful": 132
+     },
+     "15": {
+      "events": 1581,
+      "real": 504,
+      "false": 804,
+      "doubtful": 273
+     },
+     "16": {
+      "events": 1541,
+      "real": 218,
+      "false": 768,
+      "doubtful": 555
+     },
+     "17": {
+      "events": 1226,
+      "real": 158,
+      "false": 619,
+      "doubtful": 449
+     },
+     "18": {
+      "events": 898,
+      "real": 155,
+      "false": 474,
+      "doubtful": 269
+     },
+     "19": {
+      "events": 627,
+      "real": 138,
+      "false": 318,
+      "doubtful": 171
+     },
+     "20": {
+      "events": 423,
+      "real": 146,
+      "false": 189,
+      "doubtful": 88
+     },
+     "21": {
+      "events": 328,
+      "real": 134,
+      "false": 106,
+      "doubtful": 88
+     },
+     "22": {
+      "events": 218,
+      "real": 108,
+      "false": 76,
+      "doubtful": 34
+     },
+     "23": {
+      "events": 197,
+      "real": 83,
+      "false": 69,
+      "doubtful": 45
+     }
+    },
+    "worst_hour": {
+     "known": 0.087,
+     "strict": 0.08,
+     "hour_strict": 6,
+     "hours_with_20_events": 24
+    },
+    "pixel_precision": {
+     "value": 0.879,
+     "ci": [
+      0.8662,
+      0.8949
+     ]
+    },
+    "speed": {
+     "new_fires": 11395,
+     "seen": 5975,
+     "flagged_before": {
+      "value": 0.6758,
+      "ci": [
+       0.6373,
+       0.7071
+      ]
+     },
+     "median_lead_viirs_min": 50.0,
+     "median_lead_firms_min": 230.0
+    }
+   },
+   "noaa_strict": {
+    "fires": {
+     "0-5 MW": {
+      "n": 11826,
+      "value": 0.0048,
+      "ci": [
+       0.0022,
+       0.0075
+      ]
+     },
+     "5-10 MW": {
+      "n": 5606,
+      "value": 0.0489,
+      "ci": [
+       0.0258,
+       0.0695
+      ]
+     },
+     "10-50 MW": {
+      "n": 5116,
+      "value": 0.266,
+      "ci": [
+       0.1834,
+       0.3255
+      ]
+     },
+     "50-100 MW": {
+      "n": 556,
+      "value": 0.6619,
+      "ci": [
+       0.5213,
+       0.7497
+      ]
+     },
+     ">=100 MW": {
+      "n": 459,
+      "value": 0.8562,
+      "ci": [
+       0.7481,
+       0.8943
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.1041,
+      "ci": [
+       0.0649,
+       0.1395
+      ]
+     }
+    },
+    "fires_by_sum": {
+     "0-5 MW": {
+      "n": 8992,
+      "value": 0.0004,
+      "ci": [
+       0.0,
+       0.0009
+      ]
+     },
+     "5-10 MW": {
+      "n": 4450,
+      "value": 0.0063,
+      "ci": [
+       0.0035,
+       0.0092
+      ]
+     },
+     "10-50 MW": {
+      "n": 6770,
+      "value": 0.077,
+      "ci": [
+       0.0544,
+       0.0942
+      ]
+     },
+     "50-100 MW": {
+      "n": 1318,
+      "value": 0.3695,
+      "ci": [
+       0.2808,
+       0.4303
+      ]
+     },
+     ">=100 MW": {
+      "n": 2033,
+      "value": 0.695,
+      "ci": [
+       0.5896,
+       0.7588
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.1041,
+      "ci": [
+       0.0652,
+       0.1357
+      ]
+     }
+    },
+    "events": {
+     "n": 3949,
+     "real": 2382,
+     "false": 1062,
+     "doubtful": 505,
+     "real_or_seen_before": 2885,
+     "confirmed_by_luck": 0.0089
+    },
+    "precision_known": {
+     "value": 0.6916,
+     "ci": [
+      0.6383,
+      0.7445
+     ]
+    },
+    "precision_strict": {
+     "value": 0.6032,
+     "ci": [
+      0.559,
+      0.6356
+     ]
+    },
+    "false_per_day_season": {
+     "value": 40.7917,
+     "ci": [
+      26.0802,
+      56.5042
+     ]
+    },
+    "false_or_doubtful_per_day_season": {
+     "value": 60.2917,
+     "ci": [
+      43.4979,
+      78.4583
+     ]
+    },
+    "false_per_day_all": {
+     "value": 35.4,
+     "ci": [
+      23.4958,
+      49.9367
+     ]
+    },
+    "by_hour": {
+     "0": {
+      "events": 16,
+      "real": 14,
+      "false": 2,
+      "doubtful": 0
+     },
+     "1": {
+      "events": 15,
+      "real": 14,
+      "false": 1,
+      "doubtful": 0
+     },
+     "2": {
+      "events": 10,
+      "real": 7,
+      "false": 3,
+      "doubtful": 0
+     },
+     "3": {
+      "events": 8,
+      "real": 4,
+      "false": 4,
+      "doubtful": 0
+     },
+     "4": {
+      "events": 8,
+      "real": 1,
+      "false": 6,
+      "doubtful": 1
+     },
+     "5": {
+      "events": 7,
+      "real": 5,
+      "false": 2,
+      "doubtful": 0
+     },
+     "6": {
+      "events": 8,
+      "real": 3,
+      "false": 5,
+      "doubtful": 0
+     },
+     "7": {
+      "events": 17,
+      "real": 13,
+      "false": 2,
+      "doubtful": 2
+     },
+     "8": {
+      "events": 63,
+      "real": 50,
+      "false": 11,
+      "doubtful": 2
+     },
+     "9": {
+      "events": 102,
+      "real": 80,
+      "false": 21,
+      "doubtful": 1
+     },
+     "10": {
+      "events": 145,
+      "real": 103,
+      "false": 36,
+      "doubtful": 6
+     },
+     "11": {
+      "events": 255,
+      "real": 170,
+      "false": 71,
+      "doubtful": 14
+     },
+     "12": {
+      "events": 314,
+      "real": 222,
+      "false": 76,
+      "doubtful": 16
+     },
+     "13": {
+      "events": 440,
+      "real": 340,
+      "false": 93,
+      "doubtful": 7
+     },
+     "14": {
+      "events": 551,
+      "real": 421,
+      "false": 90,
+      "doubtful": 40
+     },
+     "15": {
+      "events": 529,
+      "real": 292,
+      "false": 158,
+      "doubtful": 79
+     },
+     "16": {
+      "events": 518,
+      "real": 189,
+      "false": 181,
+      "doubtful": 148
+     },
+     "17": {
+      "events": 415,
+      "real": 151,
+      "false": 159,
+      "doubtful": 105
+     },
+     "18": {
+      "events": 226,
+      "real": 111,
+      "false": 73,
+      "doubtful": 42
+     },
+     "19": {
+      "events": 134,
+      "real": 68,
+      "false": 38,
+      "doubtful": 28
+     },
+     "20": {
+      "events": 68,
+      "real": 44,
+      "false": 15,
+      "doubtful": 9
+     },
+     "21": {
+      "events": 40,
+      "real": 35,
+      "false": 3,
+      "doubtful": 2
+     },
+     "22": {
+      "events": 33,
+      "real": 24,
+      "false": 9,
+      "doubtful": 0
+     },
+     "23": {
+      "events": 27,
+      "real": 21,
+      "false": 3,
+      "doubtful": 3
+     }
+    },
+    "worst_hour": {
+     "known": 0.4871,
+     "strict": 0.3639,
+     "hour_strict": 17,
+     "hours_with_20_events": 16
+    },
+    "pixel_precision": {
+     "value": 0.9362,
+     "ci": [
+      0.9062,
+      0.9514
+     ]
+    },
+    "speed": {
+     "new_fires": 11395,
+     "seen": 2232,
+     "flagged_before": {
+      "value": 0.6214,
+      "ci": [
+       0.5822,
+       0.6555
+      ]
+     },
+     "median_lead_viirs_min": 40.0,
+     "median_lead_firms_min": 220.0
+    }
+   },
+   "fires_both_see": 2198,
+   "targets": {
+    "D1": {
+     "value": 0.976,
+     "target": 0.9,
+     "pass": true
+    },
+    "D2": {
+     "value": 0.9029,
+     "target": 0.75,
+     "pass": true
+    },
+    "D3": {
+     "value": 0.637,
+     "target": 0.4,
+     "pass": true
+    },
+    "D4": {
+     "value": 0.3403,
+     "target": 0.15,
+     "pass": true
+    },
+    "D5": {
+     "value": 0.3823,
+     "target": 0.3,
+     "pass": true
+    },
+    "D6": {
+     "value": null,
+     "target": "beats NOAA in every size group",
+     "pass": true
+    },
+    "F1": {
+     "value": [
+      0.412,
+      0.3412
+     ],
+     "target": 0.5,
+     "pass": "no"
+    },
+    "F2": {
+     "value": [
+      0.087,
+      0.08
+     ],
+     "target": 0.3,
+     "pass": "no"
+    },
+    "F3": {
+     "value": [
+      242.4167,
+      327.8333
+     ],
+     "target": 10,
+     "pass": "no"
+    },
+    "F4": {
+     "value": [
+      0.879,
+      0.9362
+     ],
+     "target": "NOAA strict - 0.05",
+     "pass": false
+    },
+    "F5": {
+     "value": [
+      212.3,
+      35.4
+     ],
+     "target": "<= 3x NOAA",
+     "pass": false
+    },
+    "S1": {
+     "value": 0.6758,
+     "target": 0.4,
+     "pass": true
+    },
+    "S2": {
+     "value": 230.0,
+     "target": 60,
+     "pass": true
+    },
+    "S3": {
+     "value": 0.9713,
+     "target": 0.6,
+     "pass": true
+    }
+   }
+  },
+  "2of3+mask": {
+   "model": {
+    "fires": {
+     "0-5 MW": {
+      "n": 11826,
+      "value": 0.1966,
+      "ci": [
+       0.1444,
+       0.2374
+      ]
+     },
+     "5-10 MW": {
+      "n": 5606,
+      "value": 0.2751,
+      "ci": [
+       0.1905,
+       0.3384
+      ]
+     },
+     "10-50 MW": {
+      "n": 5116,
+      "value": 0.5375,
+      "ci": [
+       0.428,
+       0.6104
+      ]
+     },
+     "50-100 MW": {
+      "n": 556,
+      "value": 0.8004,
+      "ci": [
+       0.6838,
+       0.8715
+      ]
+     },
+     ">=100 MW": {
+      "n": 459,
+      "value": 0.9325,
+      "ci": [
+       0.8534,
+       0.9575
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.3179,
+      "ci": [
+       0.2328,
+       0.3745
+      ]
+     }
+    },
+    "fires_by_sum": {
+     "0-5 MW": {
+      "n": 8992,
+      "value": 0.0998,
+      "ci": [
+       0.0728,
+       0.1205
+      ]
+     },
+     "5-10 MW": {
+      "n": 4450,
+      "value": 0.224,
+      "ci": [
+       0.164,
+       0.2689
+      ]
+     },
+     "10-50 MW": {
+      "n": 6770,
+      "value": 0.4309,
+      "ci": [
+       0.3255,
+       0.5049
+      ]
+     },
+     "50-100 MW": {
+      "n": 1318,
+      "value": 0.6707,
+      "ci": [
+       0.5827,
+       0.7376
+      ]
+     },
+     ">=100 MW": {
+      "n": 2033,
+      "value": 0.8829,
+      "ci": [
+       0.7948,
+       0.9194
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.3179,
+      "ci": [
+       0.2306,
+       0.3737
+      ]
+     }
+    },
+    "events": {
+     "n": 11788,
+     "real": 4012,
+     "false": 5772,
+     "doubtful": 2004,
+     "real_or_seen_before": 5060,
+     "confirmed_by_luck": 0.0105
+    },
+    "precision_known": {
+     "value": 0.4101,
+     "ci": [
+      0.3641,
+      0.4616
+     ]
+    },
+    "precision_strict": {
+     "value": 0.3403,
+     "ci": [
+      0.3142,
+      0.3644
+     ]
+    },
+    "false_per_day_season": {
+     "value": 219.7083,
+     "ci": [
+      149.4302,
+      304.3573
+     ]
+    },
+    "false_or_doubtful_per_day_season": {
+     "value": 295.9167,
+     "ci": [
+      217.3302,
+      381.1687
+     ]
+    },
+    "false_per_day_all": {
+     "value": 192.4,
+     "ci": [
+      132.2575,
+      264.6533
+     ]
+    },
+    "by_hour": {
+     "0": {
+      "events": 142,
+      "real": 65,
+      "false": 71,
+      "doubtful": 6
+     },
+     "1": {
+      "events": 210,
+      "real": 60,
+      "false": 142,
+      "doubtful": 8
+     },
+     "2": {
+      "events": 148,
+      "real": 30,
+      "false": 105,
+      "doubtful": 13
+     },
+     "3": {
+      "events": 63,
+      "real": 10,
+      "false": 48,
+      "doubtful": 5
+     },
+     "4": {
+      "events": 24,
+      "real": 4,
+      "false": 18,
+      "doubtful": 2
+     },
+     "5": {
+      "events": 26,
+      "real": 1,
+      "false": 24,
+      "doubtful": 1
+     },
+     "6": {
+      "events": 24,
+      "real": 3,
+      "false": 19,
+      "doubtful": 2
+     },
+     "7": {
+      "events": 101,
+      "real": 21,
+      "false": 74,
+      "doubtful": 6
+     },
+     "8": {
+      "events": 327,
+      "real": 90,
+      "false": 230,
+      "doubtful": 7
+     },
+     "9": {
+      "events": 535,
+      "real": 143,
+      "false": 371,
+      "doubtful": 21
+     },
+     "10": {
+      "events": 613,
+      "real": 238,
+      "false": 354,
+      "doubtful": 21
+     },
+     "11": {
+      "events": 609,
+      "real": 241,
+      "false": 344,
+      "doubtful": 24
+     },
+     "12": {
+      "events": 608,
+      "real": 336,
+      "false": 267,
+      "doubtful": 5
+     },
+     "13": {
+      "events": 802,
+      "real": 561,
+      "false": 234,
+      "doubtful": 7
+     },
+     "14": {
+      "events": 1195,
+      "real": 695,
+      "false": 377,
+      "doubtful": 123
+     },
+     "15": {
+      "events": 1441,
+      "real": 467,
+      "false": 741,
+      "doubtful": 233
+     },
+     "16": {
+      "events": 1421,
+      "real": 211,
+      "false": 705,
+      "doubtful": 505
+     },
+     "17": {
+      "events": 1101,
+      "real": 143,
+      "false": 568,
+      "doubtful": 390
+     },
+     "18": {
+      "events": 806,
+      "real": 148,
+      "false": 410,
+      "doubtful": 248
+     },
+     "19": {
+      "events": 575,
+      "real": 124,
+      "false": 294,
+      "doubtful": 157
+     },
+     "20": {
+      "events": 366,
+      "real": 123,
+      "false": 165,
+      "doubtful": 78
+     },
+     "21": {
+      "events": 287,
+      "real": 123,
+      "false": 89,
+      "doubtful": 75
+     },
+     "22": {
+      "events": 189,
+      "real": 98,
+      "false": 64,
+      "doubtful": 27
+     },
+     "23": {
+      "events": 175,
+      "real": 77,
+      "false": 58,
+      "doubtful": 40
+     }
+    },
+    "worst_hour": {
+     "known": 0.04,
+     "strict": 0.0385,
+     "hour_strict": 5,
+     "hours_with_20_events": 24
+    },
+    "pixel_precision": {
+     "value": 0.8747,
+     "ci": [
+      0.8605,
+      0.8897
+     ]
+    },
+    "speed": {
+     "new_fires": 11395,
+     "seen": 5147,
+     "flagged_before": {
+      "value": 0.6775,
+      "ci": [
+       0.638,
+       0.7087
+      ]
+     },
+     "median_lead_viirs_min": 50.0,
+     "median_lead_firms_min": 230.0
+    }
+   },
+   "noaa_strict": {
+    "fires": {
+     "0-5 MW": {
+      "n": 11826,
+      "value": 0.0038,
+      "ci": [
+       0.0016,
+       0.0058
+      ]
+     },
+     "5-10 MW": {
+      "n": 5606,
+      "value": 0.0369,
+      "ci": [
+       0.0195,
+       0.0526
+      ]
+     },
+     "10-50 MW": {
+      "n": 5116,
+      "value": 0.2201,
+      "ci": [
+       0.1425,
+       0.2729
+      ]
+     },
+     "50-100 MW": {
+      "n": 556,
+      "value": 0.5773,
+      "ci": [
+       0.4209,
+       0.677
+      ]
+     },
+     ">=100 MW": {
+      "n": 459,
+      "value": 0.8083,
+      "ci": [
+       0.6848,
+       0.8514
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.0878,
+      "ci": [
+       0.0529,
+       0.1193
+      ]
+     }
+    },
+    "fires_by_sum": {
+     "0-5 MW": {
+      "n": 8992,
+      "value": 0.0003,
+      "ci": [
+       0.0,
+       0.0006
+      ]
+     },
+     "5-10 MW": {
+      "n": 4450,
+      "value": 0.0047,
+      "ci": [
+       0.0021,
+       0.0073
+      ]
+     },
+     "10-50 MW": {
+      "n": 6770,
+      "value": 0.0598,
+      "ci": [
+       0.0418,
+       0.0734
+      ]
+     },
+     "50-100 MW": {
+      "n": 1318,
+      "value": 0.2929,
+      "ci": [
+       0.2185,
+       0.3461
+      ]
+     },
+     ">=100 MW": {
+      "n": 2033,
+      "value": 0.6173,
+      "ci": [
+       0.4971,
+       0.6867
+      ]
+     },
+     "any": {
+      "n": 23563,
+      "value": 0.0878,
+      "ci": [
+       0.0525,
+       0.1181
+      ]
+     }
+    },
+    "events": {
+     "n": 3379,
+     "real": 2035,
+     "false": 907,
+     "doubtful": 437,
+     "real_or_seen_before": 2436,
+     "confirmed_by_luck": 0.0101
+    },
+    "precision_known": {
+     "value": 0.6917,
+     "ci": [
+      0.6377,
+      0.7403
+     ]
+    },
+    "precision_strict": {
+     "value": 0.6022,
+     "ci": [
+      0.5532,
+      0.638
+     ]
+    },
+    "false_per_day_season": {
+     "value": 34.75,
+     "ci": [
+      22.6208,
+      48.1677
+     ]
+    },
+    "false_or_doubtful_per_day_season": {
+     "value": 51.5417,
+     "ci": [
+      36.999,
+      67.7552
+     ]
+    },
+    "false_per_day_all": {
+     "value": 30.2333,
+     "ci": [
+      20.3917,
+      41.7067
+     ]
+    },
+    "by_hour": {
+     "0": {
+      "events": 14,
+      "real": 12,
+      "false": 2,
+      "doubtful": 0
+     },
+     "1": {
+      "events": 11,
+      "real": 10,
+      "false": 1,
+      "doubtful": 0
+     },
+     "2": {
+      "events": 9,
+      "real": 7,
+      "false": 2,
+      "doubtful": 0
+     },
+     "3": {
+      "events": 6,
+      "real": 3,
+      "false": 3,
+      "doubtful": 0
+     },
+     "4": {
+      "events": 6,
+      "real": 1,
+      "false": 5,
+      "doubtful": 0
+     },
+     "5": {
+      "events": 6,
+      "real": 4,
+      "false": 2,
+      "doubtful": 0
+     },
+     "6": {
+      "events": 6,
+      "real": 2,
+      "false": 4,
+      "doubtful": 0
+     },
+     "7": {
+      "events": 16,
+      "real": 13,
+      "false": 1,
+      "doubtful": 2
+     },
+     "8": {
+      "events": 60,
+      "real": 47,
+      "false": 11,
+      "doubtful": 2
+     },
+     "9": {
+      "events": 88,
+      "real": 68,
+      "false": 19,
+      "doubtful": 1
+     },
+     "10": {
+      "events": 130,
+      "real": 92,
+      "false": 34,
+      "doubtful": 4
+     },
+     "11": {
+      "events": 229,
+      "real": 155,
+      "false": 62,
+      "doubtful": 12
+     },
+     "12": {
+      "events": 279,
+      "real": 193,
+      "false": 70,
+      "doubtful": 16
+     },
+     "13": {
+      "events": 365,
+      "real": 274,
+      "false": 86,
+      "doubtful": 5
+     },
+     "14": {
+      "events": 472,
+      "real": 361,
+      "false": 76,
+      "doubtful": 35
+     },
+     "15": {
+      "events": 455,
+      "real": 264,
+      "false": 123,
+      "doubtful": 68
+     },
+     "16": {
+      "events": 433,
+      "real": 155,
+      "false": 148,
+      "doubtful": 130
+     },
+     "17": {
+      "events": 361,
+      "real": 130,
+      "false": 140,
+      "doubtful": 91
+     },
+     "18": {
+      "events": 184,
+      "real": 90,
+      "false": 60,
+      "doubtful": 34
+     },
+     "19": {
+      "events": 113,
+      "real": 57,
+      "false": 31,
+      "doubtful": 25
+     },
+     "20": {
+      "events": 57,
+      "real": 33,
+      "false": 15,
+      "doubtful": 9
+     },
+     "21": {
+      "events": 30,
+      "real": 26,
+      "false": 2,
+      "doubtful": 2
+     },
+     "22": {
+      "events": 29,
+      "real": 22,
+      "false": 7,
+      "doubtful": 0
+     },
+     "23": {
+      "events": 20,
+      "real": 16,
+      "false": 3,
+      "doubtful": 1
+     }
+    },
+    "worst_hour": {
+     "known": 0.4815,
+     "strict": 0.358,
+     "hour_strict": 16,
+     "hours_with_20_events": 16
+    },
+    "pixel_precision": {
+     "value": 0.9321,
+     "ci": [
+      0.9049,
+      0.9473
+     ]
+    },
+    "speed": {
+     "new_fires": 11395,
+     "seen": 1943,
+     "flagged_before": {
+      "value": 0.6243,
+      "ci": [
+       0.5868,
+       0.656
+      ]
+     },
+     "median_lead_viirs_min": 40.0,
+     "median_lead_firms_min": 220.0
+    }
+   },
+   "fires_both_see": 1920,
+   "targets": {
+    "D1": {
+     "value": 0.9325,
+     "target": 0.9,
+     "pass": true
+    },
+    "D2": {
+     "value": 0.8004,
+     "target": 0.75,
+     "pass": true
+    },
+    "D3": {
+     "value": 0.5375,
+     "target": 0.4,
+     "pass": true
+    },
+    "D4": {
+     "value": 0.2751,
+     "target": 0.15,
+     "pass": true
+    },
+    "D5": {
+     "value": 0.3179,
+     "target": 0.3,
+     "pass": true
+    },
+    "D6": {
+     "value": null,
+     "target": "beats NOAA in every size group",
+     "pass": true
+    },
+    "F1": {
+     "value": [
+      0.4101,
+      0.3403
+     ],
+     "target": 0.5,
+     "pass": "no"
+    },
+    "F2": {
+     "value": [
+      0.04,
+      0.0385
+     ],
+     "target": 0.3,
+     "pass": "no"
+    },
+    "F3": {
+     "value": [
+      219.7083,
+      295.9167
+     ],
+     "target": 10,
+     "pass": "no"
+    },
+    "F4": {
+     "value": [
+      0.8747,
+      0.9321
+     ],
+     "target": "NOAA strict - 0.05",
+     "pass": false
+    },
+    "F5": {
+     "value": [
+      192.4,
+      30.2333
+     ],
+     "target": "<= 3x NOAA",
+     "pass": false
+    },
+    "S1": {
+     "value": 0.6775,
+     "target": 0.4,
+     "pass": true
+    },
+    "S2": {
+     "value": 230.0,
+     "target": 60,
+     "pass": true
+    },
+    "S3": {
+     "value": 0.9708,
+     "target": 0.6,
+     "pass": true
+    }
+   }
+  }
+ }
+}

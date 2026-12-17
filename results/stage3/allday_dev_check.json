@@ -1,0 +1,258 @@
+{
+ "passes": 36,
+ "same": 36,
+ "detail": {
+  "SNPP_20240221T0513": {
+   "scan": "2024-02-21 05:10:20",
+   "pixels": 12287,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20240722T1712": {
+   "scan": "2024-07-22 17:10:20",
+   "pixels": 26177,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20250408T1714": {
+   "scan": "2025-04-08 17:10:20",
+   "pixels": 6957,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20250410T0433": {
+   "scan": "2025-04-10 04:30:20",
+   "pixels": 3759,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20241018T1802": {
+   "scan": "2024-10-18 18:00:20",
+   "pixels": 8280,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20240303T1822": {
+   "scan": "2024-03-03 18:20:20",
+   "pixels": 7445,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20250214T0442": {
+   "scan": "2025-02-14 04:40:20",
+   "pixels": 6278,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20241019T1924": {
+   "scan": "2024-10-19 19:20:20",
+   "pixels": 1272,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20240404T1938": {
+   "scan": "2024-04-04 19:30:20",
+   "pixels": 399,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20240407T0616": {
+   "scan": "2024-04-07 06:10:20",
+   "pixels": 866,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20240303T1733": {
+   "scan": "2024-03-03 17:30:20",
+   "pixels": 17537,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20241017T0414": {
+   "scan": "2024-10-17 04:10:20",
+   "pixels": 6676,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20250317T1727": {
+   "scan": "2025-03-17 17:20:20",
+   "pixels": 11064,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20241018T1738": {
+   "scan": "2024-10-18 17:40:20",
+   "pixels": 3788,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20240305T0612": {
+   "scan": "2024-03-05 06:10:20",
+   "pixels": 776,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20241229T0423": {
+   "scan": "2024-12-29 04:20:20",
+   "pixels": 1670,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20250316T1745": {
+   "scan": "2025-03-16 17:40:18",
+   "pixels": 12299,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20250211T0602": {
+   "scan": "2025-02-11 06:00:20",
+   "pixels": 2843,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20250213T1907": {
+   "scan": "2025-02-13 19:00:20",
+   "pixels": 6063,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20250316T1926": {
+   "scan": "2025-03-16 19:20:18",
+   "pixels": 1713,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20250410T0412": {
+   "scan": "2025-04-10 04:10:20",
+   "pixels": 1801,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20240405T1853": {
+   "scan": "2024-04-05 18:50:20",
+   "pixels": 4164,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20240220T1938": {
+   "scan": "2024-02-20 19:30:20",
+   "pixels": 1062,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20240905T1809": {
+   "scan": "2024-09-05 18:10:20",
+   "pixels": 9812,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20250314T1823": {
+   "scan": "2025-03-14 18:20:18",
+   "pixels": 6812,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20250315T1647": {
+   "scan": "2025-03-15 16:40:19",
+   "pixels": 6544,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20241228T1709": {
+   "scan": "2024-12-28 17:00:20",
+   "pixels": 8162,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20240907T1912": {
+   "scan": "2024-09-07 19:00:20",
+   "pixels": 468,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20240404T0352": {
+   "scan": "2024-04-04 03:50:20",
+   "pixels": 2280,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20250317T0502": {
+   "scan": "2025-03-17 05:00:18",
+   "pixels": 1493,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20240303T0507": {
+   "scan": "2024-03-03 05:00:20",
+   "pixels": 3557,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20240305T0429": {
+   "scan": "2024-03-05 04:30:20",
+   "pixels": 1469,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20240406T0610": {
+   "scan": "2024-04-06 06:10:20",
+   "pixels": 750,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20240907T1731": {
+   "scan": "2024-09-07 17:30:20",
+   "pixels": 19259,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20241230T0427": {
+   "scan": "2024-12-30 04:20:20",
+   "pixels": 1969,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "N20_20241228T0504": {
+   "scan": "2024-12-28 05:00:20",
+   "pixels": 2205,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  }
+ }
+}
