@@ -1,0 +1,27 @@
+{
+ "passes": 3,
+ "same": 3,
+ "detail": {
+  "N20_20240303T1822": {
+   "scan": "2024-03-03 18:20:20",
+   "pixels": 7445,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20240303T1733": {
+   "scan": "2024-03-03 17:30:20",
+   "pixels": 17537,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  },
+  "SNPP_20240303T0507": {
+   "scan": "2024-03-03 05:00:20",
+   "pixels": 3557,
+   "missing": 0,
+   "max_diff": 0.0,
+   "same": true
+  }
+ }
+}

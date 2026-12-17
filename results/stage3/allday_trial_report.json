@@ -1,0 +1,97 @@
+{
+ "dates": [
+  "2024-03-03"
+ ],
+ "chunks": 8,
+ "chunks_failed": [],
+ "images_expected": 144,
+ "images_available": 144,
+ "images_done": 144,
+ "share_done": 1.0,
+ "wall_s": 4423.1,
+ "images_per_hour": 117.2,
+ "mb": 620.7,
+ "detail": [
+  {
+   "chunk": "2024-03-03_0",
+   "expected": 18,
+   "skipped": [],
+   "available": 18,
+   "rows": 721586,
+   "done": 18,
+   "status": "ok",
+   "seconds": 2150.1
+  },
+  {
+   "chunk": "2024-03-03_1",
+   "expected": 18,
+   "skipped": [],
+   "available": 18,
+   "rows": 594784,
+   "done": 18,
+   "status": "ok",
+   "seconds": 2189.4
+  },
+  {
+   "chunk": "2024-03-03_2",
+   "expected": 18,
+   "skipped": [],
+   "available": 18,
+   "rows": 622191,
+   "done": 18,
+   "status": "ok",
+   "seconds": 2206.3
+  },
+  {
+   "chunk": "2024-03-03_3",
+   "expected": 18,
+   "skipped": [],
+   "available": 18,
+   "rows": 1731511,
+   "done": 18,
+   "status": "ok",
+   "seconds": 2355.3
+  },
+  {
+   "chunk": "2024-03-03_6",
+   "expected": 18,
+   "skipped": [],
+   "available": 18,
+   "rows": 892815,
+   "done": 18,
+   "status": "ok",
+   "seconds": 2159.5
+  },
+  {
+   "chunk": "2024-03-03_4",
+   "expected": 18,
+   "skipped": [],
+   "available": 18,
+   "rows": 2188569,
+   "done": 18,
+   "status": "ok",
+   "seconds": 2229.5
+  },
+  {
+   "chunk": "2024-03-03_5",
+   "expected": 18,
+   "skipped": [],
+   "available": 18,
+   "rows": 1777960,
+   "done": 18,
+   "status": "ok",
+   "seconds": 2197.6
+  },
+  {
+   "chunk": "2024-03-03_7",
+   "expected": 18,
+   "skipped": [],
+   "available": 18,
+   "rows": 522084,
+   "done": 18,
+   "status": "ok",
+   "seconds": 2067.7
+  }
+ ],
+ "commit": "de29fdb"
+}
