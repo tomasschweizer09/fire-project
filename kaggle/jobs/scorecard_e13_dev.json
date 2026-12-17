@@ -1,0 +1,7 @@
+{"data_mode": "factory", "keep": [], "link_allday": true,
+ "steps": [
+  {"script": "pipeline/s3_3_scorecard.py",
+   "args": ["--set", "dev", "--score", "E13", "--thr", "1.5903062739766605", "--area", "arg", "--out", "{out}/scorecard/e13_dev_arg.json"]},
+  {"script": "pipeline/s3_3_scorecard.py",
+   "args": ["--set", "dev", "--score", "E13", "--thr", "1.5903062739766605", "--area", "region", "--out", "{out}/scorecard/e13_dev_region.json"]}],
+ "note": "Stage 3.3: E13's real-life scorecard on the 30 development days"}

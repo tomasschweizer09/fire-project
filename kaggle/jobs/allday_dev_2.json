@@ -1,0 +1,4 @@
+{"script": "pipeline/s3_2_allday.py", "data_mode": "factory", "keep": ["allday"],
+ "args": ["--blocks", "dev04,dev05", "--models", "E13=lgb:{models}/E13.lgb.txt", "--workers", "4",
+          "--report", "{out}/allday_report.json"],
+ "note": "Stage 3.3: all images of development blocks dev04 and dev05 (8 days), E13 scores"}
