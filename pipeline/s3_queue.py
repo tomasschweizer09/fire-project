@@ -22,11 +22,12 @@ def main():
     Q, state = json.loads(qf.read_text()), qf.with_suffix(".state.json")
     pushed = set(json.loads(state.read_text())) if state.exists() else set()
     done, last = set(), {}
+    ours = {q["name"] for q in Q}
     while True:
         for q in Q:
             names = [q["name"]] if q["name"] in pushed else []
             for n in names + q.get("after", []):
-                if n in done:
+                if n in done or (n in ours and n not in pushed):     # not started yet: nothing to ask
                     continue
                 s = status(n).lower()
                 if "complete" in s:
@@ -39,7 +40,7 @@ def main():
                 continue
             r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "pipeline" / "s2_7_launch.py"), "--name", q["name"],
                                 "--job", q["job"], "--kernels", ",".join(q.get("kernels", []))],
-                               cwd=ROOT, capture_output=True, text=True)
+                               cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
             text = r.stdout + r.stderr
             if "successfully pushed" in text:
                 pushed.add(q["name"])

@@ -25,7 +25,8 @@ DATASETS = [f"{USER}/fires-tables-v2", f"{USER}/fires-models", f"{USER}/fires-st
 
 
 def status(name):
-    r = subprocess.run([KAGGLE, "kernels", "status", f"{USER}/{name}"], capture_output=True, text=True)
+    r = subprocess.run([KAGGLE, "kernels", "status", f"{USER}/{name}"], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace")   # Kaggle's messages aren't always valid UTF-8
     return (r.stdout + r.stderr).strip()
 
 
