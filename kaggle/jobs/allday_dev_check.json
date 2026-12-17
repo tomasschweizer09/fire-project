@@ -1,0 +1,3 @@
+{"script": "pipeline/s3_2_check.py", "data_mode": "factory", "keep": [], "link_allday": true, "link_whole": ["val_r3"],
+ "args": ["--ref", "/kaggle/working/data/stage2/whole/val_r3", "--report", "{out}/allday_dev_check.json"],
+ "note": "Stage 3.3: on every validation overpass inside the 40 development days, the all-day E13 scores must equal the validated stage 2 scores"}
