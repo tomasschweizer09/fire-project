@@ -68,6 +68,14 @@ if job.get("data_mode") == "factory":
         got = glob.glob(f"/kaggle/input/**/{f}", recursive=True)
         if got and not os.path.exists(f"{s2}/{f}"):
             os.symlink(got[0], f"{s2}/{f}")
+    for d in job.get("link_dirs", []):   # folders of earlier runs' outputs, e.g. "normal", "tables_s3"; "tables" = stage 2
+        os.makedirs(f"{s2}/{d}", exist_ok=True)
+        got = glob.glob(f"{src}/tables/*.parquet") if d == "tables" else \
+            glob.glob(f"/kaggle/input/**/{d}/*.*", recursive=True)
+        for f in got:
+            if not os.path.exists(f"{s2}/{d}/{os.path.basename(f)}"):
+                os.symlink(f, f"{s2}/{d}/{os.path.basename(f)}")
+        print(f"linked {len(os.listdir(f'{s2}/{d}'))} files in {d}", flush=True)
     if job.get("link_allday"):   # all-day factory outputs of earlier runs (attached kernel outputs)
         os.makedirs(f"{s2}/allday", exist_ok=True)
         n = 0

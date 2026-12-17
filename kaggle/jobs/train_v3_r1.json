@@ -1,0 +1,4 @@
+{"script": "pipeline/s3_5_train.py", "data_mode": "factory", "keep": ["dev_v3"], "link_allday": true,
+ "link_dirs": ["tables", "tables_s3", "normal"],
+ "args": ["--exps", "V01,V02,V03,V04,V05,V06,V07,V08", "--out", "{out}/v3_r1"],
+ "note": "Stage 3.5 round 1: 8 candidates for model v3, trained and scored on every development-day image"}

@@ -69,7 +69,9 @@ def any_in(ts, a, b):
 
 
 class World:
-    def __init__(self, which, area, score):
+    def __init__(self, which, area, scores, folder="allday"):
+        """scores: the score columns to load; folder: where the scored pixels are (cloud masks always in allday)."""
+        scores = [scores] if isinstance(scores, str) else list(scores)
         gz = np.load(S2 / "grid.npz")
         self.grid = goes.Grid.from_saved(*gz["proj"], gz["x"], gz["y"])
         self.win = (tuple(int(v) for v in gz["rows"]), tuple(int(v) for v in gz["cols"]))
@@ -82,7 +84,7 @@ class World:
         D = pd.read_csv(RESULTS / "stage3" / "days.csv")
         D = D[D.set == which].copy()
         D["a"] = secs(D.date) + 3 * 3600          # Argentine day, in UTC seconds
-        have = {p.stem.rsplit("_", 1)[0] for p in (S2 / "allday").glob("*.parquet")}
+        have = {p.stem.rsplit("_", 1)[0] for p in (S2 / folder).glob("*.parquet")}
         blocks = D.groupby("block").date.apply(lambda s: set(s) <= have)
         self.missing_blocks = list(blocks[~blocks].index)
         self.D = D[D.block.isin(blocks[blocks].index)].reset_index(drop=True)
@@ -90,10 +92,10 @@ class World:
         for b, g in self.D.groupby("block"):
             fr, sc, cl = [], [], []
             for d in g.date:
-                for p in sorted((S2 / "allday").glob(f"{d}_*.parquet")):
-                    f = pd.read_parquet(p, columns=["scan", "row", "col", "lat", "lon", "fdc_fire", score])
-                    fr.append(f[(f[score] > -2) | (f.fdc_fire > 0)])
-                    z = np.load(p.with_suffix(".npz"))
+                for p in sorted((S2 / folder).glob(f"{d}_*.parquet")):
+                    f = pd.read_parquet(p, columns=["scan", "row", "col", "lat", "lon", "fdc_fire", *scores])
+                    fr.append(f[(f[scores] > -2).any(axis=1) | (f.fdc_fire > 0)])
+                    z = np.load(S2 / "allday" / f"{p.stem}.npz")
                     sc.append(z["scan"].astype("datetime64[s]").astype("int64"))
                     cl.append(z["cloud"])
             self.px[b] = pd.concat(fr, ignore_index=True)
@@ -167,7 +169,7 @@ class World:
         return out
 
 
-def run(w, col, thr, rule, hot, rng):
+def run(w, col, thr, rule, hot, rng, speed_too=True):
     """All numbers for one score, threshold and alert rule."""
     Es, fires, pix, speed = [], [], [], []
     S = w.D[w.D.scored]
@@ -217,8 +219,10 @@ def run(w, col, thr, rule, hot, rng):
             hit = maximum_filter(m, size=3)[p["fr"], p["fc"]]
             found = np.bincount(p["fcl"], weights=hit, minlength=p["n"] + 1)[1:] > 0
             fires.append(pd.DataFrame({"day": p["day"], "max": p["max"], "sum": p["sum"], "found": found}))
+        if not speed_too:
+            continue
         # speed: new VIIRS fires
-        N = alerts_near = Near(a.lat.values, a.lon.values, a.ts.values)
+        alerts_near = Near(a.lat.values, a.lon.values, a.ts.values)
         for p in (q for q in w.passes if q["block"] == b):
             if not p["n"]:
                 continue
@@ -233,7 +237,6 @@ def run(w, col, thr, rule, hot, rng):
                 t = t[(t >= p["ts"] - H12) & (t <= p["ts"] + H12)]
                 speed.append({"day": p["day"], "ts": p["ts"], "lat": float(la[i].mean()), "lon": float(lo[i].mean()),
                               "lead": (p["ts"] - t.min()) / 60 if len(t) else np.nan})
-        del N
     return {"E": pd.concat(Es, ignore_index=True), "F": pd.concat(fires, ignore_index=True),
             "pix": pd.DataFrame(pix, columns=["day", "alarms", "tp"]), "S": pd.DataFrame(speed)}
 
@@ -327,10 +330,11 @@ def main():
     ap.add_argument("--set", default="dev")
     ap.add_argument("--score", default="E13")
     ap.add_argument("--thr", type=float, required=True)
+    ap.add_argument("--folder", default="allday")
     ap.add_argument("--area", default="arg", choices=("arg", "region"))
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    w = World(a.set, a.area, a.score)
+    w = World(a.set, a.area, a.score, a.folder)
     print(f"{w.D.block.nunique()} blocks, {int(w.D.scored.sum())} scored days, {len(w.passes)} VIIRS overpasses; "
           f"incomplete blocks left out: {w.missing_blocks}", flush=True)
     rep = {"set": a.set, "score": a.score, "threshold": a.thr, "area": a.area, "missing_blocks": w.missing_blocks,

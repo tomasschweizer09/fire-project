@@ -1,0 +1,3 @@
+{"script": "pipeline/s3_4_normal.py", "data_mode": "factory", "keep": ["normal"],
+ "args": ["--batch", "0/2", "--workers", "4", "--report", "{out}/normal_report.json"],
+ "note": "Stage 3.4: normal-for-this-hour maps (12 months x 24 hours, training years only), half 0"}

@@ -5,6 +5,7 @@ arg   pixel centre inside Argentina (Natural Earth 1:50m country outline, public
 hot   permanent hot spot (industry, gas flares, volcanoes), from VIIRS points of the TRAINING years only (2019-2023):
       a pixel with FIRMS type 1, 2 or 3 points on >= 3 days, or with any fire point on >= 30 days spread over >= 3 years;
       widened by one pixel.
+static_days   the number of those type 1-3 days per pixel (an input of model v3)
 
 Run:  uv run python -X utf8 pipeline/s3_1_masks.py
 """
@@ -51,7 +52,9 @@ def main():
     hot = np.zeros(H * W, bool)
     hot[ids] = True
     hot = binary_dilation(hot.reshape(H, W), np.ones((3, 3), bool))
-    np.savez_compressed(S2 / "masks_s3.npz", arg=arg, hot=hot)
+    sd = np.zeros(H * W, "int16")
+    sd[n_static.index] = n_static.values
+    np.savez_compressed(S2 / "masks_s3.npz", arg=arg, hot=hot, static_days=sd.reshape(H, W))
     rep = {"argentina_pixels": int(arg.sum()), "hot_core_pixels": int(len(ids)), "hot_pixels_in_argentina": int((hot & arg).sum()),
            "share_of_argentina_masked": round(float((hot & arg).sum() / arg.sum()), 5)}
     (RESULTS / "stage3" / "masks.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
