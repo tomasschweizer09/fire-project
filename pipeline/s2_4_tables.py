@@ -52,13 +52,15 @@ def _setup():
     _c["P"] = pd.read_parquet(S2 / "passes.parquet").set_index("pass_id")
 
 
-def build_table(pid, pts):
+def build_table(pid, pts, labeller=None, day=None):
+    """labeller(scan_start) -> labels dict like labels2.pass_labels (stage 3: other satellites); default: VIIRS."""
     _setup()
     lat, lon, keep = _c["lat"], _c["lon"], _c["keep"]
-    p = _c["P"].loc[pid]
+    p = None if labeller else _c["P"].loc[pid]
     meta = json.loads((S2 / "cubes" / f"{pid}.json").read_text())
     z = dict(np.load(S2 / "cubes" / f"{pid}.npz"))
-    lab = labels2.pass_labels(pts, p, _c["grid"], _c["win"], lat, lon, keep, meta["scan_start"])
+    lab = labeller(meta["scan_start"]) if labeller else \
+        labels2.pass_labels(pts, p, _c["grid"], _c["win"], lat, lon, keep, meta["scan_start"])
     obs_t = pd.Timestamp(meta["scan_start"]) + pd.Timedelta(minutes=7)
     sza = goes.solar_zenith(np.nan_to_num(lat), np.nan_to_num(lon), obs_t.to_pydatetime())
     f, valid = features2.compute(z, sza, keep)
@@ -89,7 +91,7 @@ def build_table(pid, pts):
          "cluster": np.where(cl[rr, cc] > 0, cl[rr, cc], -1).astype("int32"),
          "cluster_frp": cl_frp[cl[rr, cc]].astype("float32"),
          "cand": cand[rr, cc], "w": (1.0 / prob[rr, cc]).astype("float32"),
-         "day": bool(p.day)}
+         "day": bool(p.day) if day is None else day}
     for k in features2.ALL:
         d[k] = f[k][rr, cc]
     df = pd.DataFrame(d)

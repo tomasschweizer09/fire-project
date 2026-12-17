@@ -135,8 +135,10 @@ may reorder the experiment list in 3.5, using the table in section 4b, but not m
 - **About 300 images from hours nobody labels** (4:00–9:59 and 17:00–20:59), about 2 hours. They mostly teach what is
   *not* fire: a place counts as "no fire" only if no satellite saw fire there for 24 hours before and after. Places
   with fire on both sides, or on only one, are left out because we can't be sure.
-- Terra misses more small fires than VIIRS, so a GOES hot spot that Terra doesn't confirm is left out, not called
-  "no fire".
+- Terra misses more small fires than VIIRS, so its "no fire" needs the same 24-hour rule: a place with any satellite
+  fire point within about 5 km in the 24 hours before or after is left out. (Changed 2026-12-16, before any training.
+  The first version left out every hot spot Terra didn't confirm, but that would have removed exactly the false alarms
+  v3 has to learn from.)
 
 ### 3.5 Model v3
 

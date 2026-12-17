@@ -1,0 +1,3 @@
+{"script": "pipeline/s3_4_tables.py", "data_mode": "factory", "keep": ["tables_s3"],
+ "args": ["--batch", "0/2", "--workers", "4", "--report", "{out}/tables_s3_report.json"],
+ "note": "Stage 3.4: training tables at new hours (Terra passes and off-hour images), half 0"}

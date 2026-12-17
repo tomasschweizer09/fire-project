@@ -20,7 +20,7 @@ OBS_XTRACK_KM = 1500.0
 OBS_MAX_DT_S = 300.0
 
 
-def pass_labels(pts, p, grid, win, lat, lon, keep, scan_start):
+def pass_labels(pts, p, grid, win, lat, lon, keep, scan_start, o=orbit.VIIRS, half_km=OBS_XTRACK_KM):
     """pts: VIIRS points of this pass; p: catalogue row (ltan, t_node_s, day); win: ((r0, r1), (c0, c1))."""
     (r0, r1), (c0, c1) = win
     H, W = r1 - r0, c1 - c0
@@ -40,11 +40,12 @@ def pass_labels(pts, p, grid, win, lat, lon, keep, scan_start):
     np.add.at(frp, (r[good], c[good]), np.nan_to_num(pts.frp.values[good]))
 
     ok = np.isfinite(lat)
-    xt, tv = orbit.view_grid(np.where(ok, lat, 0), np.where(ok, lon, 0), p.t_node_s, p.ltan, bool(p.day))
+    xt, tv = orbit.view_grid(np.where(ok, lat, 0), np.where(ok, lon, 0), p.t_node_s, p.ltan, bool(p.day),
+                             o=o)
     rows_full = np.arange(r0, r1, dtype=float)[:, None]
     t_goes = pd.Timestamp(scan_start).value / 1e9 + row_offset_s(rows_full)
     dt = (tv - t_goes).astype("float32")
-    observed = ok & keep & (np.abs(xt) <= OBS_XTRACK_KM) & (np.abs(dt) <= OBS_MAX_DT_S)
+    observed = ok & keep & (np.abs(xt) <= half_km) & (np.abs(dt) <= OBS_MAX_DT_S)
 
     label = (n_good > 0).astype("uint8")
     ignore = (n_other > 0) & (n_good == 0)
