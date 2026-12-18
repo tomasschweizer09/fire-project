@@ -1,0 +1,1 @@
+{"script": "pipeline/s3_5_train.py", "data_mode": "factory", "keep": ["dev_v3b"], "link_allday": true, "link_dirs": ["normal"], "args": ["--score_only", "--exps", "V09,V10", "--models_dir", "/kaggle/input", "--dst", "dev_v3b", "--batch", "0/4"], "note": "Stage 3.5 round 2: score V09 and V10 on the development days, part 0 of 4"}

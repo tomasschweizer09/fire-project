@@ -167,6 +167,16 @@ versions that still meet D1–D6 on development days. If none does, we stop and 
 
 Steps 3.4 and 3.5 run on Kaggle without the laptop's data. If they work, 2.8 is done.
 
+### Round 1 result and round 2 (written 2026-12-18, before round 2 runs)
+
+Round 1 (8 experiments, `results/stage3/v3_r1_select/`): V08 wins by the rule, alert after 2 of 3 images at threshold 2.0:
+46 false or doubtful new alerts a day against E13's best 147 under the same search, with D1-D6 met (any size 30.5%).
+The biggest single drops came from images at unlabelled hours (V01 125 -> V02 88) and the sun inputs (-> 59).
+
+Round 2, the last 4 experiments: V09 = V08 + 596 more unlabelled-hour images; V10 = V09 with non-fire rows weighted x 0.3;
+V11 = the "fast" rule (a single image is enough when the score is 2 above the threshold); V12 = thresholds in steps of
+0.2 from 1.6 to 2.4 instead of 0.5. Same choice rule over rounds 1 and 2 together. Then v3 is frozen.
+
 ## 4b. If the results are bad: what we change
 
 The scorecard says *which* target fails, and each failure points to a different fix:

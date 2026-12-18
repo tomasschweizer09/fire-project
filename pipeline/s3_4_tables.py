@@ -49,7 +49,7 @@ def _setup():
 
 def labels(row, own, around, scan_start):
     g, win, keep = _c["cube"]["grid"], _c["cube"]["window"], _c["cube"]["keep"]
-    if row["kind"] == "terra":
+    if row["kind"] == "terra":   # "off" and "off2" (round 2) are both unlabelled hours
         p = pd.Series({k: row[k] for k in ("t_node_s", "ltan", "day")})
         lab = labels2.pass_labels(own, p, g, win, _c["lat"], _c["lon"], keep, scan_start, orbit.TERRA, TERRA_OBS_KM)
     else:
@@ -90,12 +90,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--batch")
     ap.add_argument("--first", type=int)
+    ap.add_argument("--images", default="train_images.csv", help="list in results/stage3")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--report", default=str(RESULTS / "stage3" / "tables_s3_report.json"))
     a = ap.parse_args()
     for d in (OUT, S2 / "cubes"):
         d.mkdir(parents=True, exist_ok=True)
-    S = pd.read_csv(RESULTS / "stage3" / "train_images.csv", parse_dates=["t_med"])
+    S = pd.read_csv(RESULTS / "stage3" / a.images, parse_dates=["t_med"])
     if a.batch:
         k, n = (int(v) for v in a.batch.split("/"))
         S = S.iloc[k::n]

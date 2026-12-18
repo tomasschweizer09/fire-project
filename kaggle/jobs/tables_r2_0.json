@@ -1,0 +1,1 @@
+{"script": "pipeline/s3_4_tables.py", "data_mode": "factory", "keep": ["tables_s3"], "args": ["--images", "train_images_r2.csv", "--batch", "0/2", "--workers", "4", "--report", "{out}/tables_s3_r2_report.json"], "note": "Stage 3.5 round 2: tables for 596 more unlabelled-hour images, half 0"}

@@ -26,7 +26,25 @@ HOLD = (pd.Timestamp("2021-12-18"), pd.Timestamp("2022-03-30"))
 OFF_HOURS = [4, 5, 6, 7, 8, 9, 17, 18, 19, 20]
 
 
+def more_off(n, seed, out):
+    """Round 2 (2026-12-18): n more off-hour images, same rule, new seed, none already chosen."""
+    rng = np.random.default_rng(seed)
+    old = set(pd.read_csv(RESULTS / "stage3" / "train_images.csv").pass_id)
+    days = pd.date_range(TRAIN[0], TRAIN[1] - pd.Timedelta(days=1))
+    days = days[~((days >= HOLD[0]) & (days <= HOLD[1]))]
+    t = pd.DatetimeIndex(rng.choice(days.values, n)) + pd.to_timedelta(rng.choice(OFF_HOURS, n) + 3, "h") \
+        + pd.to_timedelta(rng.integers(0, 6, n) * 10, "min")
+    O = pd.DataFrame({"pass_id": "OFF_" + t.strftime("%Y%m%dT%H%M"), "sat": "none", "t_med": t, "lat_med": -35.0,
+                      "lon_med": -64.0, "how": "random", "kind": "off2", "split": "train"}).drop_duplicates("pass_id")
+    O = O[~O.pass_id.isin(old)]
+    O.to_csv(out, index=False)
+    print(len(O), "more off-hour images ->", out)
+
+
 def main():
+    if "--more_off" in sys.argv:
+        more_off(int(sys.argv[sys.argv.index("--more_off") + 1]), 6, RESULTS / "stage3" / "train_images_r2.csv")
+        return
     rng = np.random.default_rng(SEED)
     gz = np.load(S2 / "grid.npz")
     grid = goes.Grid.from_saved(*gz["proj"], gz["x"], gz["y"])

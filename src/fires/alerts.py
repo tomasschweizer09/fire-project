@@ -3,6 +3,7 @@
 1. Alert pixels: score > threshold, then the alert rule:
      first   every alarm counts at once
      2of3    the alarm counts if the same pixel or a neighbour also alarmed in one of the 2 images before
+     fast    as 2of3, but a single image is enough when the score is above threshold + FAST_EXTRA (round 2)
    and optionally without pixels on the permanent hot-spot mask.
 2. Events: alert pixels within 3 pixels (rows and columns) and less than 2 hours of each other are one event.
 3. An event is NEW if no alert fell within 5 km of its first pixels in the 24 hours before it started.
@@ -14,6 +15,7 @@ from scipy.ndimage import binary_dilation
 LINK_PX = 3
 LINK_S = 2 * 3600
 NEW_KM, NEW_S = 5.0, 24 * 3600
+FAST_EXTRA = 2.0
 
 
 def km(lat1, lon1, lat2, lon2):
@@ -24,13 +26,13 @@ def km(lat1, lon1, lat2, lon2):
 
 def alert_pixels(df, col, thr, shape, rule="first", hot=None):
     """Rows of df (columns scan, row, col, lat, lon) that raise an alert, with `ts` = image start in seconds."""
-    a = df.loc[df[col] > thr, ["scan", "row", "col", "lat", "lon"]]
+    a = df.loc[df[col] > thr, ["scan", "row", "col", "lat", "lon", col]].rename(columns={col: "_s"})
     if hot is not None:
         a = a[~hot[a.row.values, a["col"].values]]
     a = a.sort_values("scan", kind="stable").reset_index(drop=True)
     a["ts"] = a.scan.values.astype("datetime64[s]").astype("int64")
     if rule == "first" or not len(a):
-        return a
+        return a.drop(columns="_s")
     keep = np.zeros(len(a), bool)
     prev = []   # (time, widened alarm map) of earlier images
     for ts, g in a.groupby("ts", sort=True):
@@ -41,7 +43,9 @@ def alert_pixels(df, col, thr, shape, rule="first", hot=None):
         m = np.zeros(shape, bool)
         m[r, c] = True
         prev.append((ts, binary_dilation(m, np.ones((3, 3), bool))))
-    return a[keep].reset_index(drop=True)
+    if rule == "fast":
+        keep |= a._s.values > thr + FAST_EXTRA
+    return a[keep].drop(columns="_s").reset_index(drop=True)
 
 
 def events(a, shape):

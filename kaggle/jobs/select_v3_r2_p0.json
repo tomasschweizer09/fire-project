@@ -1,0 +1,1 @@
+{"script": "pipeline/s3_5_select.py", "data_mode": "factory", "keep": [], "link_allday": true, "link_dirs": ["dev_v3"], "args": ["--exps", "V08", "--folder", "dev_v3", "--workers", "1", "--round2", "--out", "{out}/select_v3_r2_p0.json"], "note": "Stage 3.5 round 2: V08 with the fast rule and finer thresholds"}

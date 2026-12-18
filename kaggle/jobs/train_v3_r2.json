@@ -1,0 +1,1 @@
+{"script": "pipeline/s3_5_train.py", "data_mode": "factory", "keep": [], "link_dirs": ["tables", "tables_s3", "normal"], "args": ["--exps", "V09,V10", "--skip_dev", "--out", "{out}/v3_r2"], "note": "Stage 3.5 round 2: train V09 and V10 (scoring in separate runs)"}

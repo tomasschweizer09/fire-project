@@ -37,6 +37,11 @@ EXPS = {
     "V07": ("V06, non-fire rows at full weight", ("viirs", "terra", "off"), NORMAL + SUN + STATIC, {"neg_weight": 1.0}),
     "V08": ("V06, bigger model: 800 trees, 127 leaves", ("viirs", "terra", "off"), NORMAL + SUN + STATIC,
             {"params": {"n_rounds": 800, "num_leaves": 127}}),
+    # round 2 (2026-12-18, after round 1's comparison: V08 best; unlabelled-hour images gave the biggest single drop)
+    "V09": ("V08 + 600 more images from unlabelled hours", ("viirs", "terra", "off", "off2"), NORMAL + SUN + STATIC,
+            {"params": {"n_rounds": 800, "num_leaves": 127}}),
+    "V10": ("V09, non-fire rows weighted x 0.3", ("viirs", "terra", "off", "off2"), NORMAL + SUN + STATIC,
+            {"params": {"n_rounds": 800, "num_leaves": 127}, "neg_weight": 0.3}),
 }
 BASE = {"max_delta_step": 2.0}
 KEEP = ["pass_id", "label", "w", "cand"]
@@ -75,6 +80,7 @@ def main():
     ap.add_argument("--exps", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--rest_frac", type=float, default=0.3)
+    ap.add_argument("--skip_dev", action="store_true", help="train and save models only (score in separate runs)")
     ap.add_argument("--smoke", type=int, help="only this many passes per kind and 1 all-day file (laptop test)")
     a = ap.parse_args()
     exps = a.exps.split(",")
@@ -87,9 +93,13 @@ def main():
     S = M.selected()
     vi = [(r.pass_id, S2 / "tables" / f"{r.pass_id}.parquet", r.t_med, "viirs") for r in S[S.split == "train"].itertuples()]
     N = pd.read_csv(RESULTS / "stage3" / "train_images.csv", parse_dates=["t_med"])
+    if any("off2" in EXPS[e][1] for e in exps):
+        N = pd.concat([N, pd.read_csv(RESULTS / "stage3" / "train_images_r2.csv", parse_dates=["t_med"])])
     ne = [(r.pass_id, S2 / "tables_s3" / f"{r.pass_id}.parquet", r.t_med, r.kind) for r in N.itertuples()]
     va = [(r.pass_id, S2 / "tables" / f"{r.pass_id}.parquet", r.t_med, "viirs") for r in S[S.split == "val"].itertuples()]
     vi, ne, va = ([p for p in x if p[1].exists()][:a.smoke] for x in (vi, ne, va))
+    if a.skip_dev:
+        va = []
     tr = load_rows(vi + ne, a.rest_frac, groups, feats, KEEP)
     print(f"train {len(tr):,} rows, passes {tr.groupby('kind', observed=True).pass_id.nunique().to_dict()}, fire pixels "
           f"{tr.groupby('kind', observed=True).label.sum().to_dict()} ({clock()} s)", flush=True)
@@ -109,6 +119,10 @@ def main():
         print(e, what, rep["exps"][e], flush=True)
     del tr
 
+    (out / "train_report.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
+    if a.skip_dev:
+        print("models saved; scoring left to --score_only runs", clock(), "s")
+        return
     va = load_rows(va, 1.0, groups, feats, ["pass_id", "row", "col", "label", "label_near", "w", "cluster", "cluster_frp", "day"])
     for e, (m, f) in models.items():
         s, thr, _, _ = M.honest_val(va, m.predict(va[f].values, raw_score=True))
@@ -148,6 +162,7 @@ def main_score():
     ap.add_argument("--exps", required=True)
     ap.add_argument("--models_dir", required=True)
     ap.add_argument("--batch", default="0/1")
+    ap.add_argument("--dst", default="dev_v3", help="output folder in stage2 (round 2: dev_v3b, so names don't clash)")
     a = ap.parse_args()
     models = {}
     for e in a.exps.split(","):
@@ -155,11 +170,11 @@ def main_score():
         models[e] = (m, m.feature_name())
     feats = {f for _, f in models.values() for f in f}
     groups = [g for g, f in features3.GROUPS.items() if feats & set(f)]
-    done = {Path(p).name for p in glob.glob("/kaggle/input/**/dev_v3/*.parquet", recursive=True)}
+    done = {Path(p).name for p in glob.glob(f"/kaggle/input/**/{a.dst}/*.parquet", recursive=True)}
     files = [p for p in sorted((S2 / "allday").glob("*.parquet")) if p.name not in done]
     k, n = (int(v) for v in a.batch.split("/"))
     print(f"{len(done)} files already scored, {len(files)} to do, this run takes {len(files[k::n])}", flush=True)
-    score_days(models, groups, files[k::n], M.timer())
+    score_days(models, groups, files[k::n], M.timer(), S2 / a.dst)
     print("done")
 
 

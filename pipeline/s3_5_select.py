@@ -20,6 +20,9 @@ import s3_3_scorecard as S  # noqa: E402
 
 GRID = [-1.0, 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 5.0]
 RULES = [("first", False), ("first", True), ("2of3", False), ("2of3", True)]
+# round 2: finer thresholds around round 1's winner, and the "fast" rule (src/fires/alerts.py)
+GRID2 = [1.6, 1.8, 2.0, 2.2, 2.4]
+RULES2 = [("2of3", False), ("fast", False)]
 NEED = {">=100 MW": .9, "50-100 MW": .75, "10-50 MW": .4, "5-10 MW": .15, "any": .3}
 
 
@@ -41,12 +44,12 @@ def quick(w, col, thr, rule, hot):
 
 
 def one(args):
-    exp, folder = args
+    exp, folder, r2 = args
     w = S.World("dev", "arg", exp, folder)
     res = []
-    for rule, hot in RULES:
+    for rule, hot in RULES2 if r2 else RULES:
         noaa = quick(w, "fdc_fire", S.NOAA_STRICT, rule, hot)
-        for thr in GRID:
+        for thr in GRID2 if r2 else GRID:
             q = quick(w, exp, thr, rule, hot)
             q["D1_D5"] = all((q[b] or 0) >= t for b, t in NEED.items())
             q["D6"] = all((q[b[0]] or 0) > (noaa[b[0]] or 0) for b in S.BINS)
@@ -62,13 +65,14 @@ def main():
     ap.add_argument("--merge", nargs="*", help="instead of computing: combine the 'all' lists of earlier outputs")
     ap.add_argument("--folder", default="dev_v3")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--round2", action="store_true", help="GRID2 and RULES2")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.merge:
         rows = [r for p in a.merge for r in json.loads(Path(p).read_text(encoding="utf-8"))["all"]]
     else:
         with ProcessPoolExecutor(a.workers) as ex:
-            parts = list(ex.map(one, [(e, a.folder) for e in a.exps.split(",")]))
+            parts = list(ex.map(one, [(e, a.folder, a.round2) for e in a.exps.split(",")]))
         rows = [r for p in parts for r in p]
     seen, uniq = set(), []
     for r in rows:
