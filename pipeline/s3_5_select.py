@@ -58,14 +58,18 @@ def one(args):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--exps", required=True)
+    ap.add_argument("--exps", default="")
+    ap.add_argument("--merge", nargs="*", help="instead of computing: combine the 'all' lists of earlier outputs")
     ap.add_argument("--folder", default="dev_v3")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    with ProcessPoolExecutor(a.workers) as ex:
-        parts = list(ex.map(one, [(e, a.folder) for e in a.exps.split(",")]))
-    rows = [r for p in parts for r in p]
+    if a.merge:
+        rows = [r for p in a.merge for r in json.loads(Path(p).read_text(encoding="utf-8"))["all"]]
+    else:
+        with ProcessPoolExecutor(a.workers) as ex:
+            parts = list(ex.map(one, [(e, a.folder) for e in a.exps.split(",")]))
+        rows = [r for p in parts for r in p]
     seen, uniq = set(), []
     for r in rows:
         k = (r["score"], r["thr"], r["rule"])
