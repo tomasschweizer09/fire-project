@@ -117,9 +117,13 @@ def main():
     (out / "train_report.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
     del va
 
-    dst = S2 / "dev_v3"
+    score_days(models, groups, sorted((S2 / "allday").glob("*.parquet"))[:1 if a.smoke else None], clock)
+
+
+def score_days(models, groups, files, clock, dst=S2 / "dev_v3", skip=()):
+    """Scores every candidate pixel of the given all-day files with every model; skips file names in `skip`."""
     dst.mkdir(exist_ok=True)
-    files = sorted((S2 / "allday").glob("*.parquet"))[:1 if a.smoke else None]
+    files = [p for p in files if p.name not in skip]
     for i, p in enumerate(files, 1):
         d = pd.read_parquet(p)
         parts = []
@@ -135,5 +139,29 @@ def main():
     print("done", clock(), "s")
 
 
+def main_score():
+    """Score only: models from --models_dir (a cut-off training run), files not yet scored by an attached run."""
+    import glob
+    import lightgbm as lgb
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--score_only", action="store_true")
+    ap.add_argument("--exps", required=True)
+    ap.add_argument("--models_dir", required=True)
+    ap.add_argument("--batch", default="0/1")
+    a = ap.parse_args()
+    models = {}
+    for e in a.exps.split(","):
+        m = lgb.Booster(model_file=glob.glob(f"{a.models_dir}/**/{e}.lgb.txt", recursive=True)[0])
+        models[e] = (m, m.feature_name())
+    feats = {f for _, f in models.values() for f in f}
+    groups = [g for g, f in features3.GROUPS.items() if feats & set(f)]
+    done = {Path(p).name for p in glob.glob("/kaggle/input/**/dev_v3/*.parquet", recursive=True)}
+    files = [p for p in sorted((S2 / "allday").glob("*.parquet")) if p.name not in done]
+    k, n = (int(v) for v in a.batch.split("/"))
+    print(f"{len(done)} files already scored, {len(files)} to do, this run takes {len(files[k::n])}", flush=True)
+    score_days(models, groups, files[k::n], M.timer())
+    print("done")
+
+
 if __name__ == "__main__":
-    main()
+    main_score() if "--score_only" in sys.argv else main()
