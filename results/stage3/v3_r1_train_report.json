@@ -1,0 +1,377 @@
+{
+ "exps": {
+  "V01": {
+   "what": "E13 recipe + Terra passes",
+   "rows": 11770555,
+   "seconds": 406.4,
+   "importance": {
+    "d_anom": 0.4095,
+    "t7_anom": 0.205,
+    "r6_anom": 0.0607,
+    "t15": 0.0558,
+    "t14": 0.0327,
+    "d_anom15": 0.0292,
+    "t14_sd7": 0.0265,
+    "r6": 0.0245,
+    "sza": 0.023,
+    "t14_anom": 0.0226,
+    "split": 0.0174,
+    "t7": 0.0156
+   },
+   "viirs_hours_val": {
+    "threshold": 1.3713812235418386,
+    "all": {
+     "precision": 0.8109,
+     "recall": 0.6924,
+     "f1": 0.747,
+     "alarms": 108815.9993,
+     "fire_recall": 0.4572,
+     "big_fire_recall": 0.9455
+    },
+    "day": {
+     "precision": 0.774,
+     "recall": 0.6373,
+     "f1": 0.699,
+     "alarms": 64656.9995,
+     "fire_recall": 0.4299,
+     "big_fire_recall": 0.9312
+    },
+    "night": {
+     "precision": 0.865,
+     "recall": 0.7743,
+     "f1": 0.8172,
+     "alarms": 44158.9998,
+     "fire_recall": 0.5113,
+     "big_fire_recall": 0.9973
+    }
+   }
+  },
+  "V02": {
+   "what": "V01 + images from unlabelled hours",
+   "rows": 13158379,
+   "seconds": 458.5,
+   "importance": {
+    "d_anom": 0.413,
+    "t7_anom": 0.1946,
+    "r6_anom": 0.0587,
+    "t15": 0.0573,
+    "t14": 0.0367,
+    "sza": 0.0316,
+    "d_anom15": 0.0271,
+    "t14_sd7": 0.0255,
+    "r6": 0.0251,
+    "t7": 0.0237,
+    "t14_anom": 0.0189,
+    "split": 0.0155
+   },
+   "viirs_hours_val": {
+    "threshold": 1.342856143804809,
+    "all": {
+     "precision": 0.8486,
+     "recall": 0.6693,
+     "f1": 0.7484,
+     "alarms": 95561.9996,
+     "fire_recall": 0.4275,
+     "big_fire_recall": 0.9336
+    },
+    "day": {
+     "precision": 0.8262,
+     "recall": 0.6086,
+     "f1": 0.7009,
+     "alarms": 54667.9998,
+     "fire_recall": 0.3952,
+     "big_fire_recall": 0.9168
+    },
+    "night": {
+     "precision": 0.8785,
+     "recall": 0.7598,
+     "f1": 0.8149,
+     "alarms": 40893.9998,
+     "fire_recall": 0.4913,
+     "big_fire_recall": 0.9945
+    }
+   }
+  },
+  "V03": {
+   "what": "V02 + normal for this hour",
+   "rows": 13158379,
+   "seconds": 485.6,
+   "importance": {
+    "d_anom": 0.3864,
+    "d_anom_dep": 0.1222,
+    "t7_anom": 0.1159,
+    "r6_anom": 0.062,
+    "t7_dep": 0.0591,
+    "t15": 0.0525,
+    "sza": 0.0253,
+    "t14_sd7": 0.0238,
+    "t14": 0.0201,
+    "r6": 0.0197,
+    "t7": 0.0157,
+    "split": 0.0127
+   },
+   "viirs_hours_val": {
+    "threshold": 1.1264986431923913,
+    "all": {
+     "precision": 0.8353,
+     "recall": 0.6922,
+     "f1": 0.7571,
+     "alarms": 105433.9995,
+     "fire_recall": 0.4555,
+     "big_fire_recall": 0.948
+    },
+    "day": {
+     "precision": 0.8041,
+     "recall": 0.6397,
+     "f1": 0.7125,
+     "alarms": 62513.9997,
+     "fire_recall": 0.4301,
+     "big_fire_recall": 0.9352
+    },
+    "night": {
+     "precision": 0.8808,
+     "recall": 0.7705,
+     "f1": 0.8219,
+     "alarms": 42919.9998,
+     "fire_recall": 0.5057,
+     "big_fire_recall": 0.9945
+    }
+   }
+  },
+  "V04": {
+   "what": "V02 + sun position (solar hour, rising / setting, glint)",
+   "rows": 13158379,
+   "seconds": 498.4,
+   "importance": {
+    "d_anom": 0.4528,
+    "t7_anom": 0.1373,
+    "t15": 0.0685,
+    "r6_anom": 0.0636,
+    "solar_h": 0.0295,
+    "d_anom15": 0.0287,
+    "t14": 0.0286,
+    "t14_sd7": 0.0264,
+    "t7": 0.0235,
+    "t14_anom": 0.0181,
+    "sza": 0.016,
+    "r6": 0.0154
+   },
+   "viirs_hours_val": {
+    "threshold": 1.4226409854015682,
+    "all": {
+     "precision": 0.8098,
+     "recall": 0.6938,
+     "f1": 0.7473,
+     "alarms": 107556.9992,
+     "fire_recall": 0.4578,
+     "big_fire_recall": 0.9415
+    },
+    "day": {
+     "precision": 0.7785,
+     "recall": 0.641,
+     "f1": 0.7031,
+     "alarms": 64328.9995,
+     "fire_recall": 0.4326,
+     "big_fire_recall": 0.9261
+    },
+    "night": {
+     "precision": 0.8563,
+     "recall": 0.7725,
+     "f1": 0.8123,
+     "alarms": 43227.9997,
+     "fire_recall": 0.5077,
+     "big_fire_recall": 0.9973
+    }
+   }
+  },
+  "V05": {
+   "what": "V02 + known static hot spots",
+   "rows": 13158379,
+   "seconds": 434.3,
+   "importance": {
+    "d_anom": 0.4461,
+    "t7_anom": 0.1404,
+    "r6_anom": 0.0634,
+    "t15": 0.0574,
+    "d_anom15": 0.0435,
+    "t14": 0.042,
+    "sza": 0.0313,
+    "t14_sd7": 0.0257,
+    "r6": 0.0207,
+    "t7": 0.0194,
+    "t14_anom": 0.0167,
+    "split": 0.0147
+   },
+   "viirs_hours_val": {
+    "threshold": 1.1829522178628868,
+    "all": {
+     "precision": 0.8419,
+     "recall": 0.6786,
+     "f1": 0.7515,
+     "alarms": 99499.9995,
+     "fire_recall": 0.4386,
+     "big_fire_recall": 0.9377
+    },
+    "day": {
+     "precision": 0.8145,
+     "recall": 0.6186,
+     "f1": 0.7031,
+     "alarms": 57415.9997,
+     "fire_recall": 0.4064,
+     "big_fire_recall": 0.9216
+    },
+    "night": {
+     "precision": 0.8792,
+     "recall": 0.7679,
+     "f1": 0.8198,
+     "alarms": 42083.9998,
+     "fire_recall": 0.5021,
+     "big_fire_recall": 0.9963
+    }
+   }
+  },
+  "V06": {
+   "what": "V02 + all three input groups",
+   "rows": 13158379,
+   "seconds": 503.2,
+   "importance": {
+    "d_anom": 0.395,
+    "d_anom_dep": 0.1071,
+    "t7_anom": 0.1025,
+    "t7_dep": 0.0568,
+    "t15": 0.0546,
+    "r6_anom": 0.0531,
+    "solar_h": 0.0285,
+    "t14": 0.0236,
+    "t14_sd7": 0.0229,
+    "r6": 0.0158,
+    "t7": 0.015,
+    "sza": 0.0135
+   },
+   "viirs_hours_val": {
+    "threshold": 1.2541105430861048,
+    "all": {
+     "precision": 0.8506,
+     "recall": 0.6855,
+     "f1": 0.7591,
+     "alarms": 98324.9996,
+     "fire_recall": 0.4462,
+     "big_fire_recall": 0.9423
+    },
+    "day": {
+     "precision": 0.817,
+     "recall": 0.6321,
+     "f1": 0.7128,
+     "alarms": 58507.9997,
+     "fire_recall": 0.4201,
+     "big_fire_recall": 0.9274
+    },
+    "night": {
+     "precision": 0.8999,
+     "recall": 0.7649,
+     "f1": 0.8269,
+     "alarms": 39816.9998,
+     "fire_recall": 0.4976,
+     "big_fire_recall": 0.9963
+    }
+   }
+  },
+  "V07": {
+   "what": "V06, non-fire rows at full weight",
+   "rows": 13158379,
+   "seconds": 506.2,
+   "importance": {
+    "d_anom": 0.3759,
+    "d_anom_dep": 0.1178,
+    "t7_anom": 0.0993,
+    "r6_anom": 0.062,
+    "t7_dep": 0.0556,
+    "t15": 0.0521,
+    "t14_sd7": 0.0305,
+    "solar_h": 0.0265,
+    "t14": 0.0182,
+    "r6": 0.0162,
+    "sza": 0.0146,
+    "t14_anom": 0.0144
+   },
+   "viirs_hours_val": {
+    "threshold": -0.8206784718380781,
+    "all": {
+     "precision": 0.8226,
+     "recall": 0.6925,
+     "f1": 0.752,
+     "alarms": 97979.9994,
+     "fire_recall": 0.4615,
+     "big_fire_recall": 0.9459
+    },
+    "day": {
+     "precision": 0.7922,
+     "recall": 0.6405,
+     "f1": 0.7083,
+     "alarms": 58084.9996,
+     "fire_recall": 0.4367,
+     "big_fire_recall": 0.9322
+    },
+    "night": {
+     "precision": 0.8669,
+     "recall": 0.7699,
+     "f1": 0.8155,
+     "alarms": 39894.9998,
+     "fire_recall": 0.5103,
+     "big_fire_recall": 0.9954
+    }
+   }
+  },
+  "V08": {
+   "what": "V06, bigger model: 800 trees, 127 leaves",
+   "rows": 13158379,
+   "seconds": 942.3,
+   "importance": {
+    "d_anom": 0.3936,
+    "d_anom_dep": 0.0978,
+    "t7_anom": 0.0901,
+    "t15": 0.054,
+    "t7_dep": 0.0534,
+    "r6_anom": 0.0523,
+    "solar_h": 0.0291,
+    "t14_sd7": 0.0252,
+    "t14": 0.0251,
+    "r6": 0.0168,
+    "t7": 0.0167,
+    "sza": 0.0148
+   },
+   "viirs_hours_val": {
+    "threshold": 1.602636584356872,
+    "all": {
+     "precision": 0.8358,
+     "recall": 0.6931,
+     "f1": 0.7578,
+     "alarms": 93557.9994,
+     "fire_recall": 0.466,
+     "big_fire_recall": 0.9401
+    },
+    "day": {
+     "precision": 0.7921,
+     "recall": 0.6383,
+     "f1": 0.707,
+     "alarms": 55313.9996,
+     "fire_recall": 0.4369,
+     "big_fire_recall": 0.9246
+    },
+    "night": {
+     "precision": 0.899,
+     "recall": 0.7746,
+     "f1": 0.8322,
+     "alarms": 38243.9998,
+     "fire_recall": 0.5234,
+     "big_fire_recall": 0.9963
+    }
+   }
+  }
+ },
+ "train_passes": {
+  "off": 297,
+  "terra": 393,
+  "viirs": 1091
+ }
+}
