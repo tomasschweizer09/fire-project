@@ -44,12 +44,12 @@ def quick(w, col, thr, rule, hot):
 
 
 def one(args):
-    exp, folder, r2 = args
+    exp, folder, r2, grid = args
     w = S.World("dev", "arg", exp, folder)
     res = []
     for rule, hot in RULES2 if r2 else RULES:
         noaa = quick(w, "fdc_fire", S.NOAA_STRICT, rule, hot)
-        for thr in GRID2 if r2 else GRID:
+        for thr in grid or (GRID2 if r2 else GRID):
             q = quick(w, exp, thr, rule, hot)
             q["D1_D5"] = all((q[b] or 0) >= t for b, t in NEED.items())
             q["D6"] = all((q[b[0]] or 0) > (noaa[b[0]] or 0) for b in S.BINS)
@@ -66,13 +66,15 @@ def main():
     ap.add_argument("--folder", default="dev_v3")
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--round2", action="store_true", help="GRID2 and RULES2")
+    ap.add_argument("--grid", help="comma-separated thresholds instead of GRID / GRID2")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     if a.merge:
         rows = [r for p in a.merge for r in json.loads(Path(p).read_text(encoding="utf-8"))["all"]]
     else:
         with ProcessPoolExecutor(a.workers) as ex:
-            parts = list(ex.map(one, [(e, a.folder, a.round2) for e in a.exps.split(",")]))
+            parts = list(ex.map(one, [(e, a.folder, a.round2, [float(v) for v in a.grid.split(",")] if a.grid else None)
+                                for e in a.exps.split(",")]))
         rows = [r for p in parts for r in p]
     seen, uniq = set(), []
     for r in rows:
