@@ -1,0 +1,1 @@
+{"script": "pipeline/s3_5_train.py", "data_mode": "factory", "keep": ["dev_v3c"], "link_allday": true, "link_dirs": ["normal"], "args": ["--score_only", "--exps", "W01,W02,W03", "--models_dir", "/kaggle/input", "--dst", "dev_v3c", "--batch", "3/4"], "note": "Stage 3.8: score W01-W03 on the development days, part 3 of 4"}

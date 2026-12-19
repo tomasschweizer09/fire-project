@@ -42,6 +42,14 @@ EXPS = {
             {"params": {"n_rounds": 800, "num_leaves": 127}}),
     "V10": ("V09, non-fire rows weighted x 0.3", ("viirs", "terra", "off", "off2"), NORMAL + SUN + STATIC,
             {"params": {"n_rounds": 800, "num_leaves": 127}, "neg_weight": 0.3}),
+    # Stage 3.8 (2026-12-19, owner-approved fix of v3's blind hours): unlabelled-hour images now carry fires
+    # (NOAA strict confirmed by VIIRS/MODIS within 12 h; tables_s3c, pipeline/s3_4_tables.py --off_pos)
+    "W01": ("V09 with fires in the unlabelled-hour images", ("viirs", "terra", "off", "off2"), NORMAL + SUN + STATIC,
+            {"params": {"n_rounds": 800, "num_leaves": 127}, "off_dir": "tables_s3c"}),
+    "W02": ("W01 without the sun-position inputs (solar hour, rising / setting, glint)", ("viirs", "terra", "off", "off2"),
+            NORMAL + STATIC, {"params": {"n_rounds": 800, "num_leaves": 127}, "off_dir": "tables_s3c"}),
+    "W03": ("W02 without the normal-for-this-hour inputs", ("viirs", "terra", "off", "off2"),
+            STATIC, {"params": {"n_rounds": 800, "num_leaves": 127}, "off_dir": "tables_s3c"}),
 }
 BASE = {"max_delta_step": 2.0}
 KEEP = ["pass_id", "label", "w", "cand"]
@@ -95,7 +103,11 @@ def main():
     N = pd.read_csv(RESULTS / "stage3" / "train_images.csv", parse_dates=["t_med"])
     if any("off2" in EXPS[e][1] for e in exps):
         N = pd.concat([N, pd.read_csv(RESULTS / "stage3" / "train_images_r2.csv", parse_dates=["t_med"])])
-    ne = [(r.pass_id, S2 / "tables_s3" / f"{r.pass_id}.parquet", r.t_med, r.kind) for r in N.itertuples()]
+    off_dir = {EXPS[e][3].get("off_dir", "tables_s3") for e in exps}
+    assert len(off_dir) == 1, "one folder of unlabelled-hour tables per run"
+    off_dir = off_dir.pop()
+    ne = [(r.pass_id, S2 / (off_dir if r.kind.startswith("off") else "tables_s3") / f"{r.pass_id}.parquet", r.t_med, r.kind)
+          for r in N.itertuples()]
     va = [(r.pass_id, S2 / "tables" / f"{r.pass_id}.parquet", r.t_med, "viirs") for r in S[S.split == "val"].itertuples()]
     vi, ne, va = ([p for p in x if p[1].exists()][:a.smoke] for x in (vi, ne, va))
     if a.skip_dev:

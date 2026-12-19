@@ -24,6 +24,8 @@ RULES = [("first", False), ("first", True), ("2of3", False), ("2of3", True)]
 GRID2 = [1.6, 1.8, 2.0, 2.2, 2.4]
 RULES2 = [("2of3", False), ("fast", False)]
 NEED = {">=100 MW": .9, "50-100 MW": .75, "10-50 MW": .4, "5-10 MW": .15, "any": .3}
+HOUR_MIN_NOAA = 5   # stage 3.8 hour check: in every local hour where NOAA strict has >= 5 real new events,
+                    # the model must have at least as many real new events as NOAA strict
 
 
 def quick(w, col, thr, rule, hot):
@@ -37,6 +39,8 @@ def quick(w, col, thr, rule, hot):
            "not_real_per_day": round(float((e.status != "real").sum() / len(season)), 2),
            "events": len(E), "real_share": round(float((E.status == "real").mean()), 4) if len(E) else None,
            "pixel_precision": round(float(r["pix"].tp.sum() / max(r["pix"].alarms.sum(), 1)), 4)}
+    hr = ((E.start // 3600) - 3) % 24
+    out["real_by_hour"] = {int(h): int(n) for h, n in E[E.status == "real"].groupby(hr[E.status == "real"]).size().items()}
     for lab, lo, hi in S.BINS + [("any", 0, 1e9)]:
         g = F[(F["max"] >= lo) & (F["max"] < hi)]
         out[lab] = round(float(g.found.mean()), 4) if len(g) else None
@@ -53,6 +57,9 @@ def one(args):
             q = quick(w, exp, thr, rule, hot)
             q["D1_D5"] = all((q[b] or 0) >= t for b, t in NEED.items())
             q["D6"] = all((q[b[0]] or 0) > (noaa[b[0]] or 0) for b in S.BINS)
+            q["hours_short"] = [h for h, n in noaa["real_by_hour"].items()
+                                if n >= HOUR_MIN_NOAA and q["real_by_hour"].get(h, 0) < n]
+            q["H"] = not q["hours_short"]
             res.append(q)
         res.append({**noaa, "score": "NOAA strict"})
     print(exp, "done", flush=True)
@@ -68,6 +75,7 @@ def main():
     ap.add_argument("--round2", action="store_true", help="GRID2 and RULES2")
     ap.add_argument("--grid", help="comma-separated thresholds instead of GRID / GRID2")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--hour_check", action="store_true", help="stage 3.8: also require the hour check H")
     a = ap.parse_args()
     if a.merge:
         rows = [r for p in a.merge for r in json.loads(Path(p).read_text(encoding="utf-8"))["all"]]
@@ -82,7 +90,8 @@ def main():
         if k not in seen:
             seen.add(k)
             uniq.append(r)
-    ok = sorted((r for r in uniq if r.get("D1_D5") and r.get("D6")), key=lambda r: r["not_real_per_day"])
+    ok = sorted((r for r in uniq if r.get("D1_D5") and r.get("D6") and (r.get("H") or not a.hour_check)),
+                key=lambda r: r["not_real_per_day"])
     best = {}
     for r in ok:
         best.setdefault(r["score"], r)

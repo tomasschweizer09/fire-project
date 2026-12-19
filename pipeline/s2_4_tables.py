@@ -52,8 +52,9 @@ def _setup():
     _c["P"] = pd.read_parquet(S2 / "passes.parquet").set_index("pass_id")
 
 
-def build_table(pid, pts, labeller=None, day=None):
-    """labeller(scan_start) -> labels dict like labels2.pass_labels (stage 3: other satellites); default: VIIRS."""
+def build_table(pid, pts, labeller=None, day=None, post=None):
+    """labeller(scan_start) -> labels dict like labels2.pass_labels (stage 3: other satellites); default: VIIRS.
+    post(lab, features) -> lab: optional change of the labels once the features are known (stage 3.8)."""
     _setup()
     lat, lon, keep = _c["lat"], _c["lon"], _c["keep"]
     p = None if labeller else _c["P"].loc[pid]
@@ -64,6 +65,8 @@ def build_table(pid, pts, labeller=None, day=None):
     obs_t = pd.Timestamp(meta["scan_start"]) + pd.Timedelta(minutes=7)
     sza = goes.solar_zenith(np.nan_to_num(lat), np.nan_to_num(lon), obs_t.to_pydatetime())
     f, valid = features2.compute(z, sza, keep)
+    if post:
+        lab = post(lab, f)
 
     label = lab["label"]
     ign = binary_dilation(lab["ignore"], np.ones((3, 3), bool)) & (label == 0)

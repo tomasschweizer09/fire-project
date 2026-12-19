@@ -1,0 +1,1 @@
+{"script": "pipeline/s3_5_train.py", "data_mode": "factory", "keep": [], "link_dirs": ["tables", "tables_s3", "tables_s3c", "normal"], "args": ["--exps", "W01,W02,W03", "--skip_dev", "--out", "{out}/v3_r3"], "note": "Stage 3.8: train W01-W03 (fix of the blind hours)"}

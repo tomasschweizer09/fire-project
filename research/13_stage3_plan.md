@@ -177,6 +177,20 @@ Round 2, the last 4 experiments: V09 = V08 + 596 more unlabelled-hour images; V1
 V11 = the "fast" rule (a single image is enough when the score is 2 above the threshold); V12 = thresholds in steps of
 0.2 from 1.6 to 2.4 instead of 0.5. Same choice rule over rounds 1 and 2 together. Then v3 is frozen.
 
+### Stage 3.8: fix of v3's blind hours (approved by the owner 2026-12-19, written before running)
+
+The locked test (opening 2) showed v3 raising no alert at 17-20 h: its unlabelled-hour images were "no fire" everywhere,
+so it learned the hour. Fix: in those images a pixel is a fire when NOAA strict flags it and a VIIRS or MODIS point fell
+within 2 pixels in the 12 h before or after (`pipeline/s3_4_tables.py --off_pos`, folder `tables_s3c`).
+Versions: W01 = V09 recipe with these fires; W02 = W01 without the sun-position inputs; W03 = W02 without the
+normal-for-this-hour inputs. Thresholds 0.5-2.8, rules 2-of-3 and fast. Development days only.
+
+Choice: the same rule as before (fewest false + doubtful new alerts a day among versions meeting D1-D6), plus a new
+hour check **H**: in every local hour where NOAA strict has at least 5 real new events on the development days, the
+model has at least as many real new events as NOAA strict. V09 is measured with H too, as the reference.
+If no W version meets D1-D6 and H, the result is "none" and v3 stays as it is, with its blind spot documented.
+The locked test is not opened again for this: the third and last opening stays for Stage 4.
+
 ## 4b. If the results are bad: what we change
 
 The scorecard says *which* target fails, and each failure points to a different fix:

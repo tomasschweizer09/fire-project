@@ -1,0 +1,1 @@
+{"script": "pipeline/s3_5_select.py", "data_mode": "factory", "keep": [], "link_allday": true, "link_dirs": ["dev_v3b"], "args": ["--exps", "V09", "--folder", "dev_v3b", "--workers", "1", "--round2", "--hour_check", "--grid", "2.0", "--out", "{out}/select_V09_hours.json"], "note": "Stage 3.8: v3 (V09) at its frozen setup, with the hour check, as the reference"}

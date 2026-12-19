@@ -35,6 +35,8 @@ S2 = DATA / "stage2"
 OUT = S2 / "tables_s3"
 TERRA_OBS_KM = 1100.0     # a bit inside the 1,165 km half swath
 H24 = pd.Timedelta(hours=24)
+H12 = pd.Timedelta(hours=12)
+NOAA_STRICT = 3.5     # fdc_fire level 4 = codes 10, 11, 30, 31
 _c = {}
 
 
@@ -66,7 +68,31 @@ def labels(row, own, around, scan_start):
     return lab
 
 
-def work(row, own, around):
+def off_fires(row, around):
+    """Stage 3.8 (fix of v3's blind hours): in an unlabelled-hour image, a pixel is a FIRE when NOAA strict flags it
+    and a VIIRS or MODIS point fell within 2 pixels of it in the 12 h before or after. Gives the model fires at hours
+    where no satellite passes; without them it learned "no fire at these hours"."""
+    g, win, keep = _c["cube"]["grid"], _c["cube"]["window"], _c["cube"]["keep"]
+    t = pd.Timestamp(row["t_med"])
+    a = around[(around.t >= t - H12) & (around.t <= t + H12)]
+    r, c = g.rowcol(a.lon.values, a.lat.values)
+    r, c = r - win[0][0], c - win[1][0]
+    ok = (r >= 0) & (r < keep.shape[0]) & (c >= 0) & (c < keep.shape[1])
+    m = np.zeros(keep.shape, bool)
+    m[r[ok], c[ok]] = True
+    near = binary_dilation(m, np.ones((5, 5), bool))
+
+    def post(lab, f):
+        pos = near & (np.nan_to_num(f["fdc_fire"]) > NOAA_STRICT) & keep
+        lab["label"] = np.where(pos, 1, lab["label"]).astype("uint8")
+        lab["observed"] = lab["observed"] | pos
+        return lab
+    return post
+
+
+def work(row, own, around, off_pos=False, out=None):
+    global OUT
+    OUT = out or OUT
     t0, pid = time.time(), row["pass_id"]
     info = {"pass_id": pid, "kind": row["kind"]}
     try:
@@ -76,7 +102,8 @@ def work(row, own, around):
         info["status"] = c["status"]
         if c["status"] == "ok":
             day = bool(row["day"]) if row["kind"] == "terra" else 7 <= (pd.Timestamp(row["t_med"]).hour - 3) % 24 < 19
-            info.update(T.build_table(pid, None, lambda s: labels(row, own, around, s), day))
+            post = off_fires(row, around) if off_pos and row["kind"].startswith("off") else None
+            info.update(T.build_table(pid, None, lambda s: labels(row, own, around, s), day, post))
     except Exception as e:
         info.update(status=f"error: {e!r}", trace=traceback.format_exc(limit=4))
     finally:
@@ -92,8 +119,12 @@ def main():
     ap.add_argument("--first", type=int)
     ap.add_argument("--images", default="train_images.csv", help="list in results/stage3")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--off_pos", action="store_true", help="stage 3.8: NOAA-strict fires confirmed by VIIRS/MODIS within 12 h count as fires in unlabelled-hour images")
+    ap.add_argument("--out_dir", default="tables_s3", help="folder in stage2")
     ap.add_argument("--report", default=str(RESULTS / "stage3" / "tables_s3_report.json"))
     a = ap.parse_args()
+    global OUT
+    OUT = S2 / a.out_dir
     for d in (OUT, S2 / "cubes"):
         d.mkdir(parents=True, exist_ok=True)
     S = pd.read_csv(RESULTS / "stage3" / a.images, parse_dates=["t_med"])
@@ -115,7 +146,7 @@ def main():
         futs = []
         for r in S.to_dict("records"):
             i, j = np.searchsorted(t, [np.datetime64(r["t_med"] - H24), np.datetime64(r["t_med"] + H24)])
-            futs.append(ex.submit(work, r, own.get(r["pass_id"]), A.iloc[i:j]))
+            futs.append(ex.submit(work, r, own.get(r["pass_id"]), A.iloc[i:j], a.off_pos, OUT))
         for n, fu in enumerate(as_completed(futs), 1):
             x = fu.result()
             infos.append(x)
@@ -123,7 +154,7 @@ def main():
                   f"use_px={x.get('use_px')} {x['seconds']} s", flush=True)
     ok = [x for x in infos if x["status"] == "ok"]
     rep = {"asked": len(infos), "ok": len(ok), "failed": [(x["pass_id"], x["status"]) for x in infos if x["status"] != "ok"],
-           "fire_px": {k: sum(x["fire_px"] for x in ok if x["kind"] == k) for k in ("terra", "off")},
+           "fire_px": {k: sum(x["fire_px"] for x in ok if x["kind"] == k) for k in ("terra", "off", "off2")},
            "wall_s": round(time.time() - t0), "detail": infos}
     Path(a.report).write_text(json.dumps(rep, indent=1, default=str), encoding="utf-8")
     print(json.dumps({k: v for k, v in rep.items() if k != "detail"}, indent=1))

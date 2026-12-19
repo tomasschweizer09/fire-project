@@ -1,0 +1,1 @@
+{"script": "pipeline/s3_5_select.py", "data_mode": "factory", "keep": [], "link_allday": true, "link_dirs": ["dev_v3c"], "args": ["--exps", "W01", "--folder", "dev_v3c", "--workers", "1", "--round2", "--hour_check", "--grid", "0.5,1.0,1.4,1.6,1.8,2.0,2.2,2.4,2.8", "--out", "{out}/select_W01.json"], "note": "Stage 3.8: compare W01 on the development days, with the hour check"}
