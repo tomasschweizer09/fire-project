@@ -24,7 +24,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ✅ done (to beat: NOAA F1 0.17, rule F1 0.06); 1 sanity check ❌, explained |
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
-| 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | 🟡 E13 scorecard done: detection ✅, speed ✅, false alarms ❌ (136 a day, target 10); v3 training |
+| 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | 🟡 v3 frozen (V09): on development days 42 false or doubtful alerts a day vs E13 147, detection kept; locked test (opening 2) running |
 | 4 | Deep learning | to be set | ⬜ |
 
 ## Words you will see
@@ -48,6 +48,35 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
 
 ---
+
+## 2026-12-18: Stage 3.5, model v3 chosen and frozen: about 3.5 times fewer false alarms than E13
+
+**What.** Trained and compared 10 versions of the tree model (the 12-experiment budget used up: 8 versions in round 1,
+2 more plus a fast alert rule and finer thresholds in round 2), on the 30 development days, all hours, over Argentina.
+Kaggle's 12-hour limit cut two long runs; the work was split into shorter parallel runs and nothing was lost.
+
+**Why.** E13 had 136 false alarms a day against a target of 10 (2026-12-17 entry).
+
+| Check (fixed before running) | Target | v3 = V09 on development days | ✅/❌ |
+|---|---|---|---|
+| Fires found, all sizes (D5) | ≥30% | 30.2% | ✅ |
+| Fires ≥100 MW / 50–100 / 10–50 / 5–10 (D1–D4) | 90 / 75 / 40 / 15% | 97 / 90 / 58 / 30% | ✅ |
+| Beats NOAA in every size (D6) | yes | yes | ✅ |
+| New false or doubtful alerts a day (F3) | ≤10 | 42 (E13 under the same search: 147) | ❌ |
+| Share of alerts that are real (F1) | ≥50% | 55% | ✅ |
+
+What helped most: images from hours with no reference satellite, labelled "no fire" (V01 125 → V02 88 a day; 890 such
+images in V09), then sun position and normal-for-this-hour inputs. The 2-of-3-images alert rule halves false alarms.
+A heavier weight on non-fire rows (V10) did not beat V09 once tested at its proper thresholds (I had first tried it
+only at high thresholds, a mistake fixed before choosing).
+
+Frozen: V09, raw threshold 2.0, alarm when the pixel or a neighbour also alarmed in one of the 2 previous images.
+SHA-256 `0d64c997…0f81`, Kaggle dataset `fires-models-v3`, `results/stage3/v3_frozen.json`. Opening 2 of the locked
+test logged in `results/model_v2/test_openings.md` and started on Kaggle (10 blocks, 40 days).
+
+**Look at.** `results/stage3/v3_r1_select/`, `results/stage3/v3_r2_select/`.
+
+**Your call.** None now. Expected: false alarms stay well above 10 a day; that becomes the main job for Stage 4.
 
 ## 2026-12-17: Stage 3.3, E13 in real life: good at finding fires, far too many false alarms
 
