@@ -61,3 +61,8 @@ What is opened: the 10 locked blocks of `results/stage3/days.csv` (40 days, 30 s
 for v3, E13 (frozen threshold 1.5903) and NOAA strict, over Argentina (main) and the whole region.
 Not measured in this opening: S4 (public report times not collected), S5 (live only), D7 (burn scars not built).
 Nothing is chosen or tuned from these numbers. The third and last opening is kept for Stage 4 (deep learning).
+
+Result (2026-12-19): `results/stage3/test_v3/README.md`. Detection ✅ except D1 (88.9% of 54 fires ≥100 MW, target 90%);
+false alarms ❌ (37–47 new false alerts a day, target 10; real share 54–60% ✅); speed ✅ (S1 70%, S2 220 min,
+S3 78%). Found after the opening: v3 raises no alerts at 17–20 h, the hours of its all-"no fire" training images.
+Model, threshold and rule not changed after reading these numbers.

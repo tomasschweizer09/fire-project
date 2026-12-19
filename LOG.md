@@ -24,7 +24,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ✅ done (to beat: NOAA F1 0.17, rule F1 0.06); 1 sanity check ❌, explained |
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
-| 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | 🟡 v3 frozen (V09): on development days 42 false or doubtful alerts a day vs E13 147, detection kept; locked test (opening 2) running |
+| 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | 🟡 v3 locked test: detection ✅ (but D1 88.9% vs 90%), speed ✅, false alarms ❌ 37–47 a day (E13 121–172, target 10); v3 blind at 17–20 h |
 | 4 | Deep learning | to be set | ⬜ |
 
 ## Words you will see
@@ -48,6 +48,28 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
 
 ---
+
+## 2026-12-19: Stage 3.6, locked test (opening 2): fewer false alarms, but v3 has a blind spot
+
+**What.** Opened the locked test once for the frozen v3 (V09), as approved: 30 days, every image, on Kaggle.
+
+| Check (fixed before) | Target | v3 | E13 | ✅/❌ (v3) |
+|---|---|---|---|---|
+| Fires ≥100 MW found (D1) | ≥90% | 88.9% (48 of 54) | 96.3% | ❌ |
+| Fires 50–100 / 10–50 / 5–10 MW | 75 / 40 / 15% | 81 / 59 / 30% | 93 / 68 / 38% | ✅ |
+| All fires (D5) | ≥30% | 30.6% | 35.6% | ✅ |
+| New false alerts a day (F3) | ≤10 | 37–47 | 121–172 | ❌ |
+| Alerts that are real (F1) | ≥50% | 54–60% | 28–35% | ✅ |
+| Flagged before VIIRS / lead over FIRMS / vs NOAA | 40% / 60 min / 60% | 70% / 220 min / 78% | 69% / 220 / 95% | ✅ |
+
+**The blind spot.** v3 raised zero alerts from 17 to 20 h, the hours of its 890 training images labelled "no fire"
+everywhere. It learned the hour, not the fire: NOAA found 95 real fires at those hours, v3 none. So part of the false
+alarm drop is blindness. E13 has no such gap. This was not checked before choosing (only totals were), my mistake.
+
+**Look at.** `results/stage3/test_v3/README.md`.
+
+**Your call.** Stage 3 is finished as planned (12 experiments, opening 2 used). Fixing the blind spot needs a new
+round, which needs your criteria. See the proposal in the chat.
 
 ## 2026-12-18: Stage 3.5, model v3 chosen and frozen: about 3.5 times fewer false alarms than E13
 

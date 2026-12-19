@@ -42,7 +42,8 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 - [ ] Stage 2.8 laptop holds no needed data (training works without C:\fires-data)
 - [x] Stage 3.0 benchmark research done (`research/13_benchmarks.md`); targets set by the owner 2026-12-16 (the §6 minimums); plan written, `research/13_stage3_plan.md`, approved by the owner 2026-12-16 (no stop between E13's scorecard and training)
 - [x] Stage 3.1-3.3 labels at new hours (Terra MODIS), all-day factory, E13's real-life scorecard on 30 development days: detection and speed targets pass, false alarms fail (136 a day over Argentina, target 10) (`results/stage3/README.md`)
-- [ ] Stage 3.4-3.7 model v3 (new-hour training images, normal-for-this-hour maps; at most 12 experiments), then the locked test once (opening 2, approved by the owner 2026-12-16)
+- [x] Stage 3.4-3.6 model v3 (V09, 12 experiments) and the locked test, opening 2 (2026-12-19): false alarms 37–47 a day vs E13 121–172 (target 10), detection kept except D1 88.9%, speed ✅; blind 17–20 h (all-"no fire" training images at those hours) (`results/stage3/test_v3/README.md`)
+- [ ] Stage 3.7 model card v3 and decision on fixing the blind spot (owner)
 - [ ] Stage 4 deep learning
 - [ ] Stage 5 trial on newer images before going live: over a few days, score the model on the newest images (not live detection, just pictures newer than anything it has seen; how many images and days to be set later). Build the live runner and website only if the results stay good (owner decision, 2026-12-15)
 
