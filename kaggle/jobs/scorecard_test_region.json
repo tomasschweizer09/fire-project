@@ -1,0 +1,5 @@
+{"data_mode": "factory", "keep": [], "link_allday": true, "link_dirs": ["test_v3"],
+ "steps": [
+  {"script": "pipeline/s3_3_scorecard.py", "args": ["--set", "test", "--score", "V09", "--thr", "2.0", "--folder", "test_v3", "--area", "region", "--out", "{out}/scorecard/v3_test_region.json"]},
+  {"script": "pipeline/s3_3_scorecard.py", "args": ["--set", "test", "--score", "E13", "--thr", "1.5903062739766605", "--folder", "test_v3", "--area", "region", "--out", "{out}/scorecard/e13_test_region.json"]}],
+ "note": "Stage 3.6, opening 2: real-life scorecard on the locked days (region), frozen v3 and E13 (NOAA strict included in each)"}

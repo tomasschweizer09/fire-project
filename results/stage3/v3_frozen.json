@@ -1,0 +1,30 @@
+{
+ "model": "V09",
+ "file": "V09.lgb.txt",
+ "sha256": "0d64c99755bafce5f08be82493790912cf1250f858f624e2e1f685acb7ab0f81",
+ "threshold_raw": 2.0,
+ "rule": "2of3",
+ "hot_mask": false,
+ "what": "LightGBM 800 trees, 127 leaves, non-fire weight x0.1, max_delta_step 2; E13 inputs + normal-for-this-hour, sun position, static hot spots; trained on VIIRS + Terra MODIS passes + 890 unlabelled-hour images (2019-2023)",
+ "trained_by": "Kaggle kernel fires-train-v3-r2 (commit e465265)",
+ "chosen_by": "research/13_stage3_plan.md selection rule: fewest false + doubtful new events per fire-season day among versions meeting D1-D6 on the 30 development days; 10 versions x thresholds x rules compared",
+ "dev_result": {
+  "score": "V09",
+  "thr": 2.0,
+  "rule": "2of3",
+  "false_per_day": 35.71,
+  "not_real_per_day": 42.08,
+  "events": 2513,
+  "real_share": 0.5507,
+  "pixel_precision": 0.9089,
+  "0-5 MW": 0.1875,
+  "5-10 MW": 0.2993,
+  "10-50 MW": 0.5805,
+  "50-100 MW": 0.9,
+  ">=100 MW": 0.973,
+  "any": 0.3022,
+  "D1_D5": true,
+  "D6": true
+ },
+ "frozen": "2026-12-18"
+}

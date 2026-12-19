@@ -48,3 +48,16 @@ Owner's instruction (2026-12-15): production lives on Kaggle; reproduce the test
 outputs and the same numbers as opening 1. Any difference is reported here.
 
 Result (2026-12-16): **reproduced exactly.** Kaggle rebuilt all 522 test and Corrientes passes from NOAA (`fires-factory-test-a`, `-test-b`, `-corr`), and `fires-score-v2` (version 2, commit `20d9bc0`, model fingerprint checked) recomputed the 7 criteria: 365 of 365 numbers in `whole_test_v2.json` are identical to opening 1 (max difference 0.0). Same 6/7 result, criterion 4 still fails. The frozen threshold, re-derived on Kaggle from the validation images, is identical too. Reports: `results/factory/score_v2_run/`.
+
+## Opening 2 (Stage 3, model v3 = V09, 2026-12-18)
+
+Approved in advance by the owner (2026-12-16: open the locked test once for v3 when model, threshold and alert rule
+are frozen and committed). Frozen before any locked day was opened: model V09 (`results/stage3/v3_frozen.json`,
+SHA-256 `0d64c997…0f81`, Kaggle dataset `fires-models-v3`), raw threshold 2.0, alert after 2 of 3 images, no hot-spot
+mask. Chosen on the 30 development days only (42 false or doubtful new alerts a day, 30.2% of all fires found).
+
+What is opened: the 10 locked blocks of `results/stage3/days.csv` (40 days, 30 scored, 2025-08 to 2026-11), every
+10-minute image, by the all-day factory on Kaggle. Scored with the targets of `research/13_stage3_plan.md` §2,
+for v3, E13 (frozen threshold 1.5903) and NOAA strict, over Argentina (main) and the whole region.
+Not measured in this opening: S4 (public report times not collected), S5 (live only), D7 (burn scars not built).
+Nothing is chosen or tuned from these numbers. The third and last opening is kept for Stage 4 (deep learning).

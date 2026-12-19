@@ -1,0 +1,48 @@
+{
+ "exps": {
+  "V09": {
+   "what": "V08 + 600 more images from unlabelled hours",
+   "rows": 15994630,
+   "seconds": 879.2,
+   "importance": {
+    "d_anom": 0.3903,
+    "d_anom_dep": 0.0973,
+    "t7_anom": 0.0868,
+    "t15": 0.0559,
+    "r6_anom": 0.051,
+    "t7_dep": 0.0461,
+    "solar_h": 0.0383,
+    "t14": 0.0299,
+    "t7": 0.0263,
+    "t14_sd7": 0.0223,
+    "sza": 0.018,
+    "r6": 0.0164
+   }
+  },
+  "V10": {
+   "what": "V09, non-fire rows weighted x 0.3",
+   "rows": 15994630,
+   "seconds": 880.1,
+   "importance": {
+    "d_anom": 0.383,
+    "d_anom_dep": 0.1021,
+    "t7_anom": 0.0857,
+    "r6_anom": 0.0549,
+    "t7_dep": 0.0482,
+    "t15": 0.0453,
+    "solar_h": 0.0367,
+    "t14": 0.031,
+    "t14_sd7": 0.0258,
+    "t7": 0.0242,
+    "sza": 0.0179,
+    "r6": 0.0164
+   }
+  }
+ },
+ "train_passes": {
+  "off": 297,
+  "off2": 593,
+  "terra": 393,
+  "viirs": 1091
+ }
+}

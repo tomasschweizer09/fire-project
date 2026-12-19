@@ -1,0 +1,1 @@
+{"script": "pipeline/s3_2_allday.py", "data_mode": "factory", "keep": ["allday"], "args": ["--blocks", "test05", "--models", "E13=lgb:{models}/E13.lgb.txt", "--workers", "4", "--opening", "Opening 2 (Stage 3, model v3 = V09, 2026-12-18)", "--report", "{out}/allday_report.json"], "note": "Stage 3.6, opening 2: all images of locked block test05 (4 days), E13 scores"}
