@@ -49,6 +49,29 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-19 (night): Stage 3.8, fixing v3's blind hours: blind spot gone, hour check not passed
+
+**What.** As approved: unlabelled-hour training images now carry fires (NOAA strict confirmed by VIIRS/MODIS within
+12 h; about 26,000 fire pixels where there were none). Three versions W01-W03, compared on the development days with
+the old rule plus the new hour check H, written before running (`research/13_stage3_plan.md`, Stage 3.8).
+
+| Real new fire events at 17-20 h (development days) | NOAA strict | V09 (v3) | W01 | W02 | W03 |
+|---|---|---|---|---|---|
+| Count | 84 | 0 | 59 | 68 | 77 |
+| False or doubtful new alerts a day (threshold 2.0, 2 of 3) | 14 | 42 | 50 | 63 | 66 |
+| D1-D6 | | ✅ | ✅ | ✅ | ✅ |
+| Hour check H | | ❌ 7 hours short | ❌ 8, 17, 20 h | ❌ 8, 17 h | ❌ 8, 17, 18 h |
+
+By the rule fixed in advance: **none passes, v3 stays as it is.** The blind spot itself is mostly gone in W01-W03.
+Caveat found after reading: H counts *new* events by start hour, so a model that already alerted a fire earlier in the
+afternoon loses it at 17 h, while NOAA (which sees it later) gains it. H is unfair to early detection; a better check
+is "of NOAA's real fires at each hour, the share the model also flagged by then". Not applied: needs your call.
+
+**Look at.** `results/stage3/v3_r3_select/`.
+
+**Your call.** Keep v3 (blind 17-20 h, 42 a day), or take W02 (sees all hours, 63 a day), or rerun the choice with the
+fairer hour check.
+
 ## 2026-12-19: Stage 3.6, locked test (opening 2): fewer false alarms, but v3 has a blind spot
 
 **What.** Opened the locked test once for the frozen v3 (V09), as approved: 30 days, every image, on Kaggle.
