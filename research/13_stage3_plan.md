@@ -191,6 +191,16 @@ model has at least as many real new events as NOAA strict. V09 is measured with 
 If no W version meets D1-D6 and H, the result is "none" and v3 stays as it is, with its blind spot documented.
 The locked test is not opened again for this: the third and last opening stays for Stage 4.
 
+### Stage 3.8b: the fairer hour check H2 (approved by the owner 2026-12-21, written before running)
+
+Result of 3.8: no W version passed H, but H counts new events by start hour and so punishes early detection.
+H2 replaces it: of NOAA strict's real new fires starting at a given local hour, the share the model had already
+flagged (alert within 5 km, from 24 h before to 10 minutes after NOAA). Reference: E13 at its frozen setup (no blind
+hours). Pass: in every hour with at least 5 such NOAA fires, share >= E13's share - 0.10. Choice: fewest false or
+doubtful new alerts a day among settings meeting D1-D6 and H2 (V09, W01-W03; same comparison files, no new training).
+If none passes, the tree line stays at v3 with its blind hours documented. This closes the tree model (Stage 3).
+`pipeline/s3_8_hours.py`.
+
 ## 4b. If the results are bad: what we change
 
 The scorecard says *which* target fails, and each failure points to a different fix:

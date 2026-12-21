@@ -1,0 +1,1 @@
+{"script": "pipeline/s3_8_hours.py", "data_mode": "factory", "keep": [], "link_allday": true, "link_dirs": ["dev_v3b"], "args": ["--folder", "dev_v3b", "--select", "results/stage3/v3_r3_select/select_V09_hours.json", "--exps", "V09", "--out", "{out}/hours_V09.json"], "note": "Stage 3.8b: fairer hour check H2 for v3 (V09) at its frozen setup"}
