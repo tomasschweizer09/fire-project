@@ -38,6 +38,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy.ndimage import binary_dilation, label
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
@@ -133,8 +134,11 @@ def score(s, hist, th):
     g["W02"] = _w["model"].predict(g[_w["feats"]].values.astype("float32"), raw_score=True).astype("float32")
     for x in [x for x in hist if x < s - timedelta(minutes=25)]:
         del hist[x]
+    noaa = np.isin(z["fdc"], (10, 11, 30, 31)) & _w["arg"]
+    # NOAA's fire pixels grouped like our alerts (up to 3 pixels apart = one fire), so the two counts can be compared
+    fires = label(binary_dilation(noaa, np.ones((3, 3), bool)), np.ones((3, 3)))[1]
     n = {"pixels_checked": int(((z["c07"] > 0) & (z["c14"] > 0) & _w["arg"]).sum()),
-         "noaa_strict_arg": int((np.isin(z["fdc"], (10, 11, 30, 31)) & _w["arg"]).sum())}
+         "noaa_strict_arg": int(noaa.sum()), "noaa_fires_arg": int(fires)}
     return g, n
 
 
@@ -270,7 +274,8 @@ def main():
                      "finished": iso(now()),
                      "delay_min": round((now() - s).total_seconds() / 60 - 7, 1)},
            "picture_box": dict(zip(("west", "south", "east", "north"), BOX)),
-           "pixels_checked": int(r.pixels_checked), "noaa_strict_now": int(r.noaa_strict_arg), **summary(px, images, s)}
+           "pixels_checked": int(r.pixels_checked), "noaa_strict_now": int(r.noaa_strict_arg),
+           "noaa_fires_now": int(r.noaa_fires_arg), **summary(px, images, s)}
     (st / "latest.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
     print(json.dumps({k: v for k, v in out.items() if k != "events"}, indent=1))
 
