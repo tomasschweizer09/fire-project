@@ -148,7 +148,7 @@ def chunk(date, k, hours, models):
     return info
 
 
-def score_image(s, z):
+def score_image(s, z, threads=1):
     lat, lon = _c["lat"], _c["lon"]
     sza = goes.solar_zenith(np.nan_to_num(lat), np.nan_to_num(lon), s + timedelta(minutes=7))
     f, valid = features2.compute(z, sza, _c["keep"])
@@ -158,7 +158,7 @@ def score_image(s, z):
     scores = {}
     for name, m, feats in _c["models"]:
         X = np.stack([f[k][rr, cc] for k in feats], -1)
-        scores[name] = m.predict(X, raw_score=True, num_threads=1).astype("float32")
+        scores[name] = m.predict(X, raw_score=True, num_threads=threads).astype("float32")
         cand |= scores[name] >= FLOOR
     r, c = rr[cand], cc[cand]
     d = {"scan": np.full(len(r), np.datetime64(s, "us")), "row": r.astype("int16"), "col": c.astype("int16"),

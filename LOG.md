@@ -49,6 +49,18 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-22 (website): tabs on the wildfire page
+
+**What.** The wildfire page of the owner's website (repo `tomasschweizer09.github.io`, `wildfire.html`) now has tabs
+like a browser: "About" (four headings waiting for the owner's text) and "22 Dec 2026 (v1)" (blank). On the website,
+"v1" means the final tree model W02, not the Stage 1 "model v1" of this repo.
+
+**Why.** The owner wants to tell the story of the first model in their own words before going on with deep learning.
+
+**Checks.** No targets set in advance. Tab clicks, keyboard and the EN/ES switch work in a local test; not published yet.
+
+**Your call.** Write the About text; say when to publish.
+
 ## 2026-12-22 (later): Stage 4 plan approved, the harvest starts
 
 **What.** The owner approved the Stage 4 plan with the five proposals: success = 20 false or doubtful new alerts a day

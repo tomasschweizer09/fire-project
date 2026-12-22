@@ -1,0 +1,50 @@
+# Stage 5.1: the live runner (pipeline/s5_1_live.py). Results go to the branch "live": one commit, replaced every run,
+# so the repo doesn't grow. GitHub may start scheduled runs late or skip some; the runner then catches up.
+name: live
+on:
+  schedule:
+    - cron: "1-59/10 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: live
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FIRES_DATA_DIR: ${{ github.workspace }}/data
+      STOP_AFTER: "9"      # trial: stop after 9 images (owner, 2026-12-22)
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: code
+      - name: Get the results so far
+        run: |
+          git clone -q --depth 1 --branch live "https://github.com/$GITHUB_REPOSITORY.git" live \
+            || { git ls-remote --exit-code --heads "https://github.com/$GITHUB_REPOSITORY.git" live && exit 1 || mkdir live; }
+          rm -rf live/.git
+      - uses: actions/cache@v4
+        with:
+          path: data
+          key: live-inputs-${{ hashFiles('code/results/stage5/live_inputs_sha256.txt') }}
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: code/uv.lock
+      - run: uv sync --frozen --no-dev
+        working-directory: code
+      - name: Score the new images
+        run: uv run --no-sync python -X utf8 pipeline/s5_1_live.py --state "$GITHUB_WORKSPACE/live" --stop_after "$STOP_AFTER"
+        working-directory: code
+      - name: Publish the results
+        run: |
+          cd live
+          git init -q -b live
+          git config user.name "live runner"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Live results $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" live
