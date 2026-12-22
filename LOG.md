@@ -24,7 +24,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.3 | Baselines (NOAA product, simple rule) | Precision, recall and F1 on the test set | ✅ done (to beat: NOAA F1 0.17, rule F1 0.06); 1 sanity check ❌, explained |
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
-| 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | 🟡 v3 locked test: detection ✅ (but D1 88.9% vs 90%), speed ✅, false alarms ❌ 37–47 a day (E13 121–172, target 10); v3 blind at 17–20 h |
+| 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | ✅ closed: W02 (raw 2.0, 2 of 3): detection ✅, false alarms ❌ 63 a day (E13 147, target 10), sees all hours; next: deep learning reviewer |
 | 4 | Deep learning | to be set | ⬜ |
 
 ## Words you will see
@@ -48,6 +48,23 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
 
 ---
+
+## 2026-12-22: Stage 3 closed: the tree model is W02
+
+**What.** Your choice after the hour check: W02 at raw 2.0 with the 2-of-3 rule is the final tree model (shown alone,
+taken live); the same file at raw 0.5 is the sensitive detector of the Stage 4 hybrid, whose deep learning reviewer
+will remove false alarms. Wrote the model card and the frozen record.
+
+| Check (development days) | Target | W02 | ✅/❌ |
+|---|---|---|---|
+| Fires ≥100 / 50–100 / 10–50 / 5–10 MW | 90 / 75 / 40 / 15% | 97 / 94 / 59 / 30% | ✅ |
+| All fires | ≥30% | 30.1% | ✅ |
+| False or doubtful new alerts a day | ≤10 | 63 | ❌ |
+| Sees every hour | no blind hours | 63–90% of NOAA's evening fires (v3: 0–30%) | ✅ |
+
+**Look at.** `results/stage3/MODEL_CARD.md`, `results/stage3/tree_final.json`.
+
+**Your call.** Approve the Stage 4 plan (`research/14_stage4_plan.md`) before any run.
 
 ## 2026-12-21: Stage 3.8b, the fairer hour check: the trees can't have both
 
