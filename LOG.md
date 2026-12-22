@@ -25,7 +25,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
 | 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | ✅ closed: W02 (raw 2.0, 2 of 3): detection ✅, false alarms ❌ 63 a day (E13 147, target 10), sees all hours; next: deep learning reviewer |
-| 4 | Deep learning | to be set | ⬜ |
+| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 plan approved 2026-12-22; 4.1 harvest started |
 
 ## Words you will see
 
@@ -48,6 +48,21 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
 
 ---
+
+## 2026-12-22 (later): Stage 4 plan approved, the harvest starts
+
+**What.** The owner approved the Stage 4 plan with the five proposals: success = 20 false or doubtful new alerts a day
+or fewer (without losing detection or hours), 120 training days, 10 versions at most, the last locked opening tests
+W02 alone and W02 + reviewer. Step 4.1 started:
+- 120 training days drawn in 2019–2023 among the 555 days W02 never saw (every month, more in the fire season), plus
+  the 30 development days (`results/stage4/harvest_days.csv`).
+- New program `pipeline/s4_1_harvest.py`: goes through every image of a day, runs W02 at the sensitive setting
+  (0.5, fast) and keeps, for each new alert, the patch of image around it for the last hour (7 images).
+- First a short trial on Kaggle (16 images of 2 development days) checks that W02 gives exactly the Stage 3 scores.
+
+**Checks set in advance.** ≥ 95% of images per day; on development days, W02 here = W02 in Stage 3.
+
+**For the owner.** Nothing to decide now. The harvest is about 25 Kaggle runs of ~8 hours, 5 at a time: about 2 days.
 
 ## 2026-12-22: Stage 3 closed: the tree model is W02
 

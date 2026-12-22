@@ -1,6 +1,7 @@
 # Stage 4 plan: a deep learning reviewer for the tree model's alerts
 
-*Draft 2026-12-22, for the owner's approval. Nothing runs before the owner approves it and fixes the targets in §2.*
+*Approved by the owner on 2026-12-22, with the five proposals of §5 as written: success line ≤ 20 false or doubtful
+new alerts a day, ~120 training days, 10 versions at most, opening 3 tests W02 alone and the hybrid, S4 / D7 optional.*
 
 ## 1. The idea in plain words
 
@@ -68,3 +69,15 @@ a day. If none reaches the success line, the result is reported as it is and the
 4. Opening 3 tests both W02 alone and the hybrid (proposal), being the last opening.
 5. Optional before opening 3: collect ≥ 20 public fire report times (S4) and a burned-area map (D7), the two
    measures still missing.
+
+## 6. How step 4.1 is done (written before running, 2026-12-22)
+
+- Days: `pipeline/s4_1_days.py` → `results/stage4/harvest_days.csv`. 120 training days in 2019–2023 drawn at random
+  among the 555 days W02 never saw in training (11 per month July–March, 12 in August, 7/7/6 in April–June), plus
+  the 30 scored development days (the reviewer is judged there). 25 Kaggle runs of 6 days, one day per worker.
+- Harvest: `pipeline/s4_1_harvest.py`. Images are read and scored exactly as in the all-day factory, then W02 is
+  added; the detector (raw 0.5, `fast`) runs image by image; for each group of new alert pixels it keeps a
+  48 × 48 pixel patch (cut to 32 × 32 or less by the versions) of the 7 images up to the alert, plus every
+  candidate pixel with its inputs. "New" uses only the same day's history, so it keeps a few more alerts than the
+  scorecard (never fewer); step 4.2 makes the exact events and matches them to patches.
+- Checks: ≥ 95% of images per day; on development days, W02 computed here equals the Stage 3 scores (dev_v3c).
