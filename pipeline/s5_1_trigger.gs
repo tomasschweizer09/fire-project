@@ -9,6 +9,13 @@
  */
 const URL = 'https://api.github.com/repos/tomasschweizer09/fire-project/actions/workflows/live.yml/dispatches';
 
+function setup() {
+  stop();
+  ScriptApp.newTrigger('start').timeBased().everyMinutes(10).create();
+  start();
+  console.log('Timer on: ' + ScriptApp.getProjectTriggers().length + ' trigger, every 10 minutes');
+}
+
 function start() {
   const token = PropertiesService.getScriptProperties().getProperty('GITHUB_TOKEN');
   if (!token) throw new Error('GITHUB_TOKEN is missing in Project Settings > Script properties');
@@ -18,12 +25,6 @@ function start() {
     headers: { Authorization: 'Bearer ' + token.trim(), Accept: 'application/vnd.github+json' },
     payload: JSON.stringify({ ref: 'main' }),
   });
-}
-
-function setup() {
-  stop();
-  start();
-  ScriptApp.newTrigger('start').timeBased().everyMinutes(10).create();
 }
 
 function stop() {
