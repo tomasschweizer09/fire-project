@@ -49,6 +49,29 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-22 (afternoon): Stage 5.1, the model runs live for the first time (trial of 9 images)
+
+**What.** The owner wants a "Live (v1)" tab on the website, and approved building the live runner before the trial
+results are in (this changes the 2026-12-15 order). The owner cut the trial from 5 days to 8 or 9 images.
+- **Runner** (`pipeline/s5_1_live.py`, `.github/workflows/live.yml`): GitHub starts it about every 10 minutes, for free.
+  It scores the newest NOAA images with W02 and puts the results on the branch `live`. It stops by itself after 9 images.
+- **Inputs** (model files, maps) are now public, in the release `live-inputs`, with fingerprints in
+  `results/stage5/live_inputs_sha256.txt`.
+- **Website** (on the laptop, not published): a slowly turning dotted globe with the real clouds, the latest satellite
+  picture of Argentina as black dots, the numbers and the alerts, all from the `live` branch.
+
+**Checks.**
+
+| Check | Result | Target |
+|---|---|---|
+| ✅ Live code = Kaggle code | 1,074 of 1,074 pixels of a 2024 image have the same score (difference 0) | identical |
+| ⏳ S5, our own delay, image to alert | first run: 6 min for its newest image; to be read over the 9 images | ≤ 20 min |
+| ⏳ Alerts that are real | `pipeline/s5_2_trial_check.py`, same rule as the scorecard (a polar satellite within 5 km, 12 h) | reported, no target: 90 minutes are too few to judge |
+
+**Look at this.** `wildfire.html` in the website folder, tab "Live (v1)".
+
+**Your call.** After the check: let it run all the time and publish the tab, or not.
+
 ## 2026-12-22 (website): tabs on the wildfire page
 
 **What.** The wildfire page of the owner's website (repo `tomasschweizer09.github.io`, `wildfire.html`) now has tabs
