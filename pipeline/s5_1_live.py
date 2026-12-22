@@ -215,8 +215,9 @@ def main():
         return
     t0 = now()
     scans = F.scans_between(t0 - timedelta(hours=LOOKBACK_H), t0)
-    todo = [s for s in scans if iso(s) not in set(images.scan)]
     cold = not len(images)
+    # never go back to images from before the runner's first one
+    todo = [s for s in scans if iso(s) not in set(images.scan) and (cold or iso(s) > images.scan.min())]
     late, todo = todo[:-(3 if cold else a.max_images)], todo[-(3 if cold else a.max_images):]
     rows = [] if cold else [{"scan": iso(s), "status": "skipped: runner was late"} for s in late]
     if a.stop_after:
