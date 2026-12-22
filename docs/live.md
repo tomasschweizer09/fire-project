@@ -55,7 +55,7 @@ More alerts than NOAA does not mean a better model: in tests it found many more 
 |---|---|
 | The live code gives the same scores as the Kaggle code | ✅ 1,074 of 1,074 pixels of a 2024 image, difference 0 |
 | It handles real-time images without errors | ✅ 9 of 9 images in the trial |
-| It starts by itself | ⏳ the Google timer was set up on 22 Dec |
+| It starts by itself | ✅ the Google timer started runs at 15:52 and 16:02 UTC on 22 Dec |
 | The alerts are real fires | ⏳ `pipeline/s5_2_trial_check.py` looks for a NASA fire point within 5 km in the 12 hours after each alert |
 
 "Not confirmed" does not always mean false: the fire can be under clouds, too small, or out before the next pass.

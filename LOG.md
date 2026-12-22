@@ -68,7 +68,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | Check | Result | Target |
 |---|---|---|
 | ✅ Google script reaches GitHub | run of 15:07 UTC started and finished | works |
-| ⏳ The timer fires with nobody touching it | being watched | a run every ~10 min |
+| ✅ The timer fires with nobody touching it | runs at 15:52 and 16:02 UTC, after the owner ran `setup` (the first try had run `start`, which makes no timer) | a run every ~10 min |
 | ✅ Trial images | 9 of 9, no errors | 9 |
 
 **After the trial (same day).** The owner removed the 9-image limit before the check against NASA: the model now runs
