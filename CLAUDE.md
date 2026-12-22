@@ -46,10 +46,10 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
 - [x] Stage 3.7-3.8 blind spot fixed (fires at unlabelled hours), tree model closed (2026-12-22): **W02**, raw 2.0, 2 of 3 images; dev: 63 false or doubtful a day, 30% of fires, sees all hours; not on locked days. Model card `results/stage3/MODEL_CARD.md`, frozen record `tree_final.json`. Owner takes it live; same model at raw 0.5 is the Stage 4 detector
 - [x] Stage 4 plan: deep learning reviewer of the tree's alerts (hybrid), `research/14_stage4_plan.md`; approved by the owner 2026-12-22 (success ≤ 20 false or doubtful a day, 120 days, 10 versions, opening 3 tests both)
 - [ ] Stage 4 deep learning (4.1 harvest started 2026-12-22)
-- [ ] Stage 5.1 live runner for W02 on GitHub Actions (results on branch `live`), trial of 9 images started 2026-12-22 (owner: 8 or 9 images are enough; runner and website tab built before the results); check with `pipeline/s5_2_trial_check.py`; publishing is the owner's call
+- [ ] Stage 5.1 live runner for W02 on GitHub Actions (results on branch `live`), trial of 9 images started 2026-12-22 (owner: 8 or 9 images are enough; runner and website tab built before the results); started every 10 minutes by a Google Apps Script because GitHub's schedule did not start (`docs/live.md`); check with `pipeline/s5_2_trial_check.py`; publishing is the owner's call
 - [ ] Stage 5 trial on newer images before going live: over a few days, score the model on the newest images (not live detection, just pictures newer than anything it has seen; how many images and days to be set later). Build the live runner and website only if the results stay good (owner decision, 2026-12-15)
 
-Update this list when a step is finished.
+Update this list when a step is finished. The public overview is `README.md`, the whole story (source for the owner's website texts) is `docs/story.md`: update both when a stage closes.
 
 ## Constraints
 

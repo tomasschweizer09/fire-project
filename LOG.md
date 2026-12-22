@@ -26,6 +26,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
 | 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | ✅ closed: W02 (raw 2.0, 2 of 3): detection ✅, false alarms ❌ 63 a day (E13 147, target 10), sees all hours; next: deep learning reviewer |
 | 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 plan approved 2026-12-22; 4.1 harvest started |
+| 5 | The model live, on a web page | 9 trial images without errors, ready within 20 min, alerts checked against NASA fire points | 🟡 trial running since 2026-12-22 (`docs/live.md`) |
 
 ## Words you will see
 
@@ -48,6 +49,31 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
 
 ---
+
+## 2026-12-22 (later that afternoon): the timer, NOAA's count, and the project written down
+
+**What.**
+- **Timer.** GitHub's schedule had started no run about 40 minutes after being set up. A Google Apps Script in the
+  owner's account (`pipeline/s5_1_trigger.gs`) now tells GitHub to run every 10 minutes. Its first run, started by the
+  owner from Google, worked.
+- **NOAA's count** in the same image is now in the live results, grouped much like our alerts, so the page can compare.
+- **Fix.** The runner no longer goes back to images from before its first one.
+- **Website** (on the laptop, not published): lighter layout, NOAA's count next to ours, empty About tab.
+- **Documentation.** New `README.md`, `docs/story.md` (the whole process) and `docs/live.md` (the live part).
+
+**Why.** The page can't stay live if somebody has to start each run, and the owner will write the website from this repo.
+
+**Checks.**
+
+| Check | Result | Target |
+|---|---|---|
+| ✅ Google script reaches GitHub | run of 15:07 UTC started and finished | works |
+| ⏳ The timer fires with nobody touching it | being watched | a run every ~10 min |
+| ⏳ Trial images | 7 of 9, no errors | 9 |
+
+**Look at this.** `README.md`, then `docs/story.md`.
+
+**Your call.** Write the About text; after the check against NASA, decide on the 9-image limit and on publishing.
 
 ## 2026-12-22 (afternoon): Stage 5.1, the model runs live for the first time (trial of 9 images)
 

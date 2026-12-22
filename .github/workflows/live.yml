@@ -1,5 +1,6 @@
 # Stage 5.1: the live runner (pipeline/s5_1_live.py). Results go to the branch "live": one commit, replaced every run,
-# so the repo doesn't grow. GitHub may start scheduled runs late or skip some; the runner then catches up.
+# so the repo doesn't grow. GitHub's schedule starts late or not at all, so a Google Apps Script (pipeline/s5_1_trigger.gs)
+# also starts it every 10 minutes; the runner catches up on missed images. Explained in docs/live.md.
 name: live
 on:
   schedule:
