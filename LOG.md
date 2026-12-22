@@ -69,11 +69,14 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 |---|---|---|
 | ✅ Google script reaches GitHub | run of 15:07 UTC started and finished | works |
 | ⏳ The timer fires with nobody touching it | being watched | a run every ~10 min |
-| ⏳ Trial images | 7 of 9, no errors | 9 |
+| ✅ Trial images | 9 of 9, no errors | 9 |
+
+**After the trial (same day).** The owner removed the 9-image limit before the check against NASA: the model now runs
+all the time. The website is still not published. The NASA check stays planned for tonight and 23 Dec.
 
 **Look at this.** `README.md`, then `docs/story.md`.
 
-**Your call.** Write the About text; after the check against NASA, decide on the 9-image limit and on publishing.
+**Your call.** Write the About text; after the check against NASA, decide on publishing.
 
 ## 2026-12-22 (afternoon): Stage 5.1, the model runs live for the first time (trial of 9 images)
 

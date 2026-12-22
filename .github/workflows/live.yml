@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 30
     env:
       FIRES_DATA_DIR: ${{ github.workspace }}/data
-      STOP_AFTER: "9"      # trial: stop after 9 images (owner, 2026-12-22)
+      STOP_AFTER: "0"      # 0 = no limit (owner, 2026-12-22, after the 9-image trial); a number = stop after that many images
     steps:
       - uses: actions/checkout@v4
         with:

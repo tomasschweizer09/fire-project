@@ -54,13 +54,14 @@ More alerts than NOAA does not mean a better model: in tests it found many more 
 | Check | Result so far |
 |---|---|
 | The live code gives the same scores as the Kaggle code | ✅ 1,074 of 1,074 pixels of a 2024 image, difference 0 |
-| It handles real-time images without errors | ⏳ trial of 9 images |
+| It handles real-time images without errors | ✅ 9 of 9 images in the trial |
 | It starts by itself | ⏳ the Google timer was set up on 22 Dec |
 | The alerts are real fires | ⏳ `pipeline/s5_2_trial_check.py` looks for a NASA fire point within 5 km in the 12 hours after each alert |
 
 "Not confirmed" does not always mean false: the fire can be under clouds, too small, or out before the next pass.
 
-## The limit of 9 images
+## The trial, and running without a limit
 
-During the trial the runner stops scoring after 9 images (`STOP_AFTER` in `.github/workflows/live.yml`). Letting it run
-all the time is the owner's decision, after the check against NASA.
+The trial was 9 images on 22 Dec 2026 (13:50 to 15:10 UTC), all scored without errors. The same day the owner removed the
+limit, so the model keeps running. To stop it, run `stop` in the Google script and disable the "live" workflow on
+GitHub; `STOP_AFTER` in `.github/workflows/live.yml` brings back a limit (0 = none).
