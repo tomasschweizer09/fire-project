@@ -1,0 +1,4 @@
+{"script": "pipeline/s4_1_harvest.py", "data_mode": "factory", "keep": ["harvest"], "link_dirs": ["normal"],
+ "args": ["--dates", "2024-02-21,2024-09-06", "--e13", "{models}/E13.lgb.txt", "--w02", "/kaggle/input/**/W02.lgb.txt",
+          "--workers", "2", "--max_images", "16", "--report", "{out}/harvest_report.json"],
+ "note": "Stage 4.1 smoke test: first 16 images of 2 development days; W02 must equal the Stage 3 scores (dev_v3c)"}
