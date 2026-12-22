@@ -49,6 +49,27 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-21: Stage 3.8b, the fairer hour check: the trees can't have both
+
+**What.** As approved: hour check H2 (of NOAA strict's real fires starting at each hour, the share the model had
+already flagged; must be within 0.10 of E13 in every hour with ≥5 NOAA fires), on V09 and W01-W03, no new training.
+
+| Setting (development days) | False or doubtful a day | All fires | Evening 17-21 h, share of NOAA's fires (E13 = 100%) | H2 |
+|---|---|---|---|---|
+| V09 (v3), 2.0, 2 of 3 | 42 | 30% | 0-30% | ❌ 12 hours |
+| W02, 2.0, 2 of 3 | 63 | 30% | 63-90% | ❌ 5 hours |
+| W02, 1.0, 2 of 3 | 126 | 38% | 79-100% | ❌ 2 hours |
+| **W02, 0.5, fast (chosen by the rule)** | **204** | 44% | 92-100% | ✅ |
+
+By the rule fixed in advance the winner is W02 at threshold 0.5, but that setting has more false alarms than E13
+(147 under the same search). H2 asks for E13's coverage at every hour, and the trees only reach it by becoming as
+loose as E13. Evening samples are small (5-37 NOAA fires an hour), so the per-hour shares move a lot.
+
+Saved: W02 in Kaggle dataset `fires-models-v3` (SHA-256 `f96ca9d3…d92b`); results in `results/stage3/v3_hours/`.
+
+**Your call.** Which W02 setting the tree line keeps (see the chat): the rule's 0.5, the balanced 2.0, or one
+threshold for the evening and another for the rest of the day.
+
 ## 2026-12-19 (night): Stage 3.8, fixing v3's blind hours: blind spot gone, hour check not passed
 
 **What.** As approved: unlabelled-hour training images now carry fires (NOAA strict confirmed by VIIRS/MODIS within

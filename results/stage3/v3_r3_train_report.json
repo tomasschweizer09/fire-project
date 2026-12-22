@@ -1,0 +1,67 @@
+{
+ "exps": {
+  "W01": {
+   "what": "V09 with fires in the unlabelled-hour images",
+   "rows": 16026494,
+   "seconds": 1079.5,
+   "importance": {
+    "d_anom": 0.392,
+    "d_anom_dep": 0.102,
+    "t7_anom": 0.0989,
+    "t15": 0.0556,
+    "r6_anom": 0.0472,
+    "t7_dep": 0.0457,
+    "solar_h": 0.0334,
+    "t14": 0.0274,
+    "t7": 0.0243,
+    "t14_sd7": 0.0219,
+    "sza": 0.0186,
+    "r6": 0.0161
+   }
+  },
+  "W02": {
+   "what": "W01 without the sun-position inputs (solar hour, rising / setting, glint)",
+   "rows": 16026494,
+   "seconds": 1117.2,
+   "importance": {
+    "d_anom": 0.3215,
+    "d_anom_dep": 0.1424,
+    "t7_anom": 0.1404,
+    "t15": 0.0576,
+    "r6_anom": 0.0509,
+    "t7_dep": 0.0434,
+    "sza": 0.0345,
+    "t7": 0.0274,
+    "t14_sd7": 0.0219,
+    "t14": 0.021,
+    "r6": 0.0208,
+    "t14_anom": 0.0122
+   }
+  },
+  "W03": {
+   "what": "W02 without the normal-for-this-hour inputs",
+   "rows": 16026494,
+   "seconds": 1010.4,
+   "importance": {
+    "d_anom": 0.4427,
+    "t7_anom": 0.1293,
+    "t15": 0.0612,
+    "r6_anom": 0.0571,
+    "d_anom15": 0.0449,
+    "sza": 0.0394,
+    "t7": 0.037,
+    "t14": 0.0289,
+    "t14_sd7": 0.0226,
+    "r6": 0.0203,
+    "t14_anom": 0.0175,
+    "split": 0.0137
+   }
+  }
+ },
+ "train_passes": {
+  "off": 297,
+  "off2": 593,
+  "terra": 393,
+  "viirs": 1091
+ }
+}
