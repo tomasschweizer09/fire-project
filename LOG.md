@@ -25,7 +25,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
 | 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | ✅ closed: W02 (raw 2.0, 2 of 3): detection ✅, false alarms ❌ 63 a day (E13 147, target 10), sees all hours; next: deep learning reviewer |
-| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 plan approved 2026-12-22; 4.1 harvest trial passed, full harvest not launched |
+| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 plan approved 2026-12-22; 4.1 harvest trial passed, first full run launched to measure its time |
 | 5 | The model live, on a web page | 9 trial images without errors, ready within 20 min, alerts checked against NASA fire points | 🟡 trial running since 2026-12-22 (`docs/live.md`) |
 
 ## Words you will see
@@ -49,6 +49,22 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
 
 ---
+
+## 2026-12-23 (evening): Stage 4.1, harvest jobs ready and the first full run launched
+
+**What.** Wrote the 25 Kaggle jobs and their queue, and launched one run alone (`fires-harvest-train05`, 6 days of
+Aug–Oct 2020, peak fire season) to measure how long it takes before launching the other 24.
+
+**Problem found and fixed before launching.** 11 of the 120 training days were before 3 April 2019. Back then GOES-16
+took a full image every 15 minutes instead of 10, and our program only reads the 10-minute mode: those days would have
+come out empty. Each was replaced by another random day of the same month that W02 never saw. The other 109 are the same.
+
+**Also checked:** NOAA's file lists for all 150 days. 147 are practically complete. Three have gaps at NOAA that no rerun
+can fix: 2021-12-20 (123 usable images of 144), 2023-09-11 (113) and 2024-09-08 (113, a development day). They stay,
+with the images that exist; 2024-09-08 will show up as below 95%.
+
+**Checks set in advance for this run.** At least 95% of images per day; under 10 hours in total (Kaggle stops at 12).
+Result pending.
 
 ## 2026-12-23 (later): Stage 4 harvest trial checked, handoff written
 

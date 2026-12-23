@@ -75,6 +75,9 @@ a day. If none reaches the success line, the result is reported as it is and the
 - Days: `pipeline/s4_1_days.py` → `results/stage4/harvest_days.csv`. 120 training days in 2019–2023 drawn at random
   among the 555 days W02 never saw in training (11 per month July–March, 12 in August, 7/7/6 in April–June), plus
   the 30 scored development days (the reviewer is judged there). 25 Kaggle runs of 6 days, one day per worker.
+  *Corrected 2026-12-23, before harvesting any of them:* 11 drawn days were before 3 April 2019, when GOES-16 took a
+  full image every 15 minutes, not 10, and the pipeline can't use them. Each was replaced by another random allowed day
+  of the same month; the other 109 stay.
 - Harvest: `pipeline/s4_1_harvest.py`. Images are read and scored exactly as in the all-day factory, then W02 is
   added; the detector (raw 0.5, `fast`) runs image by image; for each group of new alert pixels it keeps a
   48 × 48 pixel patch (cut to 32 × 32 or less by the versions) of the 7 images up to the alert, plus every
@@ -91,14 +94,14 @@ a day. If none reaches the success line, the result is reported as it is and the
   W03 scored them above -2; W02 and E13 are below -2 on all of them, and none is a NOAA fire. `check_dev` now leaves
   them out.
 
-**Not done.** None of the 25 full harvest runs has been launched, and their job files and queue file don't exist yet.
+**Jobs ready (2026-12-23).** `pipeline/s4_1_days.py` now also writes one job per run (`kaggle/jobs/harvest_<run>.json`)
+and the queue (`C:\fires-data\kaggle\queue_harvest.json`), with the right kernels attached.
 
 **Next, in order.**
-1. Write one job file per value of `run` in `results/stage4/harvest_days.csv`: copy `kaggle/jobs/harvest_smoke.json`,
-   replace `--dates ...` with `--run <name>`, use 6 workers and drop `--max_images`.
-2. Launch **one** run first and look at its time. The trial needed about 90 s per image per worker with 2 workers,
-   start-up included; with 6 workers on 4 CPUs the time of a full run is unmeasured. The "~8 hours" is an estimate and
-   Kaggle stops a run at 12 hours. If it doesn't fit, use fewer days per run.
+1. Done: job files and queue.
+2. Launched alone, to measure the time: `fires-harvest-train05` (Aug–Oct 2020, peak fire season, so it should be one of
+   the slowest). The Stage 3 all-day factory did 110–117 images an hour; this run has about 900, so about 8 hours plus
+   the W02 step is expected. **Rule:** if it takes more than 10 hours, use fewer days per run (Kaggle stops at 12).
 3. Launch the rest with `pipeline/s3_queue.py` (at most 5 at once). Every run needs these kernels attached
    (`kernels` in the queue file): `fires-normal-0`, `fires-normal-1`; runs with development days also
    `fires-score-v3-r3-0` to `fires-score-v3-r3-3` for the W02 check.

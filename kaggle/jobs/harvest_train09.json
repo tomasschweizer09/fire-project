@@ -1,0 +1,23 @@
+{
+ "script": "pipeline/s4_1_harvest.py",
+ "data_mode": "factory",
+ "keep": [
+  "harvest"
+ ],
+ "link_dirs": [
+  "normal"
+ ],
+ "args": [
+  "--run",
+  "train09",
+  "--e13",
+  "{models}/E13.lgb.txt",
+  "--w02",
+  "/kaggle/input/**/W02.lgb.txt",
+  "--workers",
+  "6",
+  "--report",
+  "{out}/harvest_report.json"
+ ],
+ "note": "Stage 4.1: the days of train09 in results/stage4/harvest_days.csv"
+}
