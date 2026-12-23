@@ -57,6 +57,10 @@ made of dots in the style of the live globe. No model or result changed.
 
 **Why.** Stage 5, the public page: it had no introduction.
 
+**Also.** The live list shows 5 more alerts at a time and nothing else moves. New guide to the live model in plain Spanish,
+`docs/modelo_v1.md`, as source for the owner's own v1 log. It also says what the NOAA comparison depends on: asked for a
+second image, like our model, NOAA finds 73% of the biggest fires; without that, 92%, with 34 false or doubtful a day.
+
 **Look at this.** https://tomasschweizer09.github.io/wildfire.html
 
 ## 2026-12-23 (evening): Stage 4.1, harvest jobs ready and the first full run launched
