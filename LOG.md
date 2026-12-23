@@ -50,6 +50,24 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-23: Stage 5.2, the first day of live alerts against NASA's fire points
+
+**What.** Compared the live alerts with VIIRS (NOAA-20, NOAA-21) and MODIS points: real = a point within 5 km in the
+12 hours after the alert. Newest NASA point: 08:34 UTC on 23 Dec, so only alerts up to 20:34 UTC on 22 Dec had their
+full 12 hours.
+
+| Check | Result | Expected |
+|---|---|---|
+| ✅ Images | 142 of 142 scored, no gaps; 1 run of 142 failed and the next one caught up | no errors |
+| ✅ Own delay | median 5.7 min; 99% within 20 min once the timer ran | ≤ 20 min |
+| ⚠️ Alerts that are real | 24 of 74 with full 12 hours (32%); all alerts so far 32 of 112 | no target; 46% on development days (that number leaves cloudy cases out, this one can't) |
+
+Of the 74: alerts seen in 3 or more images 19 of 30 real; in 1 or 2 images 5 of 44. It is one day only.
+
+**Look at this.** `results/stage5/trial_check.json`.
+
+**Your call.** Publish or not; whether the page should mark or hide alerts that have lasted fewer than 3 images.
+
 ## 2026-12-22 (later that afternoon): the timer, NOAA's count, and the project written down
 
 **What.**
