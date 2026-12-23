@@ -25,7 +25,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
 | 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | ✅ closed: W02 (raw 2.0, 2 of 3): detection ✅, false alarms ❌ 63 a day (E13 147, target 10), sees all hours; next: deep learning reviewer |
-| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 plan approved 2026-12-22; 4.1 harvest started |
+| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 plan approved 2026-12-22; 4.1 harvest trial passed, full harvest not launched |
 | 5 | The model live, on a web page | 9 trial images without errors, ready within 20 min, alerts checked against NASA fire points | 🟡 trial running since 2026-12-22 (`docs/live.md`) |
 
 ## Words you will see
@@ -49,6 +49,19 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
 
 ---
+
+## 2026-12-23 (later): Stage 4 harvest trial checked, handoff written
+
+**What.** Checked the short Kaggle trial of the harvest that was left pending on 22 Dec, and wrote where Stage 4 stands
+and the exact next steps in `research/14_stage4_plan.md` §7.
+
+**Checks set in advance.** ✅ ≥ 95% of images: 20 of 20. ✅ W02 equal to Stage 3: largest difference 0. The report also
+listed missing pixels (2,771 and 9,026): they were in the Stage 3 files only because of the models W01 and W03; the
+check now leaves them out.
+
+**Still unknown.** How long a full run takes (Kaggle's limit is 12 hours): one run goes first, to measure it.
+
+**Your call.** Say when to launch the harvest.
 
 ## 2026-12-23: Stage 5.2, the first day of live alerts against NASA's fire points
 

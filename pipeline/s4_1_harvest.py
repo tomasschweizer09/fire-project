@@ -196,7 +196,8 @@ def check_dev(dates):
             continue
         R = pd.concat([pd.read_parquet(p, columns=["scan", "row", "col", "W02"]) for p in ref])
         H = pd.read_parquet(OUT / f"{d}.parquet", columns=["scan", "row", "col", "W02"])
-        R = R[R.scan.isin(H.scan.unique())]
+        # the Stage 3 files also keep pixels only W01 or W03 scored above -2: the harvest drops those on purpose
+        R = R[R.scan.isin(H.scan.unique()) & (R.W02 > -2)]
         m = R.merge(H, on=["scan", "row", "col"], how="left", suffixes=("_ref", ""))
         diff = (m.W02 - m.W02_ref).abs()
         out[d] = {"ref_rows": len(R), "missing_here": int(m.W02.isna().sum()), "max_abs_diff": float(diff.max()),

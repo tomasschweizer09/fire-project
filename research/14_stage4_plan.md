@@ -81,3 +81,29 @@ a day. If none reaches the success line, the result is reported as it is and the
   candidate pixel with its inputs. "New" uses only the same day's history, so it keeps a few more alerts than the
   scorecard (never fewer); step 4.2 makes the exact events and matches them to patches.
 - Checks: ≥ 95% of images per day; on development days, W02 computed here equals the Stage 3 scores (dev_v3c).
+
+## 7. Where Stage 4 stands, and what to do next (2026-12-23; start here in a new session)
+
+**Done.** Plan approved, 150 days chosen, harvest program written, trial run on Kaggle finished and checked:
+- Kernel `fires-harvest-smoke` (commit b632d1b): 20 of 20 images, 311 alerts with patches, no errors.
+- W02 there equals the Stage 3 scores exactly on every shared pixel (largest difference 0). The report's
+  `missing_here` (2,771 and 9,026 pixels) is not a fault: those pixels were in the Stage 3 files only because W01 or
+  W03 scored them above -2; W02 and E13 are below -2 on all of them, and none is a NOAA fire. `check_dev` now leaves
+  them out.
+
+**Not done.** None of the 25 full harvest runs has been launched, and their job files and queue file don't exist yet.
+
+**Next, in order.**
+1. Write one job file per value of `run` in `results/stage4/harvest_days.csv`: copy `kaggle/jobs/harvest_smoke.json`,
+   replace `--dates ...` with `--run <name>`, use 6 workers and drop `--max_images`.
+2. Launch **one** run first and look at its time. The trial needed about 90 s per image per worker with 2 workers,
+   start-up included; with 6 workers on 4 CPUs the time of a full run is unmeasured. The "~8 hours" is an estimate and
+   Kaggle stops a run at 12 hours. If it doesn't fit, use fewer days per run.
+3. Launch the rest with `pipeline/s3_queue.py` (at most 5 at once). Every run needs these kernels attached
+   (`kernels` in the queue file): `fires-normal-0`, `fires-normal-1`; runs with development days also
+   `fires-score-v3-r3-0` to `fires-score-v3-r3-3` for the W02 check.
+4. Check: at least 95% of images per day, and W02 equal on the development days. Then step 4.2.
+
+Limits that still hold: 10 reviewer versions at most, all choices on the development days, the locked days stay closed
+until opening 3, and no new loops beyond this plan without the owner. The live page (`docs/live.md`) runs by itself and
+doesn't depend on this stage.
