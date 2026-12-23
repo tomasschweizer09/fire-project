@@ -10,7 +10,7 @@ built with a lot of help from an AI assistant (Claude Code).
 
 | I want to... | Go to |
 |---|---|
-| See the project's page | [tomasschweizer09.github.io/wildfire.html](https://tomasschweizer09.github.io/wildfire.html) (the "Live (v1)" tab is built but not published yet, 22 Dec 2026) |
+| See the project's page | [tomasschweizer09.github.io/wildfire.html](https://tomasschweizer09.github.io/wildfire.html), tab "Live (v1)" for the live alerts |
 | Read the whole story, from the idea to today | [`docs/story.md`](docs/story.md) |
 | Know how good the model is, and where not to trust it | [`results/stage3/MODEL_CARD.md`](results/stage3/MODEL_CARD.md) |
 | Understand how the live part works, timer included | [`docs/live.md`](docs/live.md) |

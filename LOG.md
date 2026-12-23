@@ -66,7 +66,9 @@ Of the 74: alerts seen in 3 or more images 19 of 30 real; in 1 or 2 images 5 of 
 
 **Look at this.** `results/stage5/trial_check.json`.
 
-**Your call.** Publish or not; whether the page should mark or hide alerts that have lasted fewer than 3 images.
+**Published.** The owner published the page the same day (About and the v1 tab are still empty).
+
+**Your call.** Whether the page should mark or hide alerts that have lasted fewer than 3 images.
 
 ## 2026-12-22 (later that afternoon): the timer, NOAA's count, and the project written down
 
