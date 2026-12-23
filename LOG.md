@@ -50,6 +50,15 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-23 (night): the About tab of the website
+
+**What.** The owner's own text is now in the About tab of the wildfire page, in Spanish and English, with four drawings
+made of dots in the style of the live globe. No model or result changed.
+
+**Why.** Stage 5, the public page: it had no introduction.
+
+**Look at this.** https://tomasschweizer09.github.io/wildfire.html
+
 ## 2026-12-23 (evening): Stage 4.1, harvest jobs ready and the first full run launched
 
 **What.** Wrote the 25 Kaggle jobs and their queue, and launched one run alone (`fires-harvest-train05`, 6 days of
