@@ -60,7 +60,7 @@ full 12 hours.
 |---|---|---|
 | ✅ Images | 142 of 142 scored, no gaps; 1 run of 142 failed and the next one caught up | no errors |
 | ✅ Own delay | median 5.7 min; 99% within 20 min once the timer ran | ≤ 20 min |
-| ⚠️ Alerts that are real | 24 of 74 with full 12 hours (32%); all alerts so far 32 of 112 | no target; 46% on development days (that number leaves cloudy cases out, this one can't) |
+| ⚠️ Alerts that are real | 24 of 74 with full 12 hours (32%); all alerts so far 32 of 112 | no target; 46% on development days, also counting cloudy cases as not real; but two satellites that helped confirm then (Suomi-NPP, Terra) have since stopped |
 
 Of the 74: alerts seen in 3 or more images 19 of 30 real; in 1 or 2 images 5 of 44. It is one day only.
 
