@@ -85,7 +85,7 @@ a day. If none reaches the success line, the result is reported as it is and the
   scorecard (never fewer); step 4.2 makes the exact events and matches them to patches.
 - Checks: ≥ 95% of images per day; on development days, W02 computed here equals the Stage 3 scores (dev_v3c).
 
-## 7. Where Stage 4 stands, and what to do next (2026-12-23; start here in a new session)
+## 7. Where Stage 4 stands, and what to do next (2026-12-24; start here in a new session)
 
 **Done.** Plan approved, 150 days chosen, harvest program written, trial run on Kaggle finished and checked:
 - Kernel `fires-harvest-smoke` (commit b632d1b): 20 of 20 images, 311 alerts with patches, no errors.
@@ -103,11 +103,39 @@ and the queue (`C:\fires-data\kaggle\queue_harvest.json`), with the right kernel
 3. Launched 2026-12-24 (approved by the owner): the other 24, 5 at once, about 43 hours. If the queue stops, run
    `uv run python -X utf8 pipeline/s3_queue.py C:/fires-data/kaggle/queue_harvest.json` again: it repeats no run.
    Log: `C:\fires-data\kaggle\queue_harvest.log`.
-4. Step 4.2 is written and tried on 2 days of `train05` (`pipeline/s4_2_examples.py`). When the harvest is complete, run
-   `kaggle/jobs/examples_a.json` (train00–09) and `examples_b.json` (the rest), each with its `fires-harvest-<run>`
-   kernels attached. Patches are cut to 32 × 32 there; the harvest keeps 48 × 48 if a version needs more.
-5. Before that, check the harvest: at least 95% of images per day, and W02 equal on the development days. Then step 4.2.
+4. Check the harvest when it is complete: at least 95% of images per day (2024-09-08 can't reach it, NOAA lacks files),
+   and W02 equal on the development days.
+5. Step 4.2 (written, tried on 2 days): kernels `fires-examples-a` (`kaggle/jobs/examples_a.json`, train00–09) and
+   `fires-examples-b` (the rest), each with its `fires-harvest-<run>` kernels attached. Check: ≥ 10,000 real and
+   ≥ 10,000 false training examples in total.
+6. Step 4.3 (written, tried on 2 days): kernel `fires-baseline` (`kaggle/jobs/baseline.json`) with both examples kernels
+   attached. It is version 1 of 10.
+7. Write the scorecard with the reviewer inside; first the owner's decision in §9.
+8. Step 4.4, deep learning. The phone number of the Kaggle account is verified (owner, 2026-12-24); the weekly GPU
+   quota is checked at launch.
+
+Results and checks so far: `results/stage4/README.md`.
 
 Limits that still hold: 10 reviewer versions at most, all choices on the development days, the locked days stay closed
 until opening 3, and no new loops beyond this plan without the owner. The live page (`docs/live.md`) runs by itself and
 doesn't depend on this stage.
+
+## 8. How steps 4.2 and 4.3 are done (written before running them on all the days, 2026-12-24)
+
+- **4.2** `pipeline/s4_2_examples.py`: the scorecard's own events and label rules on each harvested day. The cloud masks
+  of the next day's passes, which the harvest lacks, are read from NOAA. Patches are cut to 32 × 32; the harvest
+  keeps 48 × 48 if a version needs more.
+- **4.3** `pipeline/s4_3_baseline.py`: LightGBM on 76 numbers per alert, real against false, all alerts of the region
+  with the same weight. Fixed settings; the number of trees comes from a 5-part cross-validation by groups of days.
+  The threshold is chosen later, on the development days, with the scorecard.
+
+## 9. Open decision for the owner: what a "no" means
+
+The reviewer looks at an alert once, when it appears. If it says "not a fire" and the spot stays hot, or lights up
+again hours later, what then? This must be fixed before measuring on the development days.
+
+- **Proposal: the "no" holds for the whole event, and for new alerts within 5 km during 24 hours**, the same window the
+  scorecard uses for "new". Simple, and the harvest already has all it needs. The risk is missing a real fire that
+  starts there later the same day; the scorecard would show it as fewer fires found.
+- Alternative: look again 10 and 20 minutes later. Probably better at telling fires apart, but the harvest saved
+  patches only for the first moment, so it would need extra Kaggle runs. It could be one of the later versions.

@@ -14,6 +14,7 @@ built with a lot of help from an AI assistant (Claude Code).
 | Read the whole story, from the idea to today | [`docs/story.md`](docs/story.md) |
 | Read everything about the live model (v1), in plain Spanish | [`docs/modelo_v1.md`](docs/modelo_v1.md) |
 | Know how good the model is, and where not to trust it | [`results/stage3/MODEL_CARD.md`](results/stage3/MODEL_CARD.md) |
+| See how the next model (v2, the reviewer) is going | [`results/stage4/README.md`](results/stage4/README.md) |
 | Understand how the live part works, timer included | [`docs/live.md`](docs/live.md) |
 | Follow the work day by day, failures included | [`LOG.md`](LOG.md) |
 | Get satellites and fire detection explained simply | [`docs/how_it_works.html`](docs/how_it_works.html), [`explainer/index.html`](explainer/index.html) (download and open in a browser) |

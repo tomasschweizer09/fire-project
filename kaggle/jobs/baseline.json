@@ -1,0 +1,3 @@
+{"script": "pipeline/s4_3_baseline.py", "data_mode": "factory", "keep": [], "link_dirs": ["examples"],
+ "args": ["--out", "{out}/baseline"],
+ "note": "Stage 4.3: the simple reviewer R01 (version 1 of 10); attach the kernels fires-examples-a and fires-examples-b"}

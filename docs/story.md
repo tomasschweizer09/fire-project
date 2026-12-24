@@ -122,7 +122,11 @@ A **deep learning reviewer** (v2). The tree model points at everything suspiciou
 each alert over the last hour and throws out what does not look like a fire. Success means 20 false or doubtful alerts a
 day or fewer, without missing more fires.
 
-Details: [`research/14_stage4_plan.md`](../research/14_stage4_plan.md)
+On 24 December 2026 its training data was being collected on Kaggle: every alert of 150 days, with the last hour of images
+around it. A simple tree model is ready to be trained first, as the score deep learning has to beat.
+
+Details: [`research/14_stage4_plan.md`](../research/14_stage4_plan.md), progress in
+[`results/stage4/README.md`](../results/stage4/README.md)
 
 ## The main choices, and why
 

@@ -1,0 +1,70 @@
+# Stage 4: a reviewer for the tree model's alerts
+
+*State on 2026-12-24: the harvest is running on Kaggle; steps 4.2 and 4.3 are written and tried on two days. There is no
+reviewer yet and no result to quote.* Plan and targets: [`research/14_stage4_plan.md`](../../research/14_stage4_plan.md).
+
+The tree model (W02), set to be sensitive, marks every suspicious spot. The reviewer looks at each new alert and says
+"real fire" or "not a fire". It can remove alerts, never add them.
+
+## The steps, and what each program does
+
+| Step | Program | In | Out | State |
+|---|---|---|---|---|
+| 4.1 days | `pipeline/s4_1_days.py` | dates W02 never saw | `harvest_days.csv`, one Kaggle job per run | done |
+| 4.1 harvest | `pipeline/s4_1_harvest.py` | NOAA images | alerts with 48 × 48 pixel patches of the last hour | 1 of 25 runs done, 24 in the queue |
+| 4.2 examples | `pipeline/s4_2_examples.py` | harvest, VIIRS / MODIS points | one labelled example per new alert, 32 × 32 patches | tried on 2 days |
+| 4.3 simple reviewer | `pipeline/s4_3_baseline.py`, `src/fires/patch_features.py` | examples | model R01, a score per alert | tried on 2 days |
+| 4.4 deep learning | not written | | | |
+
+**Days.** 120 training days in 2019–2023 and the 30 development days. Eleven days first drawn from before 3 April 2019
+were replaced: the satellite took an image every 15 minutes then, not every 10.
+NOAA has gaps on 2021-12-20 (123 usable images of 144), 2023-09-11 (113) and 2024-09-08 (113, a development day).
+
+## 4.1 First full run (`fires-harvest-train05`, commit 2027171)
+
+| Check, set in advance | Result | Target |
+|---|---|---|
+| ✅ Images | 864 of 864 | ≥ 95% per day |
+| ✅ Time | 8 h 35 min | < 10 h |
+
+13,485 groups of alert pixels with patches, 1.5 GB.
+
+## 4.2 Labels
+
+- **Real:** a VIIRS or MODIS fire point within 5 km in the 12 hours after the alert.
+- **False:** no point, and VIIRS saw the place under a clear sky in those 12 hours.
+- **Doubtful:** the rest. Not used to train; on development days they are kept, because the scorecard counts them.
+
+Same rules as the scorecard (`pipeline/s3_3_scorecard.py`). On a training day only that day's history is known, so a few
+alerts count as new that the scorecard would link to the day before.
+
+| Trial day | New alerts | Real | False | Doubtful | "Real" by chance |
+|---|---|---|---|---|---|
+| 2020-08-12 | 1,446 | 599 | 681 | 166 | 1.4% |
+| 2020-09-06 | 1,576 | 506 | 980 | 90 | 1.2% |
+
+These cover the whole region, not only Argentina. Checks on 2020-08-12: every patch's centre equals the temperature in the
+table; 300 labels recomputed another way, no error found.
+
+Two things to know:
+- **Clouds of the next day.** Afternoon alerts are checked by the 01:30 pass of the next day, which the harvest doesn't
+  cover. The program reads the missing cloud masks from NOAA (7 to 10 images a day).
+- **Fires that were ending.** 80 "false" alerts on each trial day had a fire point in the 12 hours *before*. They stay
+  false, as in the scorecard, and are marked in the column `later_seen_before`.
+
+## 4.3 The simple reviewer (R01)
+
+LightGBM on 76 numbers per alert: the detector's 34 inputs and scores, and 42 summaries of the patch (how long the spot
+was hot, how it grew, its shape, cloud and sunlight around it). Settings fixed in advance, nothing searched. It counts as
+version 1 of 10. The deep learning model must beat it.
+
+- **No peeking.** Only images up to the alert; columns starting with `later_`, place and date are never inputs.
+- **Cross-validation in 5 parts**, with days 2 or fewer days apart kept together.
+
+**Trial: it only shows that the program runs.** The model learned from one day and was scored on the other. Its AUC was
+0.67, against 0.62 for W02's score alone (0.5 = guessing, 1 = perfect). But keeping 95% of the real alerts it removed 11%
+of the false ones, against 14% for W02's score, so it did **not** clearly beat it. It says nothing about the result with
+120 days.
+
+**Not done yet:** the scorecard with the reviewer inside (false or doubtful alerts a day, fires found by size, hours,
+speed). It needs the development days of the harvest and one decision, in `research/14_stage4_plan.md` §9.

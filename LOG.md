@@ -25,7 +25,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
 | 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | ✅ closed: W02 (raw 2.0, 2 of 3): detection ✅, false alarms ❌ 63 a day (E13 147, target 10), sees all hours; next: deep learning reviewer |
-| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 plan approved 2026-12-22; 4.1 harvest trial passed, first full run ✅ (8 h 35 min, 864/864 images), other 24 launched 2026-12-24 |
+| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 plan approved 2026-12-22; 4.1 harvest trial passed, first full run ✅ (8 h 35 min, 864/864 images), other 24 launched 2026-12-24; 4.2 and 4.3 written, tried on 2 days |
 | 5 | The model live, on a web page | 9 trial images without errors, ready within 20 min, alerts checked against NASA fire points | 🟡 trial running since 2026-12-22 (`docs/live.md`) |
 
 ## Words you will see
@@ -55,6 +55,24 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 **What.** At the owner's request, the tab "Log 22/12/2026 (v1)" has wider text on the left, fewer tables and charts, and a
 "next steps" section about the Stage 4 deep learning reviewer. False alarms (63 a day, about half of the alerts right) and the
 limits of the speed check stay in the text. The full numbers removed from the page are in `docs/modelo_v1.md` and in this log.
+
+## 2026-12-24 (afternoon): Stage 4.3 written, the simple reviewer that deep learning must beat
+
+**What.** `pipeline/s4_3_baseline.py` trains a tree model on 76 numbers per alert (how long the spot was hot, growth,
+shape, clouds, sunlight, and what W02 saw). Tried on the laptop with the two example days. Everything of Stage 4 is now
+described in `results/stage4/README.md`.
+
+**Checks.** ✅ The program runs from start to end. ✅ Every patch number is filled in. ✅ None of its inputs is known only
+after the alert. No target applies yet: with two days, the scores mean nothing about the final result.
+
+**What the trial showed, for honesty.** Learning from one day and scored on the other, it did not clearly beat W02's own
+score: keeping 95% of the real alerts it removed 11% of the false ones, W02's score 14%. The target needs about 90%
+removed (204 to 20 a day), so 120 days of data have to make a big difference.
+
+**Look at this.** `results/stage4/README.md`.
+
+**Your call.** What a "no" of the reviewer means if the spot stays hot (`research/14_stage4_plan.md` §9). Proposal: it
+holds for 24 hours within 5 km.
 
 ## 2026-12-24 (midday): Stage 4.2 written and tried on two days, while the harvest runs
 
