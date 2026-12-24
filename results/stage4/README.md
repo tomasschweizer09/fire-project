@@ -11,7 +11,7 @@ The tree model (W02), set to be sensitive, marks every suspicious spot. The revi
 | Step | Program | In | Out | State |
 |---|---|---|---|---|
 | 4.1 days | `pipeline/s4_1_days.py` | dates W02 never saw | `harvest_days.csv`, one Kaggle job per run | done |
-| 4.1 harvest | `pipeline/s4_1_harvest.py` | NOAA images | alerts with 48 × 48 pixel patches of the last hour | 1 of 25 runs done, 24 in the queue |
+| 4.1 harvest | `pipeline/s4_1_harvest.py` | NOAA images | alerts with 48 × 48 pixel patches of the last hour | 1 of 25 runs done, 24 in the queue, 6 to repeat |
 | 4.2 examples | `pipeline/s4_2_examples.py` | harvest, VIIRS / MODIS points | one labelled example per new alert, 32 × 32 patches | tried on 2 days |
 | 4.3 simple reviewer | `pipeline/s4_3_baseline.py`, `src/fires/patch_features.py` | examples | model R01, a score per alert | tried on 2 days |
 | 4.4 deep learning | not written | | | |
@@ -28,6 +28,11 @@ NOAA has gaps on 2021-12-20 (123 usable images of 144), 2023-09-11 (113) and 202
 | ✅ Time | 8 h 35 min | < 10 h |
 
 13,485 groups of alert pixels with patches, 1.5 GB.
+
+**Images after the alert (added 2026-12-24).** The harvest now also saves each place 10 and 20 minutes after the alert, so
+that a reviewer may look again. Checked on 3 images of 2024-02-21 (16 alerts): the old files come out identical to the
+Kaggle trial, and the 64 band 7 and 14 patches compared equal NOAA's images read separately. Runs train00–05 started
+before this change and are run again as `fires-harvest2-<run>`.
 
 ## 4.2 Labels
 
@@ -67,4 +72,5 @@ of the false ones, against 14% for W02's score, so it did **not** clearly beat i
 120 days.
 
 **Not done yet:** the scorecard with the reviewer inside (false or doubtful alerts a day, fires found by size, hours,
-speed). It needs the development days of the harvest and one decision, in `research/14_stage4_plan.md` §9.
+speed). It needs the development days of the harvest. It will compare
+one look per alert with looking again 10 and 20 minutes later (`research/14_stage4_plan.md` §9).

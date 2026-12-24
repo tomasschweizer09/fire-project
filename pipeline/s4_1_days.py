@@ -29,6 +29,7 @@ from fires.config import DATA, RESULTS  # noqa: E402
 
 SEED = 4
 RUN = 6
+REDO = [f"train{i:02d}" for i in range(6)]   # harvested before the "after" images existed: run again as fires-harvest2-<run>
 MODE6 = pd.Timestamp("2019-04-03")   # first full day with an image every 10 minutes
 PER_MONTH = {m: 11 for m in (1, 2, 3, 7, 8, 9, 10, 11, 12)} | {8: 12, 4: 7, 5: 7, 6: 6}
 
@@ -56,9 +57,10 @@ def write_jobs(runs):
         if run.startswith("dev"):
             kernels += [f"fires-score-v3-r3-{i}" for i in range(4)]
         queue.append({"name": f"fires-harvest-{run}", "job": path, "kernels": kernels})
+    queue += [{**q, "name": q["name"].replace("harvest-", "harvest2-")} for q in queue if q["name"][-7:] in REDO]
     qf = DATA / "kaggle" / "queue_harvest.json"
     qf.write_text(json.dumps(queue, indent=1), encoding="utf-8")
-    print(f"{len(queue)} jobs in kaggle/jobs, queue in {qf}")
+    print(f"{len(runs)} jobs in kaggle/jobs, {len(queue)} runs in the queue {qf}")
 
 
 def main():

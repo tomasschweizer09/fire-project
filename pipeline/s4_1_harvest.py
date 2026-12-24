@@ -15,6 +15,8 @@ Out in stage2/harvest/:
   <date>_cloud.npz     NOAA's cloud mask per image (packed bits), as in the factory
   <date>_patch.npz     bands (N, 7, 4, P, P) uint16, fdc (N, 7, P, P) int16, ok (N, 7) image present, and per alert
                        ts, row, col, lat, lon, score, n_px
+  <date>_after.npz     the same places 10 and 20 minutes AFTER the alert (added 2026-12-24, so that a reviewer may look
+                       again): bands (N, 2, 4, P, P), fdc (N, 2, P, P), ok (N, 2), same order as _patch.npz
   <date>.json          log; written last = finished
 Development days also check that W02 here equals W02 in the Stage 3 scores (dev_v3c), if those are attached.
 
@@ -51,6 +53,7 @@ TREE = json.loads((RESULTS / "stage3" / "tree_final.json").read_text(encoding="u
 THR = TREE["detector_setting_for_stage4"]["threshold_raw"]
 RULE = TREE["detector_setting_for_stage4"]["rule"]
 PATCH, FRAMES, WARM = 48, 7, 3600
+AFTER = 2                          # images kept after the alert
 BANDS = ("c06", "c07", "c14", "c15")
 _w = {}
 
@@ -65,23 +68,46 @@ def _setup(e13, w02):
                   arg=np.load(S2 / "masks_s3.npz")["arg"])
 
 
-def patch(buf, ts, r, c):
-    """Frames ts-60 min ... ts (slot 6 = the alert's image); missing images are zeros with ok False."""
+def patch(buf, ts, r, c, frames=FRAMES):
+    """That many images, 10 minutes apart, the last one at ts; missing images are zeros with ok False."""
     h = PATCH // 2
     H, W = F._c["keep"].shape
     rs, cs = slice(max(r - h, 0), min(r + h, H)), slice(max(c - h, 0), min(c + h, W))
     dst = (slice(rs.start - (r - h), rs.stop - (r - h)), slice(cs.start - (c - h), cs.stop - (c - h)))
-    b = np.zeros((FRAMES, len(BANDS), PATCH, PATCH), "uint16")
-    f = np.zeros((FRAMES, PATCH, PATCH), "int16")
-    ok = np.zeros(FRAMES, bool)
+    b = np.zeros((frames, len(BANDS), PATCH, PATCH), "uint16")
+    f = np.zeros((frames, PATCH, PATCH), "int16")
+    ok = np.zeros(frames, bool)
     for t, z in buf:
-        k = FRAMES - 1 - int(round((ts - t) / 600))
-        if 0 <= k < FRAMES and abs((ts - t) - 600 * (FRAMES - 1 - k)) <= 120:
+        k = frames - 1 - int(round((ts - t) / 600))
+        if 0 <= k < frames and abs((ts - t) - 600 * (frames - 1 - k)) <= 120:
             for j, n in enumerate(BANDS):
                 b[k, j][dst] = z[n][rs, cs]
             f[k][dst] = z["fdc"][rs, cs]
             ok[k] = True
     return b, f, ok
+
+
+class After:
+    """Collects the images after each alert, one image at a time."""
+
+    def __init__(self):
+        self.wait, self.got = [], []        # waiting: (position, ts, row, col); got: [bands, fdc, ok] per alert
+
+    def add(self, ts, r, c):
+        self.wait.append((len(self.got), ts, r, c))
+        self.got.append([np.zeros((AFTER, len(BANDS), PATCH, PATCH), "uint16"),
+                         np.zeros((AFTER, PATCH, PATCH), "int16"), np.zeros(AFTER, bool)])
+
+    def image(self, t, z):
+        self.wait = [w for w in self.wait if t - w[1] <= 600 * AFTER + 120]
+        for i, ts, r, c in self.wait:
+            k = int(round((t - ts) / 600)) - 1
+            if 0 <= k < AFTER and abs((t - ts) - 600 * (k + 1)) <= 120:
+                b, f, ok = patch([(t, z)], t, r, c, 1)
+                self.got[i][0][k], self.got[i][1][k], self.got[i][2][k] = b[0], f[0], ok[0]
+
+    def arrays(self):
+        return {k: np.array([g[j] for g in self.got]) for j, k in enumerate(("bands", "fdc", "ok"))}
 
 
 def day(date, e13, w02, max_images=None):
@@ -91,7 +117,11 @@ def day(date, e13, w02, max_images=None):
         _setup(e13, w02)
         shape = F._c["keep"].shape
         start = (pd.Timestamp(date) + pd.Timedelta(hours=3)).to_pydatetime()
-        scans = F.scans_between(start - timedelta(seconds=WARM), start + timedelta(days=1))[:max_images]
+        end = start + timedelta(days=1)
+        scans = F.scans_between(start - timedelta(seconds=WARM), end + timedelta(minutes=10 * AFTER + 5))
+        n_day = min(sum(s < end for s in scans), max_images or 10**9)
+        scans, tail = scans[:n_day], scans[n_day:n_day + AFTER]     # tail: only seen as "after" images, never scored
+        after = After()
         info["available"] = sum(s >= start for s in scans)
         hist, buf, frames, clouds, done = {}, deque(maxlen=FRAMES), [], [], []
         prev = []                                         # (ts, widened alarm map) of the 2 images before
@@ -131,6 +161,7 @@ def day(date, e13, w02, max_images=None):
                     clouds.append(np.packbits(z["fdc"] >= features2.FDC_CLOUD_MIN))
                     done.append(s)
                     buf.append((pd.Timestamp(s).timestamp(), {k: z[k] for k in (*BANDS, "fdc")}))
+                    after.image(*buf[-1])
                     # detector: alarms, the rule, new alerts
                     ts = int(pd.Timestamp(s).timestamp())
                     a = g[g.W02 > THR]
@@ -167,16 +198,29 @@ def day(date, e13, w02, max_images=None):
                                            ("lat", lat[y, x]), ("lon", lon[y, x]), ("score", nm[y, x]),
                                            ("n_px", len(yy))):
                                 pats[key].append(v)
+                            after.add(ts, y, x)
                 except Exception as e:
                     info["skipped"].append([str(s), f"error {e!r}"])
                 for x in [x for x in hist if x < s - timedelta(minutes=25)]:
                     del hist[x]
+            for s in tail:
+                try:
+                    jobs = {k: th.submit(F._read, "ABI-L1b-RadF", s, k.upper()) for k in BANDS}
+                    jobs["fdc"] = th.submit(F._read, "ABI-L2-FDCF", s, None)
+                    got = {k: f.result() for k, f in jobs.items()}
+                    if all(v is not None for v in got.values()):
+                        after.image(pd.Timestamp(s).timestamp(), {**got, "fdc": got["fdc"][0]})
+                except Exception as e:
+                    info["tail_error"] = f"{s} {e!r}"
         df = pd.concat(frames, ignore_index=True)
         df.to_parquet(OUT / f"{date}.parquet", index=False)
         np.savez_compressed(OUT / f"{date}_cloud.npz", cloud=np.stack(clouds),
                             scan=np.array([np.datetime64(s) for s in done]), shape=np.array(shape))
         np.savez_compressed(OUT / f"{date}_patch.npz", **{k: np.array(v) for k, v in pats.items()})
-        info.update(done=sum(s >= start for s in done), rows=len(df), alerts=len(pats["ts"]), status="ok",
+        x = after.arrays()
+        np.savez_compressed(OUT / f"{date}_after.npz", **x)
+        info["after_present"] = round(float(x["ok"].mean()), 4) if len(x["ok"]) else None
+        info.update(done=sum(s >= start for s in done), images_with_errors=sum("error" in m for _, m in info["skipped"]), rows=len(df), alerts=len(pats["ts"]), status="ok",
                     in_arg=int(_w["arg"][np.array(pats["row"], int), np.array(pats["col"], int)].sum())
                     if pats["ts"] else 0)
     except Exception as e:
@@ -245,6 +289,8 @@ def main():
            "failed": [x for x in infos if x["status"] != "ok"], "images_available": avail, "images_done": done,
            "share_done": round(done / avail, 4) if avail else None,
            "days_below_95": [x["date"] for x in infos if x.get("available") and x.get("done", 0) / x["available"] < 0.95],
+           "images_with_errors": sum(x.get("images_with_errors") or 0 for x in infos),     # must be 0
+           "after_present": {x["date"]: x.get("after_present") for x in infos},
            "alerts": sum(x.get("alerts") or 0 for x in infos), "wall_s": round(wall, 1),
            "images_per_hour": round(done / wall * 3600, 1) if wall else None,
            "mb": round(sum(p.stat().st_size for p in OUT.glob("*")) / 1e6, 1),

@@ -56,6 +56,20 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 "next steps" section about the Stage 4 deep learning reviewer. False alarms (63 a day, about half of the alerts right) and the
 limits of the speed check stay in the text. The full numbers removed from the page are in `docs/modelo_v1.md` and in this log.
 
+## 2026-12-24 (later): the harvest also saves the 20 minutes after each alert
+
+**What.** The owner asked which option is better live when the reviewer says "no" and the spot stays hot. Looking again 10
+and 20 minutes later is better than staying silent for 24 hours, but it needs images the harvest didn't save. They were
+added now, before the queued runs start, because later all 25 runs would have to be repeated.
+
+**What it costs.** Six runs had started without them and will be repeated at the end of the queue: about 9 hours more.
+Nothing running on Kaggle was stopped.
+
+**Checks, on 3 images of 2024-02-21 (16 alerts).** ✅ The old files are identical to the Kaggle trial. ✅ 64 of 64 patches
+after the alert equal NOAA's images read separately.
+❌ then fixed: the first try failed silently, because an image with an error still counted as done. The report now
+counts those images (`images_with_errors`, must be 0). The finished run `train05` had none.
+
 ## 2026-12-24 (afternoon): Stage 4.3 written, the simple reviewer that deep learning must beat
 
 **What.** `pipeline/s4_3_baseline.py` trains a tree model on 76 numbers per alert (how long the spot was hot, growth,
@@ -71,8 +85,7 @@ removed (204 to 20 a day), so 120 days of data have to make a big difference.
 
 **Look at this.** `results/stage4/README.md`.
 
-**Your call.** What a "no" of the reviewer means if the spot stays hot (`research/14_stage4_plan.md` §9). Proposal: it
-holds for 24 hours within 5 km.
+**Your call.** What a "no" of the reviewer means if the spot stays hot (answered in the entry above).
 
 ## 2026-12-24 (midday): Stage 4.2 written and tried on two days, while the harvest runs
 

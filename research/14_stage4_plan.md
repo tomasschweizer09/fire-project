@@ -100,17 +100,19 @@ and the queue (`C:\fires-data\kaggle\queue_harvest.json`), with the right kernel
 **Next, in order.**
 1. Done: job files and queue.
 2. Done: `fires-harvest-train05` alone, 8 h 35 min, 864 of 864 images, 13,485 alerts, 1.5 GB. Six days per run fit.
-3. Launched 2026-12-24 (approved by the owner): the other 24, 5 at once, about 43 hours. If the queue stops, run
+3. Launched 2026-12-24 (approved by the owner): the other 24, 5 at once, plus 6 repeats (§9), about 52 hours. If the queue stops, run
    `uv run python -X utf8 pipeline/s3_queue.py C:/fires-data/kaggle/queue_harvest.json` again: it repeats no run.
    Log: `C:\fires-data\kaggle\queue_harvest.log`.
 4. Check the harvest when it is complete: at least 95% of images per day (2024-09-08 can't reach it, NOAA lacks files),
    and W02 equal on the development days.
+   Also: `images_with_errors` 0 in every report, and `fires-harvest2-train00`–`05` equal to the first versions.
 5. Step 4.2 (written, tried on 2 days): kernels `fires-examples-a` (`kaggle/jobs/examples_a.json`, train00–09) and
-   `fires-examples-b` (the rest), each with its `fires-harvest-<run>` kernels attached. Check: ≥ 10,000 real and
+   `fires-examples-b` (the rest), each with the harvest kernels of its runs attached: **`fires-harvest2-<run>` for train00–05** (never both
+   versions), `fires-harvest-<run>` for the others. Before that, make it keep the `_after` images too. Check: ≥ 10,000 real and
    ≥ 10,000 false training examples in total.
 6. Step 4.3 (written, tried on 2 days): kernel `fires-baseline` (`kaggle/jobs/baseline.json`) with both examples kernels
    attached. It is version 1 of 10.
-7. Write the scorecard with the reviewer inside; first the owner's decision in §9.
+7. Write the scorecard with the reviewer inside, with options A and B of §9.
 8. Step 4.4, deep learning. The phone number of the Kaggle account is verified (owner, 2026-12-24); the weekly GPU
    quota is checked at launch.
 
@@ -129,13 +131,19 @@ doesn't depend on this stage.
   with the same weight. Fixed settings; the number of trees comes from a 5-part cross-validation by groups of days.
   The threshold is chosen later, on the development days, with the scorecard.
 
-## 9. Open decision for the owner: what a "no" means
+## 9. What a "no" means, and looking again (owner, 2026-12-24)
 
-The reviewer looks at an alert once, when it appears. If it says "not a fire" and the spot stays hot, or lights up
-again hours later, what then? This must be fixed before measuring on the development days.
+The reviewer looks at an alert when it appears. If it says "not a fire" and the spot stays hot, what then?
 
-- **Proposal: the "no" holds for the whole event, and for new alerts within 5 km during 24 hours**, the same window the
-  scorecard uses for "new". Simple, and the harvest already has all it needs. The risk is missing a real fire that
-  starts there later the same day; the scorecard would show it as fewer fires found.
-- Alternative: look again 10 and 20 minutes later. Probably better at telling fires apart, but the harvest saved
-  patches only for the first moment, so it would need extra Kaggle runs. It could be one of the later versions.
+- **A. The "no" holds** for the event and for new alerts within 5 km during 24 hours. Simple, but live, a fire that
+  starts small and unclear would stay silent all day.
+- **B. Look again** 10 and 20 minutes later; after three "no" answers it holds as in A. Clear fires go out at once,
+  unclear ones up to 20 minutes later. Three chances to be wrong too, so each look may need a stricter threshold.
+
+The owner chose to collect the data for B now, while most runs had not started. Both can be compared on the development
+days with the same scorecard. Live, looking again costs almost nothing (a few patches per image, on GitHub, not on Kaggle).
+
+**What changed in the harvest:** a new file per day, `<date>_after.npz`, with the same places 10 and 20 minutes after each
+alert. The other files don't change. The six runs started before the change (train00–05) are run again as
+`fires-harvest2-train00` to `05`, at the end of the queue; their first versions serve as a check (patches and tables must
+be identical).

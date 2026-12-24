@@ -43,7 +43,7 @@ uv run python -X utf8 pipeline/s2_7_launch.py --name <kernel-name> --job kaggle/
 | `factory_test_a/b.json`, `factory_corr.json` | the 522 test and Corrientes passes, in batches (locked: needs the opening line in `results/model_v2/test_openings.md`) |
 | `factory_val_a/b.json` | the 393 validation passes, in batches |
 | `harvest_<run>.json` | Stage 4.1: every image of 6 days, the detector's new alerts and their patches (written by `pipeline/s4_1_days.py`; started in order by `pipeline/s3_queue.py`; about 8.5 hours each) |
-| `examples_a/b.json` | Stage 4.2: labelled examples; attach the `fires-harvest-<run>` kernels of their runs |
+| `examples_a/b.json` | Stage 4.2: labelled examples; attach the harvest kernels of their runs (`fires-harvest2-<run>` for train00–05, `fires-harvest-<run>` for the rest) |
 | `baseline.json` | Stage 4.3: the simple reviewer; attach `fires-examples-a` and `fires-examples-b` |
 | `score_v2.json` | attaches the five batches, recomputes the test result, the model card and the frozen threshold, and compares each number with the committed laptop results (checks F5, F6) |
 
