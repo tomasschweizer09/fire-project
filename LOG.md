@@ -50,6 +50,23 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-23 (late night): the owner's v1 journal, and a first look at the live model's speed
+
+**What.** The owner's story of v1 is published in the tab "Log 22/12/2026 (v1)" of the
+[wildfire page](https://tomasschweizer09.github.io/wildfire.html), in Spanish and English, with real satellite pictures,
+charts and tables. New script `pipeline/s5_3_live_speed.py`: does the live model warn before the VIIRS satellites pass?
+
+**Why.** Stage 5. Speed had never been measured for W02, and the live run now allows it.
+
+**First look** (images 22 Dec 13:50 to 23 Dec 22:00 UTC, VIIRS up to 18:45; no target was set in advance for the live run):
+- 107 new fires seen by VIIRS over Argentina. The model alerted on 40 of them, and for 28 of those the result was ready before
+  VIIRS passed: 70% of the ones it saw, 26% of all. E13 and V09 had about 70% (of the ones seen) in the Stage 3 tests.
+- When it was earlier, the median lead was about 2 h 30 min (147 min).
+- Alerts old enough to check: 32 of 89 confirmed (36%); 27 of 42 with 3 or more images, 5 of 47 with 1 or 2.
+
+**Careful.** It is little more than one day, so it can move a lot. Repeat after 1 or 2 weeks, running it at least every 7 days
+because NASA's quick files go no further back.
+
 ## 2026-12-23 (night): the About tab of the website
 
 **What.** The owner's own text is now in the About tab of the wildfire page, in Spanish and English, with four drawings
