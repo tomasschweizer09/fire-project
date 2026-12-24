@@ -103,7 +103,10 @@ and the queue (`C:\fires-data\kaggle\queue_harvest.json`), with the right kernel
 3. Launched 2026-12-24 (approved by the owner): the other 24, 5 at once, about 43 hours. If the queue stops, run
    `uv run python -X utf8 pipeline/s3_queue.py C:/fires-data/kaggle/queue_harvest.json` again: it repeats no run.
    Log: `C:\fires-data\kaggle\queue_harvest.log`.
-4. Check: at least 95% of images per day, and W02 equal on the development days. Then step 4.2.
+4. Step 4.2 is written and tried on 2 days of `train05` (`pipeline/s4_2_examples.py`). When the harvest is complete, run
+   `kaggle/jobs/examples_a.json` (train00–09) and `examples_b.json` (the rest), each with its `fires-harvest-<run>`
+   kernels attached. Patches are cut to 32 × 32 there; the harvest keeps 48 × 48 if a version needs more.
+5. Before that, check the harvest: at least 95% of images per day, and W02 equal on the development days. Then step 4.2.
 
 Limits that still hold: 10 reviewer versions at most, all choices on the development days, the locked days stay closed
 until opening 3, and no new loops beyond this plan without the owner. The live page (`docs/live.md`) runs by itself and

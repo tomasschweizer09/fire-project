@@ -1,0 +1,19 @@
+{
+ "script": "pipeline/s4_2_examples.py",
+ "data_mode": "factory",
+ "keep": [
+  "examples"
+ ],
+ "link_dirs": [
+  "harvest"
+ ],
+ "args": [
+  "--runs",
+  "train10,train11,train12,train13,train14,train15,train16,train17,train18,train19,dev00,dev01,dev02,dev03,dev04",
+  "--workers",
+  "4",
+  "--report",
+  "{out}/examples_report.json"
+ ],
+ "note": "Stage 4.2: labelled examples; attach the kernels fires-harvest-<run> of these runs"
+}

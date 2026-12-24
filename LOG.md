@@ -56,6 +56,28 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 "next steps" section about the Stage 4 deep learning reviewer. False alarms (63 a day, about half of the alerts right) and the
 limits of the speed check stay in the text. The full numbers removed from the page are in `docs/modelo_v1.md` and in this log.
 
+## 2026-12-24 (midday): Stage 4.2 written and tried on two days, while the harvest runs
+
+**What.** `pipeline/s4_2_examples.py` turns the harvest into labelled examples: one per new alert, marked real, false or
+doubtful with the scorecard's own rules. Tried on the laptop with 2 of the 6 days of `train05`.
+
+| Day | New alerts | Real | False | Doubtful |
+|---|---|---|---|---|
+| 2020-08-12 | 1,446 | 599 | 681 | 166 |
+| 2020-09-06 | 1,576 | 506 | 980 | 90 |
+
+**Checks.** ✅ Every alert found its image patch. ✅ The patch's centre equals the table's temperature exactly (all
+1,280 patches of 12 Aug). ✅ Labels of 300 alerts recomputed another way: no false or doubtful alert has a fire point
+within 5 km. ✅ Chance check: moved to random places, only 1.4% and 1.2% would look "real".
+The target (≥ 10,000 real and ≥ 10,000 false) can only be checked with all the days; these two are peak season.
+
+**A gap found and closed.** The harvest has cloud masks of its own day only, but afternoon alerts are checked by the
+satellite pass of 01:30 the next day. Without that mask no afternoon alert could be called "false" by that pass. The
+program now reads those few masks from NOAA (7 to 10 images per day).
+
+**To keep in mind.** About 1 in 10 "false" alerts (80 of 681, 80 of 980) had a fire point in the 12 hours *before*: they may
+be fires that were ending. They stay "false", as in the scorecard, and are marked in the table.
+
 ## 2026-12-24: Stage 4.1, the first full harvest run passed; the other 24 launched
 
 **What.** `fires-harvest-train05` (6 days of Aug–Oct 2020) finished. The owner approved launching the other 24 runs, 5 at
