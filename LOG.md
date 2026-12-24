@@ -50,6 +50,12 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-24 (later): the v1 log on the website, shorter
+
+**What.** At the owner's request, the tab "Log 22/12/2026 (v1)" has wider text on the left, fewer tables and charts, and a
+"next steps" section about the Stage 4 deep learning reviewer. False alarms (63 a day, about half of the alerts right) and the
+limits of the speed check stay in the text. The full numbers removed from the page are in `docs/modelo_v1.md` and in this log.
+
 ## 2026-12-24: Stage 4.1, the first full harvest run passed; the other 24 launched
 
 **What.** `fires-harvest-train05` (6 days of Aug–Oct 2020) finished. The owner approved launching the other 24 runs, 5 at
