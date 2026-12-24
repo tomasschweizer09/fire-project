@@ -99,12 +99,10 @@ and the queue (`C:\fires-data\kaggle\queue_harvest.json`), with the right kernel
 
 **Next, in order.**
 1. Done: job files and queue.
-2. Launched alone, to measure the time: `fires-harvest-train05` (Aug–Oct 2020, peak fire season, so it should be one of
-   the slowest). The Stage 3 all-day factory did 110–117 images an hour; this run has about 900, so about 8 hours plus
-   the W02 step is expected. **Rule:** if it takes more than 10 hours, use fewer days per run (Kaggle stops at 12).
-3. Launch the rest with `pipeline/s3_queue.py` (at most 5 at once). Every run needs these kernels attached
-   (`kernels` in the queue file): `fires-normal-0`, `fires-normal-1`; runs with development days also
-   `fires-score-v3-r3-0` to `fires-score-v3-r3-3` for the W02 check.
+2. Done: `fires-harvest-train05` alone, 8 h 35 min, 864 of 864 images, 13,485 alerts, 1.5 GB. Six days per run fit.
+3. Launched 2026-12-24 (approved by the owner): the other 24, 5 at once, about 43 hours. If the queue stops, run
+   `uv run python -X utf8 pipeline/s3_queue.py C:/fires-data/kaggle/queue_harvest.json` again: it repeats no run.
+   Log: `C:\fires-data\kaggle\queue_harvest.log`.
 4. Check: at least 95% of images per day, and W02 equal on the development days. Then step 4.2.
 
 Limits that still hold: 10 reviewer versions at most, all choices on the development days, the locked days stay closed

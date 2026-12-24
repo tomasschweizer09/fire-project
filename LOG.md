@@ -25,7 +25,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
 | 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | ✅ closed: W02 (raw 2.0, 2 of 3): detection ✅, false alarms ❌ 63 a day (E13 147, target 10), sees all hours; next: deep learning reviewer |
-| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 plan approved 2026-12-22; 4.1 harvest trial passed, first full run launched to measure its time |
+| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 plan approved 2026-12-22; 4.1 harvest trial passed, first full run ✅ (8 h 35 min, 864/864 images), other 24 launched 2026-12-24 |
 | 5 | The model live, on a web page | 9 trial images without errors, ready within 20 min, alerts checked against NASA fire points | 🟡 trial running since 2026-12-22 (`docs/live.md`) |
 
 ## Words you will see
@@ -49,6 +49,18 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
 
 ---
+
+## 2026-12-24: Stage 4.1, the first full harvest run passed; the other 24 launched
+
+**What.** `fires-harvest-train05` (6 days of Aug–Oct 2020) finished. The owner approved launching the other 24 runs, 5 at
+a time (`pipeline/s3_queue.py`, about 43 hours; the laptop has to stay on to start each one).
+
+| Check, set in advance | Result | Target |
+|---|---|---|
+| ✅ Time | 8 h 35 min | < 10 h (Kaggle stops at 12) |
+| ✅ Images | 864 of 864, all 6 days complete | ≥ 95% per day |
+
+It gave 13,485 alerts with patches, in 1.5 GB. How many are real fires is decided in step 4.2.
 
 ## 2026-12-23 (late night): the owner's v1 journal, and a first look at the live model's speed
 
