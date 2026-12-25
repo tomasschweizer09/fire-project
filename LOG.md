@@ -81,7 +81,9 @@ Argentina alone looks the same (AUC 0.676 for W02, 0.817 for R01).
   until the scorecard runs on the development days.
 - Waiting 10 or 20 minutes helps only when the reviewer is very strict.
 
-**Your call.** Should R02 (deep learning) start by itself when the examples are ready, or wait until you see R01's result?
+**Decided by the owner (2026-12-25, 17:30).** R02 (deep learning, version 2 of 10) and its scorecard start by themselves when
+the examples are ready: the queue now has 37 entries. And no requests to Kaggle until it calms down: the queue was refused
+again at 13:52, 14:52, 15:52 and 16:52, so it is paused and tries again on 26 December at 09:30.
 
 ---
 

@@ -115,8 +115,9 @@ and the queue (`C:\fires-data\kaggle\queue_harvest.json`), with the right kernel
 7. Written 2026-12-25: scorecard with the reviewer inside, `pipeline/s4_scorecard.py`, options A and B of §9. Kernel
    `fires-scorecard-r01`. **Steps 5 to 7 are in the same queue as the harvest and start by themselves** (copy of the queue:
    `kaggle/queue_stage4.json`).
-8. Step 4.4, deep learning: R02 is written (`pipeline/s4_4_train.py`), not started. Queue for it and its scorecard:
-   `kaggle/queue_stage4_r02.json`. The phone number of the Kaggle account is verified (owner, 2026-12-24); the weekly GPU
+8. Step 4.4, deep learning: R02 (`pipeline/s4_4_train.py`) and its scorecard are in the queue too and start when the examples
+   are ready (owner, 2026-12-25).
+   The phone number of the Kaggle account is verified (owner, 2026-12-24); the weekly GPU
    quota is checked at launch.
 
 Results and checks so far: `results/stage4/README.md`.
