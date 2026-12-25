@@ -50,6 +50,41 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-25 (afternoon): early reading of the simple reviewer, 36 of 120 training days
+
+**What.** While Kaggle still refuses new runs (last try 13:22), the laptop made the examples of the harvest runs train06 to
+train11 and cross-validated R01 with its real settings (`s4_3_baseline.py --partial`).
+
+**Why.** To test the programs at real scale and get a first hint. It is **not** R01's result, it uses training days only,
+and **no setting changes because of it**.
+
+**Examples.** 38,936 alerts: 10,967 real, 25,755 false, 2,214 doubtful (left out of training). All 36 days complete, no
+failures.
+
+| Whole region, scored on days the model did not train on | W02's score alone | R01, first look | R01, 10 min | R01, 20 min |
+|---|---|---|---|---|
+| AUC (0.5 = guessing, 1 = perfect) | 0.693 | 0.822 | 0.837 | 0.843 |
+| False alerts removed, keeping 95% of the real ones | 15% | 41% | 41% | 40% |
+| False alerts removed, keeping 90% of the real ones | 27% | 55% | 57% | 55% |
+| Real alerts kept, removing 90% of the false ones | 25% | 47% | 53% | 56% |
+
+Argentina alone looks the same (AUC 0.676 for W02, 0.817 for R01).
+
+**Checks**
+- ✅ At least 10,000 real and 10,000 false examples: already met with 36 days.
+- No target was set for this reading, so R01 against W02 has no pass or fail.
+
+**What it hints.**
+- Reviewing works: R01 separates real from false clearly better than the detector's own score.
+- It is probably not enough alone. Going from about 204 false or doubtful a day to 20 means removing about 90%, and there
+  R01 loses about half of the real **alerts**. A fire usually gives several alerts, so the loss in **fires** is not known
+  until the scorecard runs on the development days.
+- Waiting 10 or 20 minutes helps only when the reviewer is very strict.
+
+**Your call.** Should R02 (deep learning) start by itself when the examples are ready, or wait until you see R01's result?
+
+---
+
 ## 2026-12-25 (midday): everything after the harvest is written and tried
 
 **What.** While Kaggle refuses new runs (still at 12:18), the rest of Stage 4 was prepared on the laptop:

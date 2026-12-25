@@ -132,11 +132,12 @@ def main():
     ap.add_argument("--examples", default=str(DATA / "stage2" / "examples"))
     ap.add_argument("--out", default=str(RESULTS / "stage4" / "baseline"))
     ap.add_argument("--trial", action="store_true")
+    ap.add_argument("--partial", action="store_true", help="real settings on the days there are: an early reading, not R01")
     a = ap.parse_args()
     folder, out = Path(a.examples), Path(a.out)
     D = pd.read_csv(RESULTS / "stage4" / "harvest_days.csv")
     here = D.date.map(lambda d: (folder / f"{d}.json").exists())
-    if not a.trial and not here.all():
+    if not (a.trial or a.partial) and not here.all():
         sys.exit(f"days without examples: {list(D.date[~here])}")
     D = D[here]
     T = load(folder, D[D.set == "train"].date)
@@ -158,7 +159,7 @@ def main():
     ident = ["date", "event", "start", "row", "col", "row0", "col0", "label", "arg", "W02", "score", "score_10", "score_20"]
     T[ident].to_parquet(out / "R01_train_oof.parquet", index=False)
     gain = pd.Series(model.feature_importance("gain"), feats).sort_values(ascending=False)
-    rep = {"version": "R01", "trial": a.trial, "train_days": int(T.date.nunique()), "alerts": len(T),
+    rep = {"version": "R01", "trial": a.trial, "partial": a.partial, "train_days": int(T.date.nunique()), "alerts": len(T),
            "real": int(y.sum()), "trees": trees, "params": PARAMS, "inputs": feats,
            "trees_later": trees2, "sha256": hashlib.sha256(mf.read_bytes()).hexdigest(),
            "sha256_later": hashlib.sha256((out / "R01_later.lgb.txt").read_bytes()).hexdigest(), "cross_validation": compare(T, "score"),
