@@ -50,6 +50,17 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-25: the harvest queue got stuck overnight, fixed
+
+**What happened.** 12 of 31 runs are complete (`train00` to `train11`), but Kaggle refused to start new ones: "too many
+requests" (error 429). ❌ The last start was at 23:52 on 24 December, and by 08:53 on the 25th nothing was running. The
+likely cause is our queue: with the slots full, it still asked Kaggle to start all the waiting runs, every 5 minutes.
+No run failed and no data was lost, only time.
+
+**The fix** (`pipeline/s3_queue.py`). It asks only when one of our 5 slots is free, and after a refusal it waits 30
+minutes, then 60. ✅ Tried against a pretend Kaggle: never more than 5 at once, no run started twice, recovers after
+refusals. Restarted at 09:18, first try about 09:48. Whether Kaggle accepts by then is not known yet.
+
 ## 2026-12-24 (later): the v1 log on the website, shorter
 
 **What.** At the owner's request, the tab "Log 22/12/2026 (v1)" has wider text on the left, fewer tables and charts, and a
