@@ -1,7 +1,8 @@
 """Run a list of Kaggle jobs from the laptop, respecting Kaggle's limit of 5 runs at once.
 
 Queue file (JSON list): {"name": kernel, "job": "kaggle/jobs/x.json", "after": [kernels that must finish first],
-"kernels": [kernels whose outputs are attached]}. A job starts when everything in `after` is complete and a slot is free.
+"kernels": [kernels whose outputs are attached]}. "gpu": true asks for a GPU.
+A job starts when everything in `after` is complete and a slot is free.
 Stops with an error if a run fails. Safe to start again: runs already pushed (state file) are not pushed twice.
 
 Only asks Kaggle to start a run when one of our 5 slots is free, one failed try per pass, then waits (30 min, then 60)
@@ -46,7 +47,7 @@ def main():
             if q["name"] in pushed or not set(q.get("after", [])) <= done:
                 continue
             r = subprocess.run([sys.executable, "-X", "utf8", str(ROOT / "pipeline" / "s2_7_launch.py"), "--name", q["name"],
-                                "--job", q["job"], "--kernels", ",".join(q.get("kernels", []))],
+                                "--job", q["job"], "--kernels", ",".join(q.get("kernels", [])), *(["--gpu"] if q.get("gpu") else [])],
                                cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
             text = r.stdout + r.stderr
             if "successfully pushed" in text:

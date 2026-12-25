@@ -1,0 +1,21 @@
+{
+ "script": "pipeline/s4_scorecard.py",
+ "data_mode": "factory",
+ "keep": [],
+ "link_allday": true,
+ "link_dirs": [
+  "dev_v3c",
+  "baseline"
+ ],
+ "args": [
+  "--scores",
+  "baseline/R01_dev.parquet",
+  "--name",
+  "R01",
+  "--out",
+  "{out}/scorecard",
+  "--workers",
+  "4"
+ ],
+ "note": "Stage 4: scorecard of detector + R01 on the development days; attach fires-score-v3-r3-0..3, fires-allday-dev-0..4 and the kernel that made the scores"
+}

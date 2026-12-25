@@ -17,6 +17,10 @@ Out in stage2/examples/:
                    position in the .npz (-1 = no patch kept)
   <date>_x.npz     bands (N, 7, 4, P, P) uint16, fdc (N, 7, P, P) int16, ok (N, 7), P = --patch, cut from the centre.
                    Doubtful events of training days have no patch (they are not used to train).
+                   Also after_bands (N, 2, 4, P, P), after_fdc (N, 2, P, P), after_ok (N, 2): the same place 10 and 20
+                   minutes AFTER the alert. Only for a second or third look (plan, section 9): never for the first.
+  <date>_looks.parquet   the detector's inputs for those later looks: patch, look (1 = 10 min, 2 = 20 min) and the
+                   strongest candidate pixel within 3 x 3 of the alert in that image; no row = no candidate there
   <date>.json      counts; written last = finished
 
 Run:  python -X utf8 pipeline/s4_2_examples.py --dates 2020-08-12 | --runs train05 | --all
@@ -131,6 +135,23 @@ def label(a, E, polar, P, cloud, rng, area):
                     later_no_image=unknown, later_luck=luck), n_far
 
 
+def later_inputs(df, E):
+    """The detector's inputs 10 and 20 minutes after each alert with a patch (strongest candidate within 3 x 3)."""
+    E = E[E.patch >= 0]
+    keys = pd.concat([E[["patch", "start"]].assign(look=k, r=E.row + i, c=E.col + j)
+                      for k in (1, 2) for i in (-1, 0, 1) for j in (-1, 0, 1)], ignore_index=True)
+    scans = np.sort(df.start.unique())
+    want = keys.start.values + 600 * keys.look.values
+    i = np.searchsorted(scans, want).clip(1, len(scans) - 1)
+    near = np.where(want - scans[i - 1] <= scans[i] - want, scans[i - 1], scans[i])
+    keys = keys.assign(near=near)[np.abs(near - want) <= 120]
+    X = df.astype({"row": "int64", "col": "int64"}).rename(columns={"start": "near", "row": "r", "col": "c"})
+    L = keys.drop(columns="start").merge(X, on=["near", "r", "c"])
+    L = L.sort_values("W02", ascending=False, kind="stable").drop_duplicates(["patch", "look"])
+    return L.assign(hour=(L.near // 3600 - 3) % 24).drop(columns=["r", "c"]).rename(columns={"near": "ts"}) \
+        .sort_values(["patch", "look"]).reset_index(drop=True)
+
+
 def day(date, which, folder, size):
     t0 = time.time()
     info = {"date": date, "set": which}
@@ -138,7 +159,12 @@ def day(date, which, folder, size):
         F._setup([])
         folder, shape = Path(folder), F._c["keep"].shape
         start = int((pd.Timestamp(date) + pd.Timedelta(hours=3)).timestamp())
-        df = pd.read_parquet(folder / f"{date}.parquet", filters=[("W02", ">", THR)])
+        log = json.loads((folder / f"{date}.json").read_text(encoding="utf-8"))
+        if log.get("images_with_errors") != 0:
+            raise ValueError(f"harvest with image errors, or made before 2026-12-24: {log.get('images_with_errors')}")
+        info["share_images"] = round(log["done"] / log["available"], 4)
+        every = pd.read_parquet(folder / f"{date}.parquet")
+        df = every[every.W02 > THR].reset_index(drop=True)
         a = alerts.alert_pixels(df, "W02", THR, shape, RULE)
         a, E = alerts.events(a, shape)
         E = E[E.new & (E.start >= start) & (E.start < start + H24)].reset_index(drop=True)
@@ -180,8 +206,19 @@ def day(date, which, folder, size):
             m = (v.shape[-1] - size) // 2
             x[k] = v[src][..., m:m + size, m:m + size]
             del v
+        with np.load(folder / f"{date}_after.npz") as za:
+            if len(za["ok"]) != len(z["ts"]):
+                raise ValueError("_after.npz and _patch.npz have different lengths")
+            for k in ("bands", "fdc"):
+                x["after_" + k] = za[k][src][..., m:m + size, m:m + size]
+            x["after_ok"] = za["ok"][src]
+        every["start"] = every.scan.values.astype("datetime64[s]").astype("int64")
+        L = later_inputs(every.drop(columns=["scan", "lat", "lon"]), E)
+        info["later_looks"] = {"with_image": round(float(x["after_ok"].mean()), 4) if len(src) else None,
+                               "with_candidate": round(len(L) / max(2 * len(src), 1), 4)}
         OUT.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(OUT / f"{date}_x.npz", **x, ok=z["ok"][src])
+        L.to_parquet(OUT / f"{date}_looks.parquet", index=False)
         E.drop(columns="src").to_parquet(OUT / f"{date}.parquet", index=False)
         n = E.label.value_counts()
         n_arg = E[E.arg].label.value_counts()
@@ -233,6 +270,7 @@ def main():
         rep[s] = {k: sum(x[k] for x in g) for k in ("events", "real", "false", "doubtful", "false_seen_before",
                                                     "events_without_patch", "patches_without_event", "mb")}
         rep[s]["arg"] = {k: sum(x["arg"][k] for x in g) for k in ("real", "false", "doubtful")}
+    rep["days_below_95"] = [x["date"] for x in ok if x["share_images"] < 0.95]
     rep["check_10000_each"] = rep["train"]["real"] >= 10000 and rep["train"]["false"] >= 10000
     rep["detail"] = infos
     Path(a.report).parent.mkdir(parents=True, exist_ok=True)

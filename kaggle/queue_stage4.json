@@ -1,0 +1,367 @@
+[
+ {
+  "name": "fires-harvest-train00",
+  "job": "kaggle/jobs/harvest_train00.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train01",
+  "job": "kaggle/jobs/harvest_train01.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train02",
+  "job": "kaggle/jobs/harvest_train02.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train03",
+  "job": "kaggle/jobs/harvest_train03.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train04",
+  "job": "kaggle/jobs/harvest_train04.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train05",
+  "job": "kaggle/jobs/harvest_train05.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train06",
+  "job": "kaggle/jobs/harvest_train06.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train07",
+  "job": "kaggle/jobs/harvest_train07.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train08",
+  "job": "kaggle/jobs/harvest_train08.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train09",
+  "job": "kaggle/jobs/harvest_train09.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train10",
+  "job": "kaggle/jobs/harvest_train10.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train11",
+  "job": "kaggle/jobs/harvest_train11.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train12",
+  "job": "kaggle/jobs/harvest_train12.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train13",
+  "job": "kaggle/jobs/harvest_train13.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train14",
+  "job": "kaggle/jobs/harvest_train14.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train15",
+  "job": "kaggle/jobs/harvest_train15.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train16",
+  "job": "kaggle/jobs/harvest_train16.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train17",
+  "job": "kaggle/jobs/harvest_train17.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train18",
+  "job": "kaggle/jobs/harvest_train18.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-train19",
+  "job": "kaggle/jobs/harvest_train19.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest-dev00",
+  "job": "kaggle/jobs/harvest_dev00.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1",
+   "fires-score-v3-r3-0",
+   "fires-score-v3-r3-1",
+   "fires-score-v3-r3-2",
+   "fires-score-v3-r3-3"
+  ]
+ },
+ {
+  "name": "fires-harvest-dev01",
+  "job": "kaggle/jobs/harvest_dev01.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1",
+   "fires-score-v3-r3-0",
+   "fires-score-v3-r3-1",
+   "fires-score-v3-r3-2",
+   "fires-score-v3-r3-3"
+  ]
+ },
+ {
+  "name": "fires-harvest-dev02",
+  "job": "kaggle/jobs/harvest_dev02.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1",
+   "fires-score-v3-r3-0",
+   "fires-score-v3-r3-1",
+   "fires-score-v3-r3-2",
+   "fires-score-v3-r3-3"
+  ]
+ },
+ {
+  "name": "fires-harvest-dev03",
+  "job": "kaggle/jobs/harvest_dev03.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1",
+   "fires-score-v3-r3-0",
+   "fires-score-v3-r3-1",
+   "fires-score-v3-r3-2",
+   "fires-score-v3-r3-3"
+  ]
+ },
+ {
+  "name": "fires-harvest-dev04",
+  "job": "kaggle/jobs/harvest_dev04.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1",
+   "fires-score-v3-r3-0",
+   "fires-score-v3-r3-1",
+   "fires-score-v3-r3-2",
+   "fires-score-v3-r3-3"
+  ]
+ },
+ {
+  "name": "fires-harvest2-train00",
+  "job": "kaggle/jobs/harvest_train00.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest2-train01",
+  "job": "kaggle/jobs/harvest_train01.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest2-train02",
+  "job": "kaggle/jobs/harvest_train02.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest2-train03",
+  "job": "kaggle/jobs/harvest_train03.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest2-train04",
+  "job": "kaggle/jobs/harvest_train04.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-harvest2-train05",
+  "job": "kaggle/jobs/harvest_train05.json",
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-examples-a",
+  "job": "kaggle/jobs/examples_a.json",
+  "after": [
+   "fires-harvest2-train00",
+   "fires-harvest2-train01",
+   "fires-harvest2-train02",
+   "fires-harvest2-train03",
+   "fires-harvest2-train04",
+   "fires-harvest2-train05",
+   "fires-harvest-train06",
+   "fires-harvest-train07",
+   "fires-harvest-train08",
+   "fires-harvest-train09"
+  ],
+  "kernels": [
+   "fires-harvest2-train00",
+   "fires-harvest2-train01",
+   "fires-harvest2-train02",
+   "fires-harvest2-train03",
+   "fires-harvest2-train04",
+   "fires-harvest2-train05",
+   "fires-harvest-train06",
+   "fires-harvest-train07",
+   "fires-harvest-train08",
+   "fires-harvest-train09"
+  ]
+ },
+ {
+  "name": "fires-examples-b",
+  "job": "kaggle/jobs/examples_b.json",
+  "after": [
+   "fires-harvest-train10",
+   "fires-harvest-train11",
+   "fires-harvest-train12",
+   "fires-harvest-train13",
+   "fires-harvest-train14",
+   "fires-harvest-train15",
+   "fires-harvest-train16",
+   "fires-harvest-train17",
+   "fires-harvest-train18",
+   "fires-harvest-train19",
+   "fires-harvest-dev00",
+   "fires-harvest-dev01",
+   "fires-harvest-dev02",
+   "fires-harvest-dev03",
+   "fires-harvest-dev04"
+  ],
+  "kernels": [
+   "fires-harvest-train10",
+   "fires-harvest-train11",
+   "fires-harvest-train12",
+   "fires-harvest-train13",
+   "fires-harvest-train14",
+   "fires-harvest-train15",
+   "fires-harvest-train16",
+   "fires-harvest-train17",
+   "fires-harvest-train18",
+   "fires-harvest-train19",
+   "fires-harvest-dev00",
+   "fires-harvest-dev01",
+   "fires-harvest-dev02",
+   "fires-harvest-dev03",
+   "fires-harvest-dev04"
+  ]
+ },
+ {
+  "name": "fires-baseline",
+  "job": "kaggle/jobs/baseline.json",
+  "after": [
+   "fires-examples-a",
+   "fires-examples-b"
+  ],
+  "kernels": [
+   "fires-examples-a",
+   "fires-examples-b"
+  ]
+ },
+ {
+  "name": "fires-scorecard-r01",
+  "job": "kaggle/jobs/scorecard_r01.json",
+  "after": [
+   "fires-baseline"
+  ],
+  "kernels": [
+   "fires-score-v3-r3-0",
+   "fires-score-v3-r3-1",
+   "fires-score-v3-r3-2",
+   "fires-score-v3-r3-3",
+   "fires-allday-dev-0",
+   "fires-allday-dev-1",
+   "fires-allday-dev-2",
+   "fires-allday-dev-3",
+   "fires-allday-dev-4",
+   "fires-baseline"
+  ]
+ }
+]

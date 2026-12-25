@@ -1,0 +1,13 @@
+{
+ "script": "pipeline/s4_4_train.py",
+ "data_mode": "factory",
+ "keep": [],
+ "link_dirs": [
+  "examples"
+ ],
+ "args": [
+  "--out",
+  "{out}/deep"
+ ],
+ "note": "Stage 4.4: first deep learning reviewer R02 (version 2 of 10); GPU; attach fires-examples-a and fires-examples-b"
+}

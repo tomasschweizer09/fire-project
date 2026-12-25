@@ -50,6 +50,26 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-25 (midday): everything after the harvest is written and tried
+
+**What.** While Kaggle refuses new runs (still at 12:18), the rest of Stage 4 was prepared on the laptop:
+- **4.2** now also keeps the images 10 and 20 minutes after each alert, and refuses a harvest with image errors.
+- **4.3** the simple reviewer R01 has a second model for those later looks. The first look is unchanged.
+- **Scorecard with the reviewer inside** (`pipeline/s4_scorecard.py`): options A and B, same rules as Stage 3.
+- **4.4** the first deep learning reviewer, R02 (`pipeline/s4_4_train.py`).
+- 4.2, 4.3 and R01's scorecard are now in the queue behind the harvest. R02 waits for the owner (`kaggle/queue_stage4_r02.json`).
+
+**Checks.** ✅ Reports of the 12 finished runs: 10,302 of 10,336 images, no failed day, 101,724 alerts. Image errors are 0 in
+the 6 runs that count them. One day is under 95% (2020-06-18, NOAA lacks images).
+✅ 1,441 of 1,441 later looks of 2020-12-15 match the saved images. ✅ R02's first look doesn't change if the later
+images are altered. ✅ Scorecard on 3 development days with a stand-in detector: a reviewer that always says yes finds
+exactly the detector's fires (37.7%); a perfect one leaves 0 false alerts.
+❌ then fixed: spots already burning when a block starts were silenced, which hid some fires found (34.6% instead of 37.7%).
+
+**Not tried yet:** R02 on a GPU, and the scorecard on all 30 days with W02. The two-day trials only show the programs run.
+
+**For the owner.** Start R02 as soon as the examples are ready, or look at R01's result first (the plan's order).
+
 ## 2026-12-25: the harvest queue got stuck overnight, fixed
 
 **What happened.** 12 of 31 runs are complete (`train00` to `train11`), but Kaggle refused to start new ones: "too many

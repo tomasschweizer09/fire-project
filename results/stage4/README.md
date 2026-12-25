@@ -1,6 +1,7 @@
 # Stage 4: a reviewer for the tree model's alerts
 
-*State on 2026-12-24: the harvest is running on Kaggle; steps 4.2 and 4.3 are written and tried on two days. There is no
+*State on 2026-12-25: the harvest is under way on Kaggle; all the steps up to the first deep
+learning reviewer are written and tried on two or three days. There is no
 reviewer yet and no result to quote.* Plan and targets: [`research/14_stage4_plan.md`](../../research/14_stage4_plan.md).
 
 The tree model (W02), set to be sensitive, marks every suspicious spot. The reviewer looks at each new alert and says
@@ -14,7 +15,8 @@ The tree model (W02), set to be sensitive, marks every suspicious spot. The revi
 | 4.1 harvest | `pipeline/s4_1_harvest.py` | NOAA images | alerts with 48 × 48 pixel patches of the last hour | 1 of 25 runs done, 24 in the queue, 6 to repeat |
 | 4.2 examples | `pipeline/s4_2_examples.py` | harvest, VIIRS / MODIS points | one labelled example per new alert, 32 × 32 patches | tried on 2 days |
 | 4.3 simple reviewer | `pipeline/s4_3_baseline.py`, `src/fires/patch_features.py` | examples | model R01, a score per alert | tried on 2 days |
-| 4.4 deep learning | not written | | | |
+| scorecard | `pipeline/s4_scorecard.py` | scores per alert, development days | false or doubtful a day, fires found, options A and B | tried with pretend scores on 3 days |
+| 4.4 deep learning | `pipeline/s4_4_train.py` | examples | R02, a small convolutional network | tried on 2 days without GPU |
 
 **Days.** 120 training days in 2019–2023 and the 30 development days. Eleven days first drawn from before 3 April 2019
 were replaced: the satellite took an image every 15 minutes then, not every 10.
@@ -71,6 +73,15 @@ version 1 of 10. The deep learning model must beat it.
 of the false ones, against 14% for W02's score, so it did **not** clearly beat it. It says nothing about the result with
 120 days.
 
-**Not done yet:** the scorecard with the reviewer inside (false or doubtful alerts a day, fires found by size, hours,
-speed). It needs the development days of the harvest. It will compare
-one look per alert with looking again 10 and 20 minutes later (`research/14_stage4_plan.md` §9).
+**Later looks (2026-12-25).** A second model with the same settings scores each alert again 10 and 20 minutes later.
+
+## Scorecard with the reviewer inside
+
+`pipeline/s4_scorecard.py` lets out only the alerts the reviewer accepts, then measures them exactly as in Stage 3. It
+compares one look per alert (A) with looking again 10 and 20 minutes later (B), over 13 fixed thresholds. The rules are in
+the program's header. It needs the development days of the harvest, so there is no result yet.
+
+## 4.4 The first deep learning reviewer (R02)
+
+A convolutional network on the 32 x 32 patches of the last hour plus a few numbers of the detector. Settings fixed in
+advance, 12 passes over the data. It counts as version 2 of 10. Not trained on the real data yet.

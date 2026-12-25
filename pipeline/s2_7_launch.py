@@ -52,7 +52,9 @@ def main():
                 "dataset_sources": DATASETS, "competition_sources": [],
                 "kernel_sources": [f"{USER}/{k}" for k in a.kernels.split(",") if k]}
         (kdir / "kernel-metadata.json").write_text(json.dumps(meta, indent=1), encoding="utf-8")
-        subprocess.run([KAGGLE, "kernels", "push", "-p", "."], cwd=kdir, check=True)
+        # the old default GPU (P100) is retired: ask for the T4
+        subprocess.run([KAGGLE, "kernels", "push", "-p", ".", *(["--accelerator", "NvidiaTeslaT4"] if a.gpu else [])],
+                       cwd=kdir, check=True)
     if a.wait:
         time.sleep(60)
         while True:

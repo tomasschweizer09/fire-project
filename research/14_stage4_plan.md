@@ -108,12 +108,15 @@ and the queue (`C:\fires-data\kaggle\queue_harvest.json`), with the right kernel
    Also: `images_with_errors` 0 in every report, and `fires-harvest2-train00`–`05` equal to the first versions.
 5. Step 4.2 (written, tried on 2 days): kernels `fires-examples-a` (`kaggle/jobs/examples_a.json`, train00–09) and
    `fires-examples-b` (the rest), each with the harvest kernels of its runs attached: **`fires-harvest2-<run>` for train00–05** (never both
-   versions), `fires-harvest-<run>` for the others. Before that, make it keep the `_after` images too. Check: ≥ 10,000 real and
+   versions), `fires-harvest-<run>` for the others. It keeps the `_after` images since 2026-12-25. Check: ≥ 10,000 real and
    ≥ 10,000 false training examples in total.
 6. Step 4.3 (written, tried on 2 days): kernel `fires-baseline` (`kaggle/jobs/baseline.json`) with both examples kernels
    attached. It is version 1 of 10.
-7. Write the scorecard with the reviewer inside, with options A and B of §9.
-8. Step 4.4, deep learning. The phone number of the Kaggle account is verified (owner, 2026-12-24); the weekly GPU
+7. Written 2026-12-25: scorecard with the reviewer inside, `pipeline/s4_scorecard.py`, options A and B of §9. Kernel
+   `fires-scorecard-r01`. **Steps 5 to 7 are in the same queue as the harvest and start by themselves** (copy of the queue:
+   `kaggle/queue_stage4.json`).
+8. Step 4.4, deep learning: R02 is written (`pipeline/s4_4_train.py`), not started. Queue for it and its scorecard:
+   `kaggle/queue_stage4_r02.json`. The phone number of the Kaggle account is verified (owner, 2026-12-24); the weekly GPU
    quota is checked at launch.
 
 Results and checks so far: `results/stage4/README.md`.

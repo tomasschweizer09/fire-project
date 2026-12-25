@@ -9,6 +9,10 @@ doubtful alerts are left out. Settings are fixed here, nothing is searched: this
 2. Final model on all the training days. It scores every development alert, doubtful ones included (they count in the
    scorecard). Choosing the threshold and the verdict belong to the scorecard, not to this script.
 
+3. Looking again (plan, section 9, option B): a second model with the same settings and inputs learns from the same
+   alerts seen 10 and 20 minutes later. The first look never uses it. Scores: score (first look), score_10, score_20;
+   empty = no image at that time, so no new look. A and B are compared by pipeline/s4_scorecard.py.
+
 Reported: for the reviewer and for W02's score alone, the share of false alerts removed while keeping 98, 95 and 90%
 of the real ones. That is a reading per alert, NOT the scorecard (false or doubtful a day, fires found by size).
 
@@ -48,6 +52,45 @@ def load(folder, dates):
             S = pd.DataFrame(patch_features.summary(z["bands"], z["fdc"], z["ok"])).add_prefix("p_")
         out.append(E.merge(S, left_on="patch", right_index=True, how="left", validate="many_to_one"))
     return pd.concat(out, ignore_index=True)
+
+
+def load_looks(folder, E):
+    """The same alerts 10 and 20 minutes later: one row per look that has an image, same input names as load()."""
+    out = []
+    for d, g in E[E.patch >= 0].groupby("date"):
+        with np.load(folder / f"{d}_x.npz") as z:
+            v = {k: np.concatenate([z[k], z["after_" + k]], 1) for k in ("bands", "fdc", "ok")}
+        L = pd.read_parquet(folder / f"{d}_looks.parquet").drop(columns=["ts", "hour"])
+        for k in (1, 2):
+            t = g[["date", "event", "start", "label", "arg", "patch"]].assign(look=k)
+            t = t[v["ok"][t.patch.values, 6 + k]]
+            S = pd.DataFrame(patch_features.summary(*(v[n][t.patch.values, k:k + 7] for n in ("bands", "fdc", "ok"))),
+                             index=t.index).add_prefix("p_")
+            t = pd.concat([t.assign(hour=((t.start + 600 * k) // 3600 - 3) % 24), S], axis=1)
+            out.append(t.merge(L, on=["patch", "look"], how="left", validate="one_to_one"))
+    return pd.concat(out, ignore_index=True)
+
+
+def fit(T, feats, part, k, trial):
+    """Cross-validation by groups of days, then the final model on everything. Returns model, trees, honest scores."""
+    y, p = (T.label == "real").values.astype(int), T.date.map(part).values
+    full = lgb.Dataset(T[feats].astype("float32"), y, free_raw_data=False)
+    folds = [(np.nonzero(p != i)[0], np.nonzero(p == i)[0]) for i in range(k)]
+    cv = lgb.cv(PARAMS, full, 50 if trial else MAX_TREES, folds=folds, metrics="binary_logloss",
+                callbacks=[lgb.early_stopping(PATIENCE, verbose=False)], return_cvbooster=True)
+    trees = len(cv["valid binary_logloss-mean"])
+    oof = np.full(len(T), np.nan)
+    for (_, te), m in zip(folds, cv["cvbooster"].boosters):
+        oof[te] = m.predict(T.loc[te, feats].astype("float32"), num_iteration=trees)
+    return lgb.train(PARAMS, full, trees), trees, oof
+
+
+def with_looks(T, L):
+    """Adds score_10 and score_20 to the alert table."""
+    for k in (1, 2):
+        g = L.loc[L["look"] == k, ["date", "event", "score"]].rename(columns={"score": f"score_{k}0"})
+        T = T.merge(g, on=["date", "event"], how="left", validate="one_to_one")
+    return T
 
 
 def inputs(df):
@@ -101,33 +144,33 @@ def main():
     T = T[T.label != "doubtful"].reset_index(drop=True)
     feats, y = inputs(T), (T.label == "real").values.astype(int)
     part, k = day_parts(T.date, PARTS)
-    p = T.date.map(part).values
     if k < 2:
         sys.exit("cross-validation needs at least 2 separate groups of days")
     print(f"{T.date.nunique()} training days, {len(T)} alerts ({y.sum()} real), {len(feats)} inputs, {k} parts", flush=True)
-    full = lgb.Dataset(T[feats].astype("float32"), y, free_raw_data=False)
-    folds = [(np.nonzero(p != i)[0], np.nonzero(p == i)[0]) for i in range(k)]
-    cv = lgb.cv(PARAMS, full, 50 if a.trial else MAX_TREES, folds=folds, metrics="binary_logloss",
-                callbacks=[lgb.early_stopping(PATIENCE, verbose=False)], return_cvbooster=True)
-    trees = len(cv["valid binary_logloss-mean"])
-    T["score"] = np.nan
-    for (_, te), m in zip(folds, cv["cvbooster"].boosters):
-        T.loc[te, "score"] = m.predict(T.loc[te, feats].astype("float32"), num_iteration=trees)
-    model = lgb.train(PARAMS, full, trees)
+    model, trees, T["score"] = fit(T, feats, part, k, a.trial)
+    L = load_looks(folder, T)
+    later, trees2, L["score"] = fit(L, feats, part, k, a.trial)
+    T = with_looks(T, L)
     out.mkdir(parents=True, exist_ok=True)
     mf = out / "R01.lgb.txt"
     model.save_model(mf)
-    ident = ["date", "event", "start", "row", "col", "label", "arg", "W02", "score"]
+    later.save_model(out / "R01_later.lgb.txt")
+    ident = ["date", "event", "start", "row", "col", "row0", "col0", "label", "arg", "W02", "score", "score_10", "score_20"]
     T[ident].to_parquet(out / "R01_train_oof.parquet", index=False)
     gain = pd.Series(model.feature_importance("gain"), feats).sort_values(ascending=False)
     rep = {"version": "R01", "trial": a.trial, "train_days": int(T.date.nunique()), "alerts": len(T),
            "real": int(y.sum()), "trees": trees, "params": PARAMS, "inputs": feats,
-           "sha256": hashlib.sha256(mf.read_bytes()).hexdigest(), "cross_validation": compare(T, "score"),
+           "trees_later": trees2, "sha256": hashlib.sha256(mf.read_bytes()).hexdigest(),
+           "sha256_later": hashlib.sha256((out / "R01_later.lgb.txt").read_bytes()).hexdigest(), "cross_validation": compare(T, "score"),
+           "cross_validation_later": {f"{m} min": compare(T[T[f"score_{m}"].notna()], f"score_{m}") for m in (10, 20)},
            "top_inputs": {n: round(float(v), 3) for n, v in (gain / gain.sum()).head(20).items()}}
     dev = D[D.set == "dev"].date
     if len(dev):
         V = load(folder, dev)
         V["score"] = model.predict(V[feats].astype("float32"))
+        W = load_looks(folder, V)
+        W["score"] = later.predict(W[feats].astype("float32"))
+        V = with_looks(V, W)
         V[ident].to_parquet(out / "R01_dev.parquet", index=False)
         rep["development"] = compare(V[V.label != "doubtful"], "score")
     (out / "R01_report.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
