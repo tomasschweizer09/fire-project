@@ -84,6 +84,7 @@ Argentina alone looks the same (AUC 0.676 for W02, 0.817 for R01).
 **Decided by the owner (2026-12-25, 17:30).** R02 (deep learning, version 2 of 10) and its scorecard start by themselves when
 the examples are ready: the queue now has 37 entries. And no requests to Kaggle until it calms down: the queue was refused
 again at 13:52, 14:52, 15:52 and 16:52, so it is paused and tries again on 26 December at 09:30.
+**Update, 26 December:** Kaggle accepted again at the first try (09:30). train12 to train16 are running.
 
 ---
 
