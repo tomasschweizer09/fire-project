@@ -89,6 +89,13 @@ again at 13:52, 14:52, 15:52 and 16:52, so it is paused and tries again on 26 De
 **Update, 27 December, 03:47:** train17 to train19, dev00 and dev01 finished: 4,271 of 4,288 images, 0 images with errors ✅,
 0 failed days ✅, 47,187 alerts. On the 12 development days the detector's scores equal Stage 3's exactly (largest difference
 0) ✅. One day is under 95%: 2023-09-11 (109 of 116 images), where files are missing at NOAA. 22 of 31 harvest runs are done.
+**Update, 27 December, 12:47:** dev02 to dev04 and the repeats of train00 and train01 finished; 27 of 31 are done.
+- 4,288 of 4,320 images, 0 images with errors ✅, 0 failed days ✅.
+- All 30 development days: detector scores equal Stage 3's exactly (difference 0) ✅.
+- The repeated train00 and train01 have the same images, rows and alerts per day as their first versions ✅.
+- One day under 95%, known since the plan: 2024-09-08 (113 of 144; NOAA's fire product is missing for 31 images).
+- **4.2, second part (`fires-examples-b`, 90 days, 27 min):** training 15,839 real, 46,065 false, 3,315 doubtful: at least
+  10,000 of each ✅. Development 7,328 real, 25,724 false, 2,221 doubtful. The 12 days also made on the laptop have the same counts ✅.
 
 ---
 
