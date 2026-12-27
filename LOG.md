@@ -50,6 +50,31 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-27: harvest and examples complete, simple reviewer R01 trained
+
+**What.** The last harvest runs finished (31 of 31). The examples of all 150 days were made and R01 (version 1 of 10) was
+trained on Kaggle on the 120 training days.
+
+**Checks**
+- ✅ Harvest: 0 failed days, 0 images with errors in the runs that count them. All six repeated runs have the same images,
+  rows and alerts per day as their first versions.
+- ✅ Training examples: 38,309 real and 94,204 false (target: at least 10,000 of each); 7,293 doubtful, left out.
+- ✅ Development examples: 7,328 real, 25,724 false, 2,221 doubtful, 30 days.
+
+**R01 on training days it did not learn from** (cross-validation; not the scorecard, which decides)
+
+| Whole region | W02's score alone | R01, first look | R01, 10 min | R01, 20 min |
+|---|---|---|---|---|
+| AUC (0.5 = guessing, 1 = perfect) | 0.700 | 0.840 | 0.852 | 0.856 |
+| False alerts removed, keeping 95% of the real ones | 16% | 45% | 45% | 44% |
+| False alerts removed, keeping 90% of the real ones | 29% | 60% | 60% | 60% |
+
+Argentina alone is similar (first look: AUC 0.845). A little better than the early reading with 36 days (0.822).
+
+**Running now:** R01's scorecard (real fires and false alarms per day) and R02's training on a GPU.
+
+---
+
 ## 2026-12-25 (afternoon): early reading of the simple reviewer, 36 of 120 training days
 
 **What.** While Kaggle still refuses new runs (last try 13:22), the laptop made the examples of the harvest runs train06 to
