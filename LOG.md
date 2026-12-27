@@ -86,6 +86,9 @@ the examples are ready: the queue now has 37 entries. And no requests to Kaggle 
 again at 13:52, 14:52, 15:52 and 16:52, so it is paused and tries again on 26 December at 09:30.
 **Update, 26 December:** Kaggle accepted again at the first try (09:30). train12 to train16 finished between
 17:58 and 18:33: 4,304 of 4,314 images, 0 images with errors ✅, 0 failed days ✅, 37,013 alerts. The next five started by themselves.
+**Update, 27 December, 03:47:** train17 to train19, dev00 and dev01 finished: 4,271 of 4,288 images, 0 images with errors ✅,
+0 failed days ✅, 47,187 alerts. On the 12 development days the detector's scores equal Stage 3's exactly (largest difference
+0) ✅. One day is under 95%: 2023-09-11 (109 of 116 images), where files are missing at NOAA. 22 of 31 harvest runs are done.
 
 ---
 
