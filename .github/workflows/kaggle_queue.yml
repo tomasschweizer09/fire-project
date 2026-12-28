@@ -1,0 +1,37 @@
+# Runs a queue of Kaggle jobs (pipeline/s3_queue.py) from GitHub, so the laptop can be off. The work itself runs on Kaggle;
+# this only starts each step when the ones before it are complete. Started by hand:
+#   gh workflow run kaggle_queue.yml -f queue=kaggle/queue_r03.json
+# A run lasts at most 6 hours. If the queue isn't finished, start it again: it goes on where it was.
+# Needs the repository secret KAGGLE_API_TOKEN. Never run the same queue on the laptop at the same time.
+name: kaggle-queue
+on:
+  workflow_dispatch:
+    inputs:
+      queue:
+        description: Queue file in the repo
+        required: true
+        default: kaggle/queue_r03.json
+concurrency:
+  group: kaggle-queue
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  queue:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -q kaggle==2.2.5
+      - name: Run the queue
+        env:
+          KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+          QUEUE: ${{ inputs.queue }}
+          FIRES_DATA_DIR: ${{ runner.temp }}/fires-data
+          TZ: America/Argentina/Buenos_Aires
+        run: python -X utf8 pipeline/s3_queue.py "$QUEUE" --resume

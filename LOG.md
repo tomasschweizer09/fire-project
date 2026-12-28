@@ -61,7 +61,9 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - ✅ In a dry run with made-up scores, "always yes" still equals the detector alone.
 - ✅ The saved R01 and R02 give their stored scores again, so they can answer on the 10 missing days too.
 
-**To start it again if the laptop is turned off:** `uv run python -X utf8 pipeline/s3_queue.py C:/fires-data/kaggle/queue_r03.json`.
+**The laptop is no longer needed (evening).** The owner asked for it: a GitHub workflow (`.github/workflows/kaggle_queue.yml`) now starts each
+Kaggle step; the Kaggle key is a repository secret, approved by the owner. A run lasts at most 6 hours. To go on after that, or after a
+failure: `gh workflow run kaggle_queue.yml -f queue=kaggle/queue_r03.json`. Not on the laptop at the same time.
 
 ---
 
