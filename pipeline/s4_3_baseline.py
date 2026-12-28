@@ -136,6 +136,7 @@ def main():
     a = ap.parse_args()
     folder, out = Path(a.examples), Path(a.out)
     D = pd.read_csv(RESULTS / "stage4" / "harvest_days.csv")
+    D = D[D.set != "warm"]          # the days before the development blocks: only scored by later versions
     here = D.date.map(lambda d: (folder / f"{d}.json").exists())
     if not (a.trial or a.partial) and not here.all():
         sys.exit(f"days without examples: {list(D.date[~here])}")

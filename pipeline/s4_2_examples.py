@@ -198,7 +198,7 @@ def day(date, which, folder, size):
         E = E.rename(columns={"n_px": "later_n_px", "images": "later_images", "end": "later_end"}).drop(columns="new")
         E.insert(0, "date", date)
         E.insert(1, "set", which)
-        keep = np.ones(len(E), bool) if which == "dev" else (E.label != "doubtful").values
+        keep = np.ones(len(E), bool) if which != "train" else (E.label != "doubtful").values
         E["patch"] = np.where(keep, np.cumsum(keep) - 1, -1)
         src, x = E.src.values[keep], {}
         for k in ("bands", "fdc"):

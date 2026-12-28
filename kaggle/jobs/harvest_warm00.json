@@ -1,0 +1,23 @@
+{
+ "script": "pipeline/s4_1_harvest.py",
+ "data_mode": "factory",
+ "keep": [
+  "harvest"
+ ],
+ "link_dirs": [
+  "normal"
+ ],
+ "args": [
+  "--run",
+  "warm00",
+  "--e13",
+  "{models}/E13.lgb.txt",
+  "--w02",
+  "/kaggle/input/**/W02.lgb.txt",
+  "--workers",
+  "5",
+  "--report",
+  "{out}/harvest_report.json"
+ ],
+ "note": "Stage 4: the unscored day before each development block (warm00), so the reviewer can answer on it too"
+}

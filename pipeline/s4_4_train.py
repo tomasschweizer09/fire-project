@@ -218,6 +218,7 @@ def main():
     print("torch", torch.__version__, torch.cuda.get_device_name() if dev.type == "cuda" else "cpu", flush=True)
     torch.zeros(8, device=dev).add_(1).sum().item()                 # fails at once if this GPU isn't supported
     D = pd.read_csv(RESULTS / "stage4" / "harvest_days.csv")
+    D = D[D.set != "warm"]          # the days before the development blocks: only scored by later versions
     here = D.date.map(lambda d: (folder / f"{d}.json").exists())
     if not a.trial and not here.all():
         sys.exit(f"days without examples: {list(D.date[~here])}")
