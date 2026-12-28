@@ -25,7 +25,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
 | 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | ✅ closed: W02 (raw 2.0, 2 of 3): detection ✅, false alarms ❌ 63 a day (E13 147, target 10), sees all hours; next: deep learning reviewer |
-| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 harvest and examples ✅ (150 days); R01 (simple) and R02 (deep learning) scored 2026-12-28: ❌ lowest 39 a day (target 20), and it loses big fires there; at the tree's alert level they find 39% of fires vs 30%; 8 versions left |
+| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 harvest and examples ✅ (150 days); R01 (simple) and R02 (deep learning) scored 2026-12-28: ❌ lowest 37 a day with the corrected scorecard (target 20), and it loses big fires there; at the tree's alert level they find 38% of fires vs 30%; speed ✅; 8 versions left, proposals for version 3 waiting |
 | 5 | The model live, on a web page | 9 trial images without errors, ready within 20 min, alerts checked against NASA fire points | 🟡 trial running since 2026-12-22 (`docs/live.md`) |
 
 ## Words you will see
@@ -47,6 +47,45 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-28 (later): the scorecard corrected, and what the reviewers get wrong
+
+**What.** Two things the owner approved: correct the Stage 4 scorecard, and study the errors of R01 and R02. Nothing was trained, no version
+spent (2 of 10 used), locked days closed. One Kaggle run (`fires-scorecard-v2`, commit c9abdcd).
+
+**1. The scorecard.** The cause is confirmed: the unscored day before each block was left out. One fire (2025-04-08 18:30) had its
+earlier alert on that day, and without it 18 h fell below the limit.
+
+| | Before | Now |
+|---|---|---|
+| Always yes | 223 a day, H2 ❌ | 204 a day, 44% of fires, H2 ✅ |
+| Lowest, R01 (A, 70%) | 39 a day, 31 of 37 big fires | 37 a day, 29 of 37 |
+| R02 (B, 75%), the fewest that met D1–D6 before | 64 a day, 34 of 37 | 60 a day, 33 of 37: D1 now fails by one fire |
+| Fewest meeting D1–D6 and H2 | none | R02: 127 a day. R01: 160 |
+
+**Checks**
+- ✅ Always yes = the detector alone of Stage 3, exactly (204.29 a day, 43.84% of fires), and passes H2. No target changed.
+- ✅ With the day left out again, the old numbers come back.
+- ❌ Success (≤ 20 a day): still not reached.
+- ✅ Speed S1–S3, now measured: pass in every setting measured. R02 at its strictest warns 70 minutes before VIIRS (median); W02 alone, 50.
+
+**A limit.** Those days have no patches, so the reviewer's answer there is imitated with W02's score. The rule was fixed before seeing
+results; with the two extremes the strictest settings give 34 to 42 a day and 29 to 31 big fires. The fires in doubt depend on this.
+
+**2. The errors** (details and the big fires one by one: `results/stage4/README.md`)
+- **Main problem: a "no" lasts too long.** The reviewer is asked when a spot is born, small and unclear. Of the 618 fires R02 loses at
+  its strictest, 355 were silenced by an earlier "no" for the same place. The live tree sees 385 of the 618.
+- **What still gets out looks like fire:** grass, forest and crops, 9 to 14 h, clear sky. Clouds, reflections, roofs and fixed hot spots are few.
+- **The afternoon is weak:** at 16 and 17 h R02 has 32 of NOAA's 92 real fires; the detector 91.
+- **Some "false" alerts are real fires.** Two clear burn scars seen in Sentinel-2. How many can't be said well: about 30%, margin 1% to 58%.
+- **R01 and R02 complement each other a little:** averaging them would give 5 to 12% fewer false alerts.
+
+**Look at.** `results/stage4/errors/scars_examples.png` (rows 1 and 3), `results/stage4/errors/big_fires.csv`, `results/stage4/scorecard_v2/`.
+
+**Your call.** Which version 3 (three options in `research/14_stage4_plan.md` §10; recommended: the reviewer that keeps asking), and whether to
+harvest the 10 missing days first.
 
 ---
 

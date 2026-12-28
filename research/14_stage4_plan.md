@@ -151,3 +151,18 @@ days with the same scorecard. Live, looking again costs almost nothing (a few pa
 alert. The other files don't change. The six runs started before the change (train00–05) are run again as
 `fires-harvest2-train00` to `05`, at the end of the queue; their first versions serve as a check (patches and tables must
 be identical).
+
+## 10. Proposals for version 3 (2026-12-28; waiting for the owner, nothing launched)
+
+Why: `results/stage4/README.md`, "What R01 and R02 get wrong". The gains are estimates, not results.
+
+| | What | Expected gain | Cost |
+|---|---|---|---|
+| **1 (recommended)** | **A reviewer that keeps asking.** While a silent spot stays hot, ask again with its whole history (how long, how it grew, W02's scores), also for spots burning since the day before | Recover part of the 385 fires (of 618 lost) that the live tree does see; 7 of the 8 big ones R02 loses are among them. Fires from 33% to about 36–40% at a similar strictness, and D1 within reach. Alerts a day: similar or a few more | One training run on Kaggle; the harvest already has every candidate pixel of the day |
+| 2 | **Cleaner training labels.** Leave out the "false" alerts VIIRS could not refute (the spot stopped alarming more than an hour before the look) | Mainly the afternoon (15 to 18 h, where 4 to 5 of every 10 real alerts are kept) and H2. Little change in alerts a day: the scorecard still counts them | One training run; removes up to about half of the "false" examples |
+| 3 | **Average R01 and R02.** No training | 5 to 12% fewer false alerts for the same fires: about 35 to 38 a day at the strictest setting | Almost nothing |
+
+None is expected to reach 20 a day by itself: with today's scores that means refusing half of the real alerts.
+
+**Before version 3, not a version:** harvest the 10 warm-up days (about 2 Kaggle runs of 8.5 hours), so that the reviewer's own answer
+replaces the imitation. Today D1 passes or fails by one fire that depends on it.

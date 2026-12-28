@@ -1,8 +1,7 @@
 # Stage 4: a reviewer for the tree model's alerts
 
-*State on 2026-12-25: the harvest is under way on Kaggle; all the steps up to the first deep
-learning reviewer are written and tried on two or three days. There is no
-reviewer yet and no result to quote.* Plan and targets: [`research/14_stage4_plan.md`](../../research/14_stage4_plan.md).
+*State on 2026-12-28: R01 and R02 trained and scored, success line not reached. The valid numbers are in "Corrected
+scorecard", at the end; the table of "Result of R01 and R02" is the first version, kept for the record.* Plan and targets: [`research/14_stage4_plan.md`](../../research/14_stage4_plan.md).
 
 The tree model (W02), set to be sensitive, marks every suspicious spot. The reviewer looks at each new alert and says
 "real fire" or "not a fire". It can remove alerts, never add them.
@@ -116,3 +115,94 @@ look). In Argentina R01 is slightly ahead at the first look (0.868 against 0.861
 not checked, is the missing warm-up day. It does not change the verdict: without H2 nothing reaches 20 either, and
 stricter reviewers also fall short at 16 and 17 h. Changing the ruler is the owner's decision.
 
+## Corrected scorecard (2026-12-28, Kaggle kernel `fires-scorecard-v2`, commit c9abdcd)
+
+**The flaw, confirmed.** Each block has an unscored day before its 3 scored days. Stage 3 uses its alerts as history; the
+first `s4_scorecard.py` left them out. The one fire that made 18 h fail (2025-04-08 18:30, -38.23, -68.64, first scored day of
+its block) had its earlier alert on that day. With the day back, "always yes" equals the detector alone: 204.29 a day, 43.84% of fires, H2
+passed. Leaving it out again gives the old numbers for every setting compared. No target changed.
+
+**What can't be known yet.** The harvest has no patches of those 10 warm-up days, so the reviewer can't score them. Its
+answer is imitated with W02's score, letting out the same share of alerts ("match", chosen before seeing results). The two extremes are
+also given: everything goes out ("all") and nothing ("none", the first version).
+
+| 30 development days, Argentina | False or doubtful a day: before → now | All fires | Fires ≥ 100 MW (37): before → now | D1–D6 | H2 |
+|---|---|---|---|---|---|
+| Always yes (= detector alone) | 223 → **204** | 44% | 36 → 36 | ✅ | ❌ → ✅ |
+| W02 alone, live setting, as in Stage 3 | 63 | 30% | 36 | ✅ | ❌ |
+| R02, A, keep 97%: fewest that meets D1–D6 and H2 | 137 → **127** | 43% | 35 → 35 | ✅ | ✅ |
+| R01, B, keep 97%, same threshold later: the same for R01 | 173 → **160** | 43% | 35 → 35 | ✅ | ✅ |
+| R02, B, keep 75%, same threshold later | 64 → **60** (57 to 64) | 38% | 34 → 33 (33 to 34) | ✅ → ❌ D1 | ❌ |
+| R02, A, keep 70% | 42 → **40** (37 to 42) | 33% | 31 → 29 (29 to 31) | ❌ D1 | ❌ |
+| R01, A, keep 70%: fewest of all | 39 → **37** (34 to 39) | 33% | 31 → 29 (29 to 31) | ❌ D1 | ❌ |
+
+- ❌ **Success (≤ 20 a day): not reached**, with any of the three ways to treat the warm-up day. The verdict doesn't change.
+- **H2 can now be passed, but only by lenient reviewers** (R02: 127 a day or more; R01: 160 or more). Stricter ones miss fires at 16–18 h.
+- **D1 hangs on one fire.** 34 of 37 passes, 33 fails. For R02 B 75% the fires in doubt were refused by the imitation, not by the reviewer.
+- ✅ **Speed, now measured** (S1–S3 pass in every setting measured):
+
+| | New fires seen (of 2,979) | Flagged before VIIRS (S1, ≥ 40%) | Median lead over VIIRS / FIRMS (S2, ≥ 60 min) | Not later than NOAA (S3, ≥ 60%) |
+|---|---|---|---|---|
+| W02 alone, live setting | 1,479 | 69% | 50 / 230 min | 96% |
+| Detector alone | 1,938 | 76% | 80 / 260 min | 100% |
+| R01, A, keep 70% | 1,302 | 82% | 80 / 260 min | 98% |
+| R02, A, keep 70% | 1,339 | 80% | 70 / 250 min | 98% |
+| R02, A, keep 97% | 1,862 | 77% | 80 / 260 min | 100% |
+
+The lead over FIRMS is the lead over VIIRS plus the 3 hours FIRMS takes to publish, as in Stage 3. Files: `scorecard_v2/`.
+
+## What R01 and R02 get wrong (2026-12-28; nothing trained, no version spent)
+
+Both at their strictest setting (A, keep 70%). Programs: `pipeline/s4_5_errors.py`, `s4_5_alerts.py`, `s4_5_scars.py`,
+`s4_5_report.py`. Numbers: `errors/summary.json`.
+
+**1. False or doubtful alerts that still get out** (946 for R01, 1,011 for R02 in 30 days)
+
+- About 85% are "false", 15% doubtful.
+- **Not the usual suspects.** Cloud nearby in 5–6%, bright reflection in under 1%, at night 16–17%, VIIRS static hot spots in 2%
+  (15% on our own hot-spot mask). No place in Argentina repeats often. Roofs and cities are almost gone: 2–4% of what gets out.
+- **They look like fires:** grass 32–34%, trees 31%, crops 14–17%, mostly from 9 to 14 h (63–66%), most in September in the north, like the real ones.
+- **The label often can't tell.** For 62–68% of the "false" ones with a clear look, the spot had stopped alarming more than an hour before
+  VIIRS passed (47% for all the detector's false alerts). A short fire looks the same as no fire.
+
+**2. The 37 fires ≥ 100 MW** (`errors/big_fires.csv`, one by one). Nine are missed by at least one reviewer; today's live tree finds eight of them.
+
+| Fire (local time of the overpass) | MW | R01 | R02 | Why |
+|---|---|---|---|---|
+| 2024-02-23 14:00, -25.06, -59.37 | 161 | ❌ | ❌ | W02 didn't see it (nor NOAA) |
+| 2024-03-06 16:00, -35.18, -65.27 | 115 | ❌ | ❌ | silenced: near a spot already silent since the day before |
+| 2024-04-05 15:50, -32.90, -63.41 | 145 | ❌ | ❌ | said no at 14:10 (scores 0.07 and 0.02), never asked again after 14:30 |
+| 2024-04-05 16:10, -36.70, -65.24 | 128 | ❌ | ❌ | said no at 15:30 (0.27 and 0.17) |
+| 2024-09-06 14:50, -23.23, -64.41 | 111 | ❌ | ❌ | silenced by the day before; that day is the imitated one |
+| 2024-09-06 14:50, -27.01, -61.45 | 100 | ❌ | ❌ | the same |
+| 2024-09-06 16:00, -36.57, -65.44 | 108 | ✅ | ❌ | said no at 15:00 (0.24); 20 minutes later it scored 0.90 |
+| 2024-09-07 14:30, -29.67, -61.43 | 136 | ❌ | ❌ | said no at 11:00 (0.04 and 0.07), 3 and a half hours before |
+| 2025-03-15 13:40, -27.96, -58.84 | 209 | ❌ | ✅ | said no at 11:30 (0.12) |
+
+**The pattern: it is asked when the spot is born, and the "no" stays.** Of the 618 fires of any size that the detector sees
+and R02 loses, only 263 were refused themselves; 355 stayed silent because of an earlier "no" (231 burning since the day before, 124 near
+a silent spot). Without the first scored days, where the imitation weighs, it is the same: 225 of 413. The live tree sees 385 of the 618.
+
+**3. The afternoon.** At 16 and 17 h R02 has 32 of NOAA's 92 real fires; the detector has 91. From 15 to 18 h the
+reviewers keep 38–46% of the real alerts, against 77–81% from 9 to 14 h. A likely reason, not proven: an afternoon alert waits 8.6
+hours (median) for the next clear VIIRS look, many fires are out by then, and training calls them "false".
+
+**4. "False" alerts that may be real fires**
+
+- 36% have some sign of fire: a VIIRS / MODIS point nearby within 48 h outside the label's window, a low-confidence point, or NOAA's own alarm. A
+  sign is not proof: it can be a neighbour or yesterday's fire.
+- Burn scars in Sentinel-2 (130 alerts per group; "false" ones with another fire point nearby left out): a new scar ≥ 5 ha in 32% (19 of 60) of the
+  "false" ones both reviewers accept, 18% (20 of 112) of those both refuse, 64% of the real ones. That would mean about 30% are real fires,
+  **but the margin is huge (1% to 58%, p = 0.055)**: a hint, not a proof.
+- Eight of the largest scars checked by eye: two are clear new burns (2025-02-12 at -27.52, -59.41, about 174 ha; 2024-09-07 at -25.98, -58.75, about 23 ha),
+  one is unclear; the others are cloud, crops or an older burn. So the automatic count is too generous. Pictures: `errors/scars_examples.png`
+  (rows 1 and 3 are the clear ones). The first was already alarming the evening before, so the corrected scorecard no longer counts
+  it as a new false alert; its label in the examples is still "false". List of 224 suspects of R02: `errors/false_maybe_real.csv`.
+- No label or target was changed.
+
+**5. Do R01 and R02 complement each other?** A little.
+
+- Alerts out: 650 false or doubtful in both, 296 only R01, 361 only R02. Real: 1,114 in both, 191 only R01, 192 only R02.
+- R02 is better in the afternoon and lets out more city and water; R01 is better at night and on bare or shrub land.
+- Averaging the two (read per alert, not the scorecard): AUC 0.879 against 0.868 (R01) and 0.861 (R02), and 5 to 12% fewer false alerts for the
+  same real ones. To get to 20 a day even the average would refuse half of the real alerts.

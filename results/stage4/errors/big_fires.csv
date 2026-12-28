@@ -1,0 +1,38 @@
+local,lat,lon,mw,px,first_scored_day,w02_max,found_noaa,found_w02_live,why_R01_A_0.7,why_R02_A_0.7,why_R01_B_0.75_0,why_R02_B_0.75_0,spots_R01,spots_R02
+2024-02-22 14:20,-24.371,-60.768,212.0,1,False,4.4,True,True,found,found,found,found,near 11:30 no score of its own sent <- before 23:20 no score of its own sent,near 11:30 no score of its own sent <- before 23:20 no score of its own sent
+2024-02-23 14:00,-25.064,-59.37,161.0,2,False,-0.18,False,False,W02 did not see it,W02 did not see it,W02 did not see it,W02 did not see it,,
+2024-02-23 14:50,-24.381,-60.766,123.0,2,False,4.83,False,True,found,found,found,found,before 23:00 no score of its own sent,before 23:00 no score of its own sent
+2024-03-06 14:20,-27.177,-55.478,114.0,4,False,3.54,False,True,found,found,found,found,new 09:20 0.568/0.558/0.548 sent,new 09:20 0.598/0.603/0.575 sent
+2024-03-06 16:00,-35.181,-65.266,115.0,2,False,4.33,True,True,near a no,near a no,found,found,near 12:30 no score of its own silent <- before 23:00 no score of its own silent,near 12:30 no score of its own silent <- before 23:00 no score of its own silent
+2024-04-05 15:50,-32.898,-63.413,145.0,1,True,4.36,True,True,said no,said no,said no,said no,new 14:10 0.067/0.065/0.048 silent,new 14:10 0.024/0.007/0.039 silent
+2024-04-05 16:10,-36.703,-65.235,128.0,1,True,3.21,False,True,said no,said no,found,found,new 15:30 0.269/0.4/0.191 silent,new 15:30 0.166/0.232/0.336 silent
+2024-07-23 13:50,-25.257,-59.801,105.0,2,False,4.18,True,True,found,found,found,found,new 13:30 0.747/0.899/0.882 sent,new 13:30 0.826/0.898/0.951 sent
+2024-09-06 14:50,-23.228,-64.406,111.0,1,True,2.9,False,True,near a no,near a no,found,found,near 12:20 no score of its own silent <- before 23:00 no score of its own silent,near 12:20 no score of its own silent <- before 23:00 no score of its own silent
+2024-09-06 14:50,-25.606,-61.021,117.0,2,True,5.32,True,True,found,found,found,found,near 10:10 no score of its own sent <- before 23:00 no score of its own sent,near 10:10 no score of its own sent <- before 23:00 no score of its own sent
+2024-09-06 14:50,-25.871,-61.175,214.0,1,True,5.38,True,True,found,found,found,found,new 13:50 0.751/0.908/0.961 sent,new 13:50 0.719/0.842/0.981 sent
+2024-09-06 14:50,-26.146,-61.115,613.0,4,True,5.0,True,True,found,found,found,found,new 12:40 0.521/0.603/0.896 sent,new 12:40 0.694/0.821/0.929 sent
+2024-09-06 14:50,-26.23,-64.033,122.0,1,True,3.69,False,True,found,found,found,found,new 14:40 0.942/0.991/0.982 sent,new 14:40 0.99/0.997/0.997 sent
+2024-09-06 14:50,-26.299,-61.275,207.0,2,True,5.31,True,True,found,found,found,found,near 13:30 no score of its own sent <- new 09:00 0.647/0.672/0.657 sent,near 13:30 no score of its own sent <- new 09:00 0.55/0.613/0.483 sent
+2024-09-06 14:50,-26.761,-61.413,124.0,2,True,4.66,True,True,found,found,found,found,new 13:50 0.688/0.858/0.947 sent,new 13:50 0.751/0.822/0.98 sent
+2024-09-06 14:50,-26.912,-62.057,151.0,1,True,3.77,False,True,found,found,found,found,new 14:40 0.94/0.985/0.939 sent,new 14:40 0.931/0.975/0.923 sent
+2024-09-06 14:50,-26.981,-61.241,247.0,4,True,5.39,True,True,found,found,found,found,near 08:40 no score of its own sent <- before 23:00 no score of its own sent,near 08:40 no score of its own sent <- before 23:00 no score of its own sent
+2024-09-06 14:50,-27.01,-61.452,100.0,2,True,5.08,True,True,near a no,near a no,near a no,near a no,near 08:20 no score of its own silent <- before 23:00 no score of its own silent,near 08:20 no score of its own silent <- before 23:00 no score of its own silent
+2024-09-06 14:50,-30.207,-62.973,138.0,2,True,3.96,True,True,found,found,found,found,new 09:50 0.527/0.544/0.324 sent,new 09:50 0.491/0.461/0.353 sent
+2024-09-06 16:00,-36.567,-65.441,108.0,5,True,5.22,True,True,found,said no,found,found,new 15:00 0.375/0.613/0.829 sent,new 15:00 0.242/0.722/0.898 silent
+2024-09-07 14:30,-24.577,-59.87,203.0,1,False,3.9,True,True,found,found,found,found,new 13:40 0.844/0.884/0.878 sent,new 13:40 0.638/0.753/0.825 sent
+2024-09-07 14:30,-28.271,-62.848,363.0,3,False,4.64,True,True,found,found,found,found,new 11:40 0.726/0.889/0.929 sent,new 11:40 0.615/0.816/0.819 sent
+2024-09-07 14:30,-28.963,-61.599,255.0,3,False,4.75,True,True,found,found,found,found,new 12:20 0.436/0.54/0.625 sent,new 12:20 0.571/0.58/0.669 sent
+2024-09-07 14:30,-29.189,-61.857,141.0,5,False,5.15,True,True,found,found,found,found,new 09:20 0.355/0.592/0.703 sent,new 09:20 0.552/0.758/0.846 sent
+2024-09-07 14:30,-29.671,-61.432,136.0,10,False,3.86,True,True,said no,said no,said no,said no,new 11:00 0.036/0.08/0.167 silent,new 11:00 0.073/0.074/0.108 silent
+2024-09-08 14:10,-29.178,-61.848,121.0,4,False,4.02,True,True,found,found,found,found,near 10:10 no score of its own sent <- before 23:00 no score of its own sent,near 10:10 no score of its own sent <- before 23:00 no score of its own sent
+2024-09-08 14:10,-36.643,-65.387,127.0,4,False,3.57,True,True,found,found,found,found,new 13:40 0.591/0.702/0.606 sent,new 13:40 0.845/0.732/0.695 sent
+2024-10-19 14:10,-34.761,-62.278,110.0,2,False,4.72,True,True,found,found,found,found,new 11:10 0.502/0.608/0.69 sent,new 11:10 0.467/0.486/0.545 sent
+2024-10-19 14:40,-29.01,-57.075,185.0,2,False,5.17,True,True,found,found,found,found,new 09:10 0.547/0.722/0.766 sent,new 09:10 0.411/0.699/0.778 sent
+2025-02-12 14:40,-25.247,-63.103,109.0,3,True,3.99,True,True,found,found,found,found,near 11:20 no score of its own sent <- before 23:00 no score of its own sent,near 11:20 no score of its own sent <- before 23:00 no score of its own sent
+2025-02-12 14:40,-26.108,-58.071,111.0,2,True,3.59,False,True,found,found,found,found,near 13:30 no score of its own sent <- new 08:50 0.68/0.687/0.588 sent,near 13:30 no score of its own sent <- new 08:50 0.816/0.849/0.8 sent
+2025-02-12 15:00,-27.26,-59.382,340.0,2,True,3.58,False,True,found,found,found,found,near 09:30 no score of its own sent <- new 00:50 0.828/0.583/0.745 sent,near 09:30 no score of its own sent <- new 00:50 0.379/0.279/0.358 sent
+2025-02-13 16:00,-39.537,-71.247,222.0,20,False,5.2,True,True,found,found,found,found,near 08:10 no score of its own sent <- before 23:00 no score of its own sent,near 08:10 no score of its own sent <- before 23:00 no score of its own sent
+2025-02-13 16:20,-39.523,-71.245,149.0,14,False,4.66,True,True,found,found,found,found,near 08:10 no score of its own sent <- before 23:00 no score of its own sent,near 08:10 no score of its own sent <- before 23:00 no score of its own sent
+2025-02-14 14:30,-29.231,-60.901,133.0,3,False,4.76,False,True,found,found,found,found,new 11:00 0.668/0.71/0.704 sent,new 11:00 0.694/0.802/0.842 sent
+2025-03-15 13:40,-27.961,-58.837,209.0,6,True,4.1,True,True,said no,found,said no,found,new 11:30 0.123/0.067/0.063 silent,new 11:30 0.404/0.327/0.264 sent
+2025-03-17 14:20,-27.959,-57.58,123.0,8,False,4.18,True,True,found,found,found,found,before 23:00 no score of its own sent,before 23:00 no score of its own sent
