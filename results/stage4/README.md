@@ -79,7 +79,7 @@ of the false ones, against 14% for W02's score, so it did **not** clearly beat i
 
 `pipeline/s4_scorecard.py` lets out only the alerts the reviewer accepts, then measures them exactly as in Stage 3. It
 compares one look per alert (A) with looking again 10 and 20 minutes later (B), over 13 fixed thresholds. The rules are in
-the program's header. It needs the development days of the harvest, so there is no result yet.
+the program's header. Results: below.
 
 ## 4.4 The first deep learning reviewer (R02)
 
@@ -88,5 +88,31 @@ advance, 12 passes over the data. It counts as version 2 of 10.
 
 **Trained on 2026-12-27** (120 days, 132,513 alerts, 39 minutes on a Kaggle GPU). On the same alerts it ties with R01: AUC
 0.842 against 0.848 on 22 training days left out, 0.868 against 0.862 on the 30 development days (whole region, first
-look). In Argentina R01 is slightly ahead at the first look (0.868 against 0.861 on the development days). The scorecards
-of both are running. Details: `LOG.md`, 2026-12-27.
+look). In Argentina R01 is slightly ahead at the first look (0.868 against 0.861 on the development days). Details: `LOG.md`,
+2026-12-27.
+
+## Result of R01 and R02 (2026-12-28)
+
+| 30 development days, Argentina | False or doubtful a day | All fires found | Fires ≥ 100 MW (37) | D1–D6 | H2 |
+|---|---|---|---|---|---|
+| W02 alone, 2.0, 2 of 3 (live today), counted as in Stage 3 | 63 | 30% | 97% | ✅ | ❌ |
+| W02 alone, same setting, counted like the reviewer (no warm-up day) | 70 | 30% | 97% | ✅ | ❌ |
+| Detector, reviewer always says yes | 223 | 44% | 97% | ✅ | ❌ (18 h) |
+| R01, option A, keep 84% | 67 | 39% | 89% | ❌ D1 | ❌ |
+| R01, option A, keep 70% (strictest tested) | **39** | 35% | 84% | ❌ D1, 5 fires more lost than the tree | ❌ |
+| R02, option B, keep 75%, same threshold later (fewest alerts that meets D1–D6) | 64 | 39% | 92% | ✅ | ❌ |
+| R02, option A, keep 70% | 42 | 36% | 84% | ❌ D1 | ❌ |
+
+- ❌ **Success (≤ 20 a day): not reached** by R01 or R02 at any of the 13 thresholds, option A or B (104 settings). Lowest: 39.
+- ❌ **Full target (≤ 10): not reached.**
+- ❌ **By the plan's rule nothing is chosen:** no setting meets D1–D6 and H2, so the hybrid isn't shipped.
+- D1–D6: met by many settings, the lowest with 64 a day (R02). R01's lowest is 116.
+- S1–S3 (speed): **not measured**; the program only does it for a chosen setting.
+- Sanity: the detector alone gives 204 a day and 43.8% of fires, as in Stage 3 ✅. "Always yes" gives 223 a day, not 204,
+  because each block starts without a warm-up day; it is the fair comparison for the reviewer.
+
+**A flaw in the ruler, found now.** H2 can't be passed in this scorecard, not even by a reviewer that always says yes: at
+18 h the detector had 22 of NOAA's 24 fires in Stage 3 (limit 90%), and here it falls just under the limit. The likely cause,
+not checked, is the missing warm-up day. It does not change the verdict: without H2 nothing reaches 20 either, and
+stricter reviewers also fall short at 16 and 17 h. Changing the ruler is the owner's decision.
+

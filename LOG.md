@@ -25,7 +25,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
 | 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | ✅ closed: W02 (raw 2.0, 2 of 3): detection ✅, false alarms ❌ 63 a day (E13 147, target 10), sees all hours; next: deep learning reviewer |
-| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 plan approved 2026-12-22; 4.1 harvest trial passed, first full run ✅ (8 h 35 min, 864/864 images), other 24 launched 2026-12-24; 4.2 and 4.3 written, tried on 2 days |
+| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 harvest and examples ✅ (150 days); R01 (simple) and R02 (deep learning) scored 2026-12-28: ❌ lowest 39 a day (target 20), and it loses big fires there; at the tree's alert level they find 39% of fires vs 30%; 8 versions left |
 | 5 | The model live, on a web page | 9 trial images without errors, ready within 20 min, alerts checked against NASA fire points | 🟡 trial running since 2026-12-22 (`docs/live.md`) |
 
 ## Words you will see
@@ -47,6 +47,46 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-28: first scorecards with the reviewer: better than the tree, target not reached
+
+**What.** The scorecards of R01 (simple) and R02 (deep learning) finished on Kaggle. Rules and thresholds were fixed before.
+
+| 30 development days, Argentina | False or doubtful a day | All fires found | Fires ≥ 100 MW (37) | D1–D6 | H2 |
+|---|---|---|---|---|---|
+| W02 alone, 2.0, 2 of 3 (live today), counted as in Stage 3 | 63 | 30% | 97% | ✅ | ❌ |
+| W02 alone, same setting, counted like the reviewer (no warm-up day) | 70 | 30% | 97% | ✅ | ❌ |
+| Detector, reviewer always says yes | 223 | 44% | 97% | ✅ | ❌ (18 h) |
+| R01, option A, keep 84% | 67 | 39% | 89% | ❌ D1 | ❌ |
+| R01, option A, keep 70% (strictest tested) | **39** | 35% | 84% | ❌ D1, 5 fires more lost than the tree | ❌ |
+| R02, option B, keep 75%, same threshold later (fewest alerts that meets D1–D6) | 64 | 39% | 92% | ✅ | ❌ |
+| R02, option A, keep 70% | 42 | 36% | 84% | ❌ D1 | ❌ |
+
+**Checks**
+- ❌ **Success (≤ 20 a day): not reached** by R01 or R02 at any of the 13 thresholds, option A or B (104 settings). Lowest: 39.
+- ❌ **Full target (≤ 10): not reached.**
+- ❌ **By the plan's rule nothing is chosen:** no setting meets D1–D6 and H2, so the hybrid isn't shipped.
+- D1–D6: met by many settings, the lowest with 64 a day (R02). R01's lowest is 116.
+- S1–S3 (speed): **not measured**; the program only does it for a chosen setting.
+- Sanity: the detector alone gives 204 a day and 43.8% of fires, as in Stage 3 ✅. "Always yes" gives 223 a day, not 204,
+  because each block starts without a warm-up day; it is the fair comparison for the reviewer.
+
+**What it means.** At about the same number of false or doubtful alerts as the tree (64 to 70 a day), the reviewer finds 39%
+of the fires instead of 30%. Or it cuts them to 39 a day and still finds 35%, but then it misses more of the big fires. R01
+and R02 are close; R02 holds the big fires better. The numbers are a little optimistic: they are the best of 104 settings on
+the same 30 days.
+
+**A flaw in the ruler, found now.** H2 can't be passed in this scorecard, not even by a reviewer that always says yes: at
+18 h the detector had 22 of NOAA's 24 fires in Stage 3 (limit 90%), and here it falls just under the limit. The likely cause,
+not checked, is the missing warm-up day. It does not change the verdict: without H2 nothing reaches 20 either, and
+stricter reviewers also fall short at 16 and 17 h. Changing the ruler is the owner's decision.
+
+**Look at.** `results/stage4/R01_scorecard.json`, `results/stage4/R02_scorecard.json`.
+
+**Your call.** What to try next (8 versions left). Proposal: first look at which false alerts still get through and which
+big fires are lost, without spending a version.
 
 ---
 
