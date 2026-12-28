@@ -50,6 +50,21 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-28 (afternoon): version 3 launched, the reviewer that keeps asking
+
+**What.** The owner approved harvesting the 10 missing days and training option 1. Both are running on Kaggle, one step after another
+(`kaggle/queue_r03.json`). Rules written before any result: `research/14_stage4_plan.md` §11. Versions used: 3 of 10.
+
+**Checks before launching**
+- ✅ The label of a spot's first question equals the one of R01's examples (1,058 of 1,058 on 2024-02-21).
+- ✅ No peeking: with everything after a moment removed, the history of the 117 spots of that moment is the same.
+- ✅ In a dry run with made-up scores, "always yes" still equals the detector alone.
+- ✅ The saved R01 and R02 give their stored scores again, so they can answer on the 10 missing days too.
+
+**To start it again if the laptop is turned off:** `uv run python -X utf8 pipeline/s3_queue.py C:/fires-data/kaggle/queue_r03.json`.
+
+---
+
 ## 2026-12-28 (later): the scorecard corrected, and what the reviewers get wrong
 
 **What.** Two things the owner approved: correct the Stage 4 scorecard, and study the errors of R01 and R02. Nothing was trained, no version
