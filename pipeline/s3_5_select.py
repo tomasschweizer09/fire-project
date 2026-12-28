@@ -30,8 +30,13 @@ HOUR_MIN_NOAA = 5   # stage 3.8 hour check: in every local hour where NOAA stric
 
 def quick(w, col, thr, rule, hot):
     r = S.run(w, col, thr, rule, hot, np.random.default_rng(0), speed_too=False)
+    return count(r, w.D, col, thr, rule, hot)
+
+
+def count(r, D, col, thr, rule, hot):
+    """The quick numbers from the tables of S.run."""
     F, E = r["F"], r["E"]
-    days = w.D[w.D.scored]
+    days = D[D.scored]
     season = set(days[days.season == "fire"].date)
     e = E[E.day.isin(season)]
     out = {"score": col, "thr": thr, "rule": rule + ("+mask" if hot else ""),

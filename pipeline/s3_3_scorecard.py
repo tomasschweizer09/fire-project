@@ -69,8 +69,9 @@ def any_in(ts, a, b):
 
 
 class World:
-    def __init__(self, which, area, scores, folder="allday"):
-        """scores: the score columns to load; folder: where the scored pixels are (cloud masks always in allday)."""
+    def __init__(self, which, area, scores, folder="allday", block=None):
+        """scores: the score columns to load; folder: where the scored pixels are (cloud masks always in allday);
+        block: load only this one (less memory)."""
         scores = [scores] if isinstance(scores, str) else list(scores)
         gz = np.load(S2 / "grid.npz")
         self.grid = goes.Grid.from_saved(*gz["proj"], gz["x"], gz["y"])
@@ -82,7 +83,7 @@ class World:
         self.hot = m["hot"]
         self.area = m["arg"] if area == "arg" else self.keep
         D = pd.read_csv(RESULTS / "stage3" / "days.csv")
-        D = D[D.set == which].copy()
+        D = D[(D.set == which) & ((D.block == block) if block else True)].copy()
         D["a"] = secs(D.date) + 3 * 3600          # Argentine day, in UTC seconds
         have = {p.stem.rsplit("_", 1)[0] for p in (S2 / folder).glob("*.parquet")}
         blocks = D.groupby("block").date.apply(lambda s: set(s) <= have)

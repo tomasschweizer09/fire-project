@@ -1,0 +1,39 @@
+{
+ "steps": [
+  {
+   "script": "pipeline/s4_scorecard.py",
+   "args": [
+    "--scores",
+    "baseline/R01_dev.parquet",
+    "--name",
+    "R01",
+    "--out",
+    "{out}/scorecard",
+    "--workers",
+    "4"
+   ]
+  },
+  {
+   "script": "pipeline/s4_scorecard.py",
+   "args": [
+    "--scores",
+    "deep/R02_dev.parquet",
+    "--name",
+    "R02",
+    "--out",
+    "{out}/scorecard",
+    "--workers",
+    "4"
+   ]
+  }
+ ],
+ "data_mode": "factory",
+ "keep": [],
+ "link_allday": true,
+ "link_dirs": [
+  "dev_v3c",
+  "baseline",
+  "deep"
+ ],
+ "note": "Stage 4: corrected scorecard (warm-up day, speed) of R01 and R02; attach fires-score-v3-r3-0..3, fires-allday-dev-0..4, fires-baseline and fires-reviewer-r02"
+}
