@@ -152,7 +152,7 @@ alert. The other files don't change. The six runs started before the change (tra
 `fires-harvest2-train00` to `05`, at the end of the queue; their first versions serve as a check (patches and tables must
 be identical).
 
-## 10. Proposals for version 3 (2026-12-28; waiting for the owner, nothing launched)
+## 10. Proposals for version 3 (2026-12-28; the owner approved option 1 and the warm-up harvest the same day)
 
 Why: `results/stage4/README.md`, "What R01 and R02 get wrong". The gains are estimates, not results.
 
@@ -166,3 +166,21 @@ None is expected to reach 20 a day by itself: with today's scores that means ref
 
 **Before version 3, not a version:** harvest the 10 warm-up days (about 2 Kaggle runs of 8.5 hours), so that the reviewer's own answer
 replaces the imitation. Today D1 passes or fails by one fire that depends on it.
+
+## 11. Version 3: the reviewer that keeps asking (written before any result, 2026-12-28)
+
+Programs: `pipeline/s4_6_looks.py` (the questions), `s4_6_train.py` (R03), `s4_6_warm.py` (R01 and R02 on the warm-up days),
+`s4_scorecard.py` option C. Queue: `kaggle/queue_r03.json`.
+
+- **When it is asked.** At a spot's first image, and after a "no" at every later image where it still alarms. The first yes sends it.
+  Every spot is asked by itself, also those near a silent one or burning since the day before and silent.
+- **What it sees.** The detector's inputs now; the place's history that day within 3 pixels (duration, trend, strongest moment,
+  pixels, NOAA's alarms, drift); the patch summary from when it first alarmed. Never anything after the question.
+- **Model.** One LightGBM, R01's settings, 120 training days, each spot weighs the same. Labels are the same rules, applied at the
+  time of each question. Nothing is searched. It counts as version 3 of 10.
+- **Thresholds.** Keep 100% to 30% of the real first looks (17 values); later questions use the same threshold or a stricter one (+1, +2 in
+  log-odds): 51 settings. R01 and R02 had 52 each, so the luck of picking the best is similar.
+- **Verdict.** As in §2: fewest false or doubtful a day among those meeting D1–D6 and H2; success ≤ 20.
+- **Is the idea better?** Compared with R01 and R02 with their own warm-up answers: fires found and big fires at a similar number of
+  alerts, and the fewest alerts that meet D1–D6. Speed is watched: a late yes makes the lead shorter.
+- **Checks on Kaggle:** "always yes" equals the detector alone; less than 1% of spots without a score; R01 and R02 reproduce a development day.

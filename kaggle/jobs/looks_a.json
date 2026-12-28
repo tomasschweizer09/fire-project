@@ -1,0 +1,19 @@
+{
+ "script": "pipeline/s4_6_looks.py",
+ "args": [
+  "--runs",
+  "train00,train01,train02,train03,train04,train05,train06,train07,train08,train09",
+  "--workers",
+  "4",
+  "--report",
+  "{out}/looks_report.json"
+ ],
+ "data_mode": "factory",
+ "keep": [
+  "looks"
+ ],
+ "link_dirs": [
+  "harvest"
+ ],
+ "note": "Stage 4, R03: every question to the reviewer that keeps asking, train00-09"
+}

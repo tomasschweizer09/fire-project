@@ -1,0 +1,42 @@
+{
+ "steps": [
+  {
+   "script": "pipeline/s4_6_looks.py",
+   "args": [
+    "--runs",
+    "warm00,warm01",
+    "--workers",
+    "4",
+    "--report",
+    "{out}/looks_report.json"
+   ]
+  },
+  {
+   "script": "pipeline/s4_2_examples.py",
+   "args": [
+    "--runs",
+    "warm00,warm01",
+    "--workers",
+    "4",
+    "--report",
+    "{out}/examples_report.json"
+   ]
+  },
+  {
+   "script": "pipeline/s4_6_warm.py",
+   "args": [
+    "--out",
+    "{out}/warm"
+   ]
+  }
+ ],
+ "data_mode": "factory",
+ "keep": [
+  "looks"
+ ],
+ "link_dirs": [
+  "harvest",
+  "examples"
+ ],
+ "note": "the 10 warm-up days: questions for R03, and R01's and R02's own answers"
+}

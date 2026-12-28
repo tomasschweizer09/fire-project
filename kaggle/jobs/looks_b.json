@@ -1,0 +1,19 @@
+{
+ "script": "pipeline/s4_6_looks.py",
+ "args": [
+  "--runs",
+  "train10,train11,train12,train13,train14,train15,train16,train17,train18,train19,dev00,dev01,dev02,dev03,dev04",
+  "--workers",
+  "4",
+  "--report",
+  "{out}/looks_report.json"
+ ],
+ "data_mode": "factory",
+ "keep": [
+  "looks"
+ ],
+ "link_dirs": [
+  "harvest"
+ ],
+ "note": "the same, train10-19 and the development days"
+}

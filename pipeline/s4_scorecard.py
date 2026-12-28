@@ -25,6 +25,15 @@ looks, the same threshold and stricter ones (+1 and +2 in log-odds). Chosen, per
 alerts a day (fire season) among those meeting D1-D6 and H2. Success: 20 a day; full target: 10.
 
 Input: scores <version>_dev.parquet with date, start, row0, col0, label, arg, score, score_10, score_20 (0 to 1).
+  own     (automatic, when the scores include the warm-up days) the reviewer's own answers. Then the other three are not used.
+
+Option C, for a reviewer that can be asked at every image (R03, pipeline/s4_6_looks.py; its scores have a column "ts"):
+every spot is asked at its first image of the day, and after a "no" at every later image where it still alarms. The first
+yes sends it from then on. First looks use the threshold; later ones the same or a stricter one (LATER), because many
+questions give many chances to be wrong. A spot near one already sent follows it; near a silent one it is asked by itself. A
+spot burning at 03:00 UTC goes on if it was sent the day before, and is asked if not. The list of thresholds goes down
+to keeping 30% of the real first looks (KEEP_C), because the later questions bring fires back.
+
 Speed (S1-S3) is measured for: the chosen settings, the fewest alerts meeting D1-D6, the fewest of all, always yes and
 W02 alone, whether or not something is chosen.
 
@@ -58,6 +67,7 @@ from fires.config import RESULTS  # noqa: E402
 TREE = json.loads((RESULTS / "stage3" / "tree_final.json").read_text(encoding="utf-8"))
 THR, RULE = (TREE["detector_setting_for_stage4"][k] for k in ("threshold_raw", "rule"))
 KEEP = [1.0, 0.995, 0.99, 0.98, 0.97, 0.95, 0.93, 0.90, 0.87, 0.84, 0.80, 0.75, 0.70]
+KEEP_C = KEEP + [0.60, 0.50, 0.40, 0.30]
 LATER = [0.0, 1.0, 2.0]
 COMPARE = ("always_yes", "A_0.84", "A_0.75", "A_0.7", "B_0.84_0", "B_0.75_0", "B_0.7_0")   # also with --warmup all / none
 NEVER = 10**12
@@ -86,11 +96,25 @@ class Day:
                 df.assign(ts=df.scan.values.astype("datetime64[s]").astype("int64"))[["ts", "row", "col", det]],
                 on=["ts", "row", "col"])
             self.w = f.groupby("i")[det].max().reindex(range(len(E))).values
-        m = E.merge(R[R.date == date].drop(columns="date"), left_on=["start", "row", "col"],
+        self.asked = None
+        if "ts" in R:       # option C: event -> its looks in time order, matched by the pixel each look was asked at
+            q = px[["ts", "row", "col", "i"]].astype("int64").merge(R[R.date == date], on=["ts", "row", "col"], validate="one_to_one")
+            q = q.sort_values(["i", "ts"])
+            self.asked = {i: (g.ts.values, g.score.values) for i, g in q.groupby("i")}
+            self.s = np.zeros((len(E), 3))
+            self.unmatched = sum(i not in self.asked for i in np.nonzero(E.end.values >= a0)[0])
+        else:
+            self.old_scores(E, R[R.date == date])
+        self.near_links(px)
+
+    def old_scores(self, E, R):
+        """R01 and R02: three looks per new spot."""
+        m = E.merge(R.drop(columns="date"), left_on=["start", "row", "col"],
                     right_on=["start", "row0", "col0"], how="left", validate="one_to_one")
         self.s = m[["score", "score_10", "score_20"]].values
         self.unmatched = int((np.isnan(self.s[:, 0]) & (self.kind == "new")).sum())
-        self.unused = int((R.date == date).sum() - (~np.isnan(self.s[:, 0]) & (self.kind == "new")).sum())
+
+    def near_links(self, px):
         # earlier spots of the day within 5 km of a "near" event's first pixels
         near = S.cKDTree(S.xyz(px.lat.values, px.lon.values)) if len(px) else None
         self.links = {}
@@ -104,7 +128,23 @@ class Day:
     def decide(self, v, sent_before):
         """Time from which each event's alerts go out (NEVER = silent). t1 None: option A."""
         ok = np.full(len(self.start), NEVER)
-        if self.warm:
+        if self.asked is not None:
+            before = {i for i, t, x, c in zip(self.px.i, self.px.ts, self.px.row, self.px["col"]) if t < self.a0 and (t, x, c) in sent_before}
+            for i in range(len(ok)):            # in time order
+                if i in before:
+                    ok[i] = self.start[i]
+                    continue
+                if i in self.asked:
+                    t, p = self.asked[i]
+                    yes = p >= v["t1"]
+                    yes[0] = p[0] >= v["t0"]
+                    if yes.any():
+                        ok[i] = t[np.argmax(yes)] if np.argmax(yes) else self.start[i]
+                near = min((ok[j] for j in self.links.get(i, [])), default=NEVER)
+                if near < NEVER:
+                    ok[i] = min(ok[i], max(near, self.start[i]))
+            return ok
+        if self.warm and v["warmup"] != "own":
             go = (self.kind != "near") & (self.w >= v["cut"])
             ok[go] = self.start[go]
         else:
@@ -226,9 +266,11 @@ def one_block(job):
     return b, out
 
 
-def variants(R, warmups):
+def variants(R, warmups, warm=()):
     """The fixed list of settings, for each way to treat the warm-up day."""
-    a = R[R["arg"]]
+    if "ts" in R:
+        return variants_c(R)
+    a = R[R["arg"] & ~R.date.isin(warm)]
     s = a[a.label == "real"].score.dropna().values
     logit = lambda p: np.log(np.clip(p, 1e-6, 1 - 1e-6) / (1 - np.clip(p, 1e-6, 1 - 1e-6)))  # noqa: E731
     base = [{"option": "A", "keep": None, "t0": -1.0, "t1": None}]
@@ -244,11 +286,25 @@ def variants(R, warmups):
         cut = -np.inf if yes.all() else float(np.quantile(a.W02, 1 - yes.mean(), method="lower"))
         name = "always_yes" if v["keep"] is None else f"{v['option']}_{v['keep']}" + (f"_{v['later']:.0f}" if "later" in v else "")
         for u in warmups:
-            if u != "match" and name not in COMPARE:
+            if u not in ("match", "own") and name not in COMPARE:
                 continue
             V.append({**v, "name": name, "id": f"{name}|{u}", "warmup": u, "accepted": round(float(yes.mean()), 4),
                       "cut": cut if u == "match" else -np.inf})
     return V
+
+
+def variants_c(R):
+    """Option C. The threshold comes from the first looks of the new real spots in Argentina, scored days."""
+    a = R[R["arg"] & (R.set == "dev")]
+    a = a.assign(first=a.ts == a.groupby(["date", "start", "row0", "col0"]).ts.transform("min"))
+    s = a[a["first"] & (a.kind == "new") & (a.label == "real")].score.values
+    logit = lambda p: np.log(np.clip(p, 1e-6, 1 - 1e-6) / (1 - np.clip(p, 1e-6, 1 - 1e-6)))  # noqa: E731
+    V = [{"option": "C", "keep": None, "t0": -1.0, "t1": -1.0, "name": "always_yes"}]
+    for k in KEEP_C:
+        t0 = float(np.quantile(s, 1 - k, method="lower"))
+        V += [{"option": "C", "keep": k, "later": x, "t0": t0, "t1": float(1 / (1 + np.exp(-(logit(t0) + x)))),
+               "name": f"C_{k}_{x:.0f}"} for x in LATER]
+    return [{**v, "warmup": "own", "id": f"{v['name']}|own"} for v in V]
 
 
 def join(parts, k):
@@ -305,14 +361,20 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     det = a.detector
     src = Path(a.scores) if Path(a.scores).exists() else S.S2 / a.scores        # on Kaggle: a linked folder in stage2
-    R = pd.read_parquet(src)[["date", "start", "row0", "col0", "label", "arg", "W02", "score", "score_10", "score_20"]]
+    R = pd.read_parquet(src)
+    c = "ts" in R
+    R = R[["date", "start", "row0", "col0", "label", "arg", "W02", "score"] + (["set", "kind", "ts", "row", "col"] if c else ["score_10", "score_20"])]
     R["date"] = R.date.astype(str)
     days = pd.read_csv(RESULTS / "stage3" / "days.csv")
     every = sorted(days[days.set == "dev"].block.unique())
     blocks = a.blocks.split(",") if a.blocks else every
-    V = variants(R, a.warmup.split(","))
-    speed = {v["id"] for v in V if v["warmup"] == "match"}
-    keep = ["date", "start", "row0", "col0", "score", "score_10", "score_20"]
+    warm = set(days[(days.set == "dev") & ~days.scored].date)
+    own = warm <= set(R.date)
+    if c and not own:
+        sys.exit("option C needs the warm-up days scored too")
+    V = variants(R, ["own"] if own else a.warmup.split(","), warm)
+    speed = {v["id"] for v in V if v["warmup"] in ("match", "own")}
+    keep = ["date", "start", "row0", "col0", "score"] + (["ts", "row", "col"] if c else ["score_10", "score_20"])
     jobs = [(b, det, a.folder, R.loc[R.date.isin(days[days.block == b].date), keep], V, speed) for b in blocks]
     got = pool(jobs, a.workers)
     missing = [b for b in blocks if got[b] is None]
@@ -340,13 +402,13 @@ def main():
         r = join(parts, i)
         q = judge(Q.count(r, D, "REV", 0.5, "first", False), nq, shares(r["got"]), ref, hours)
         rows.append({**{k: x for k, x in q.items() if k not in ("score", "thr", "rule")}, **v})
-    main_way = [r for r in rows if r["warmup"] == "match"]
+    main_way = [r for r in rows if r["warmup"] in ("match", "own")]
     fewest = lambda g: min(g, key=lambda r: r["not_real_per_day"]) if g else None  # noqa: E731
     rep = {"name": a.name, "trial": bool(a.blocks), "blocks": blocks, "scored_days": int(D.scored.sum()), "spots": info,
            "references": refs, "h2_hours": hours, "h2_reference_E13": ref,
            "rule": __doc__.split("Chosen, per option:")[1].split("Input")[0].strip(), "chosen": {}, "speed": {}, "all": rows}
     pick = {}
-    for o in ("A", "B"):
+    for o in ("C",) if c else ("A", "B"):
         g = [r for r in main_way if r["option"] == o and r["keep"] is not None]
         det_ok = [r for r in g if r["D1_D5"] and r["D6"]]
         c = fewest([r for r in det_ok if r["H2"]])
@@ -362,7 +424,7 @@ def main():
     # which of NOAA's real fires H2 counts, one by one, with each way to treat the warm-up day
     g = join(parts, "E13")["got"].rename(columns={"got": "E13"}).assign(detector_alone=join(parts, "detector_alone")["got"].got)
     for i, v in enumerate(V):
-        if v["name"] in ("always_yes", "A_0.7", "B_0.75_0"):
+        if v["name"] in ("always_yes", "A_0.7", "B_0.75_0", "C_0.7_0", "C_0.5_0"):
             g[v["id"]] = join(parts, i)["got"].got
     g.to_csv(out / f"{a.name}_h2_fires.csv", index=False)
     rep["cards"] = cards
