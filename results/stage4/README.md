@@ -84,4 +84,9 @@ the program's header. It needs the development days of the harvest, so there is 
 ## 4.4 The first deep learning reviewer (R02)
 
 A convolutional network on the 32 x 32 patches of the last hour plus a few numbers of the detector. Settings fixed in
-advance, 12 passes over the data. It counts as version 2 of 10. Not trained on the real data yet.
+advance, 12 passes over the data. It counts as version 2 of 10.
+
+**Trained on 2026-12-27** (120 days, 132,513 alerts, 39 minutes on a Kaggle GPU). On the same alerts it ties with R01: AUC
+0.842 against 0.848 on 22 training days left out, 0.868 against 0.862 on the 30 development days (whole region, first
+look). In Argentina R01 is slightly ahead at the first look (0.868 against 0.861 on the development days). The scorecards
+of both are running. Details: `LOG.md`, 2026-12-27.

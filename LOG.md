@@ -71,7 +71,21 @@ trained on Kaggle on the 120 training days.
 
 Argentina alone is similar (first look: AUC 0.845). A little better than the early reading with 36 days (0.822).
 
-**Running now:** R01's scorecard (real fires and false alarms per day) and R02's training on a GPU.
+**R02, the first deep learning reviewer (21:12).** It trained on Kaggle's GPU without errors, in 39 minutes. Compared with R01
+on exactly the same alerts (AUC; 0.5 = guessing, 1 = perfect):
+
+| Alerts | R01, first look | R02, first look | R01, 10 min | R02, 10 min | R01, 20 min | R02, 20 min |
+|---|---|---|---|---|---|---|
+| 22 training days left out, whole region | 0.848 | 0.842 | 0.858 | 0.856 | 0.862 | 0.859 |
+| 22 training days left out, Argentina | 0.852 | 0.837 | 0.861 | 0.850 | 0.863 | 0.855 |
+| 30 development days, whole region | 0.862 | 0.868 | 0.868 | 0.881 | 0.871 | 0.882 |
+| 30 development days, Argentina | 0.868 | 0.861 | 0.872 | 0.873 | 0.872 | 0.873 |
+
+A tie: each wins in some rows, by little. The first deep learning version does **not** clearly beat the simple reviewer.
+In Argentina, on the development days, removing 90% of the false alerts at the first look keeps 59% of the real ones with
+R01 and 55% with R02. What decides is the scorecard.
+
+**Running now (21:47):** the scorecards of R01 and R02 (real fires and false alarms per day).
 
 ---
 
