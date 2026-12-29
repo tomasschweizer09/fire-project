@@ -184,3 +184,32 @@ Programs: `pipeline/s4_6_looks.py` (the questions), `s4_6_train.py` (R03), `s4_6
 - **Is the idea better?** Compared with R01 and R02 with their own warm-up answers: fires found and big fires at a similar number of
   alerts, and the fewest alerts that meet D1–D6. Speed is watched: a late yes makes the lead shorter.
 - **Checks on Kaggle:** "always yes" equals the detector alone; less than 1% of spots without a score; R01 and R02 reproduce a development day.
+
+## 12. Version 4 (R04): labels that don't follow the satellite's timetable (written before any result, 2026-12-29)
+
+Approved by the owner on 2026-12-29. Program: `pipeline/s4_6_train.py --name R04 --seen_hours 3 --unproven 0.5`. Queue: `kaggle/queue_r04.json`.
+
+**Why.** R03 goes quiet from 15 to 19 h. On the 120 training days, 33% of the "false" looks of 15–16 h had a VIIRS or MODIS fire point within
+5 km in the 3 h before: the rule only looks at the 12 h after, and there the next pass is about 9 h away.
+
+**Tested first, by cross-validation on training days only** (two separate thirds of the days, 3 parts, 200 trees; no development day, no version
+spent). All at the same strictness: 10% of the "false" looks that a pass did check are accepted. Share accepted, Argentina:
+
+| Labels for training | NOAA fires confirmed, 15–19 h | Same, other hours | False never checked |
+|---|---|---|---|
+| As in R03 | 53–56% | 92% | 16% |
+| Leave out the false never checked (option 2 of §10) | 99% | 95% | **62%: accepts almost everything at 17–23 h. Dropped** |
+| Real also if seen in the 3 h before | 75–77% | 88–89% | 15% |
+| The same, and the false never checked weigh half (**chosen**) | 82% | 91% | 22% |
+
+Taking the hour and the sun's height out of the inputs changed little. "Confirmed" uses the new rule; with R03's labels 15–19 h goes from 38% to 71%.
+The second and last rows were each tested on one third only.
+
+**Rules**
+- Training labels: real = a point within 5 km in the 12 h after **or the 3 h before**; a "false" that no VIIRS pass looked at while the spot still alarmed
+  (up to 1 h after its last question) weighs half. Everything else is R03: inputs, settings, 120 days, thresholds, option C.
+- The scorecard, its labels and the targets do not change. Verdict as in §2. One version, 4 of 10; nothing is searched on the development days.
+- Reported beside it, for information only: how many "false or doubtful" alerts had a fire point in the 3 h before.
+- **What would count as better than R03:** more NOAA fires flagged at 16–19 h at about 38 alerts a day (R03: 62 of 128), and fewer alerts to meet
+  D1–D6 and H2 (R03: 129).
+- Known limit: doubtful looks were left out when the questions were made, so those seen in the 3 h before are not recovered.

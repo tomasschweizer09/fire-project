@@ -1,0 +1,19 @@
+{
+ "script": "pipeline/s4_6_train.py",
+ "args": [
+  "--out",
+  "{out}/followup",
+  "--name",
+  "R04",
+  "--seen_hours",
+  "3",
+  "--unproven",
+  "0.5"
+ ],
+ "data_mode": "factory",
+ "keep": [],
+ "link_dirs": [
+  "looks"
+ ],
+ "note": "Stage 4: R04, version 4 of 10: R03 with corrected training labels"
+}

@@ -50,6 +50,17 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-29 (midday): research before version 4, and version 4 launched
+
+**What.** The owner asked to investigate before iterating. The version 4 proposed below (leave out the false alerts nobody could refute) was tested by
+cross-validation on training days and **dropped**: it accepts almost everything in the hours without satellite passes. A better fix was found: a third of
+the "false" examples of 15–16 h were fires seen by a satellite less than 3 h before. R04 corrects those labels. Rules, numbers and what would
+count as better, written before the result: `research/14_stage4_plan.md` §12. Versions used: 4 of 10. Locked days closed.
+
+**Checks before launching:** ✅ the label program gives the same as the test on 5 training days; ✅ a small trial run works.
+
+---
+
 ## 2026-12-29: version 3 scored: far fewer false alerts, but it goes quiet in the afternoon
 
 **What.** The night's five Kaggle steps finished without errors, the last ones started from GitHub with the laptop off. Versions used: 3 of 10.

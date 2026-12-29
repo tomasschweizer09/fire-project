@@ -1,0 +1,25 @@
+{
+ "steps": [
+  {
+   "script": "pipeline/s4_scorecard.py",
+   "args": [
+    "--scores",
+    "followup/R04_dev.parquet",
+    "--name",
+    "R04",
+    "--out",
+    "{out}/scorecard",
+    "--workers",
+    "4"
+   ]
+  }
+ ],
+ "data_mode": "factory",
+ "keep": [],
+ "link_allday": true,
+ "link_dirs": [
+  "dev_v3c",
+  "followup"
+ ],
+ "note": "Stage 4: scorecard of R04"
+}

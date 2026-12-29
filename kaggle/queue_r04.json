@@ -1,0 +1,30 @@
+[
+ {
+  "name": "fires-followup-r04",
+  "job": "kaggle/jobs/followup_r04.json",
+  "kernels": [
+   "fires-looks-a",
+   "fires-looks-b",
+   "fires-looks-warm"
+  ]
+ },
+ {
+  "name": "fires-scorecard-r04",
+  "job": "kaggle/jobs/scorecard_r04.json",
+  "after": [
+   "fires-followup-r04"
+  ],
+  "kernels": [
+   "fires-score-v3-r3-0",
+   "fires-score-v3-r3-1",
+   "fires-score-v3-r3-2",
+   "fires-score-v3-r3-3",
+   "fires-allday-dev-0",
+   "fires-allday-dev-1",
+   "fires-allday-dev-2",
+   "fires-allday-dev-3",
+   "fires-allday-dev-4",
+   "fires-followup-r04"
+  ]
+ }
+]
