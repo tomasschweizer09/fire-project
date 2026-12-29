@@ -153,8 +153,8 @@ class Day:
             for i, t, r, c in zip(old.i, old.ts, old.row, old["col"]):
                 if (t, r, c) in sent_before:
                     ok[i] = self.start[i]
-            if self.warm:       # nobody asked these reviewers about spots already burning when the warm-up day starts: imitated
-                go = (self.kind == "before") & (self.w >= v["cut"])
+            if self.warm:       # spots already burning when the warm-up day starts have no answer: imitated
+                go = (self.kind != "near") & np.isnan(self.s[:, 0]) & (self.w >= v["cut"])
                 ok[go] = self.start[go]
             new = self.kind == "new"
             ok[new & (self.s[:, 0] >= v["t0"])] = self.start[new & (self.s[:, 0] >= v["t0"])]
