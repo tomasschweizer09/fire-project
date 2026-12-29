@@ -1,0 +1,27 @@
+# Burn scars around the afternoon alerts of the training days (pipeline/s4_8_scars.py), in 8 parts at the same time.
+# Reads public Sentinel-2 images; no secrets. Started by hand: gh workflow run scars.yml
+name: scars
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  look:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --no-dev
+      - run: uv run --no-sync python -X utf8 pipeline/s4_8_scars.py run --part ${{ matrix.part }} --parts 8 --out part_${{ matrix.part }}.parquet
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: part_${{ matrix.part }}
+          path: part_${{ matrix.part }}.parquet

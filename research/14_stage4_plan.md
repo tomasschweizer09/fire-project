@@ -216,3 +216,25 @@ The second and last rows were each tested on one third only.
 
 **Result (2026-12-29).** ❌ Success not reached: 100 a day with D1–D6 and H2 (R03 129, R02 126). Both "better than R03" conditions are met, by little (65 against
 62 of 128 at about 38 a day). Details: `results/stage4/README.md`, "R04".
+
+## 13. Version 5 (R05): a deep learning reviewer that sees the sequence, joined to the trees (written before any result, 2026-12-29)
+
+Approved by the owner on 2026-12-29 (scar search, and training). Why: `research/15_reviewer_next.md`. Programs: `pipeline/s4_8_scars.py`, `s4_8_labels.py`, `s4_8_sequences.py`, `s4_8_train.py`.
+
+**Step 1, labels.** Burn scars around every unproven afternoon "false" spot of the training days (22,812 spots, 15:00–19:59, whole region), plus 3,000 "false" ones a pass did check and 2,500
+real ones. In each latitude band (north of 20°S, 20–28°S, south of 28°S), with r, b and u the share with a new scar ≥ 5 ha among real, checked and unproven spots:
+- share of fires among the unproven, π = (u − b) / (r − b), kept between 0.02 and 0.6;
+- the training answer of an unproven spot is a probability: with scar π·r/u, without π·(1 − r)/(1 − u), and π when there is no usable image or VIIRS saw another fire there between the two images.
+- Other looks keep R04's labels and weights. If r − b < 0.10 in a band, scars say nothing there and R04's labels stay.
+- Development labels, targets and the scorecard don't change.
+
+**Step 2, network.** It answers the same questions as R03 and R04 with three views, nothing after the question: the image patches (the hour before the spot first alarmed, and 10 and 20 minutes later when
+already past), the place's last 4 hours image by image, and the trees' 122 numbers. About 1 million weights, 10 passes, nothing searched.
+
+**Step 3, joining.** Score = average, in log-odds, of the candidate's score (R03 and R04) and R05's.
+
+**Gate, on training days only.** The first of the 5 groups of days is held out; trees and network learn from the other four. First looks of new spots, Argentina, real against checked "false" (R04's
+"real", without soft labels). **The scorecard runs, and version 5 is spent, only if joining leaves at least 10% fewer false looks than the trees when 90% of the real ones are kept.** If not: stop and report.
+
+**What counts as better than the candidate (50.6 a day):** same program as the candidate (tree's yes counts from 15 h); among the thresholds, fewest false or doubtful a day with D1–D6 and
+no hour of 7–22 h below the live tree. Better = at least 10% fewer than 50.6. The success line (≤ 20 with D1–D6 and H2) stays.
