@@ -1,0 +1,303 @@
+{
+ "version": "R05",
+ "trial": false,
+ "train_days": 120,
+ "questions": 669864,
+ "patches": 133594,
+ "weights": 1000737,
+ "settings": {
+  "passes": 10,
+  "batch": 512,
+  "lr": 0.0015,
+  "decay": 0.03,
+  "width": 48,
+  "per_spot": 2
+ },
+ "labels": {
+  "real": 392886,
+  "unproven": 157272,
+  "soft": 46432,
+  "soft_mean": 0.214
+ },
+ "held_days": [
+  "2019-05-01",
+  "2019-07-19",
+  "2019-10-25",
+  "2019-12-10",
+  "2020-01-21",
+  "2020-06-18",
+  "2020-10-07",
+  "2020-10-31",
+  "2021-03-17",
+  "2021-07-07",
+  "2021-09-09",
+  "2021-12-13",
+  "2021-12-14",
+  "2022-02-10",
+  "2022-02-13",
+  "2022-03-04",
+  "2022-03-09",
+  "2022-03-16",
+  "2022-03-29",
+  "2023-04-25",
+  "2023-11-02",
+  "2023-12-28"
+ ],
+ "held": {
+  "first looks, Argentina": {
+   "trees": {
+    "real": 2220,
+    "false": 2372,
+    "auc": 0.8981,
+    "false_removed_keeping_98": 0.4549,
+    "false_removed_keeping_95": 0.6454,
+    "false_removed_keeping_90": 0.7753
+   },
+   "network": {
+    "real": 2220,
+    "false": 2372,
+    "auc": 0.8818,
+    "false_removed_keeping_98": 0.481,
+    "false_removed_keeping_95": 0.6193,
+    "false_removed_keeping_90": 0.7369
+   },
+   "joined": {
+    "real": 2220,
+    "false": 2372,
+    "auc": 0.9012,
+    "false_removed_keeping_98": 0.4958,
+    "false_removed_keeping_95": 0.6632,
+    "false_removed_keeping_90": 0.7702
+   }
+  },
+  "first looks, region": {
+   "trees": {
+    "real": 7310,
+    "false": 7696,
+    "auc": 0.8883,
+    "false_removed_keeping_98": 0.3855,
+    "false_removed_keeping_95": 0.605,
+    "false_removed_keeping_90": 0.7521
+   },
+   "network": {
+    "real": 7310,
+    "false": 7696,
+    "auc": 0.8837,
+    "false_removed_keeping_98": 0.4015,
+    "false_removed_keeping_95": 0.6368,
+    "false_removed_keeping_90": 0.7497
+   },
+   "joined": {
+    "real": 7310,
+    "false": 7696,
+    "auc": 0.8979,
+    "false_removed_keeping_98": 0.4483,
+    "false_removed_keeping_95": 0.6598,
+    "false_removed_keeping_90": 0.7785
+   }
+  },
+  "all looks, Argentina": {
+   "trees": {
+    "real": 18073,
+    "false": 6610,
+    "auc": 0.9234,
+    "false_removed_keeping_98": 0.5811,
+    "false_removed_keeping_95": 0.7209,
+    "false_removed_keeping_90": 0.8033
+   },
+   "network": {
+    "real": 18073,
+    "false": 6610,
+    "auc": 0.9162,
+    "false_removed_keeping_98": 0.5531,
+    "false_removed_keeping_95": 0.6982,
+    "false_removed_keeping_90": 0.7711
+   },
+   "joined": {
+    "real": 18073,
+    "false": 6610,
+    "auc": 0.9279,
+    "false_removed_keeping_98": 0.6005,
+    "false_removed_keeping_95": 0.7328,
+    "false_removed_keeping_90": 0.808
+   }
+  },
+  "first looks, Argentina, 15-19 h": {
+   "trees": {
+    "real": 473,
+    "false": 516,
+    "auc": 0.9091,
+    "false_removed_keeping_98": 0.5349,
+    "false_removed_keeping_95": 0.6919,
+    "false_removed_keeping_90": 0.7984
+   },
+   "network": {
+    "real": 473,
+    "false": 516,
+    "auc": 0.8846,
+    "false_removed_keeping_98": 0.5891,
+    "false_removed_keeping_95": 0.6667,
+    "false_removed_keeping_90": 0.7287
+   },
+   "joined": {
+    "real": 473,
+    "false": 516,
+    "auc": 0.9121,
+    "false_removed_keeping_98": 0.6395,
+    "false_removed_keeping_95": 0.7345,
+    "false_removed_keeping_90": 0.7984
+   }
+  }
+ },
+ "curve": [
+  {
+   "pass": 1,
+   "train_loss": 0.462,
+   "network_auc": 0.8759,
+   "network_false_removed_keeping_90": 0.6952,
+   "joined_auc": 0.9004,
+   "joined_false_removed_keeping_90": 0.7825,
+   "seconds": 111.2
+  },
+  {
+   "pass": 2,
+   "train_loss": 0.4124,
+   "network_auc": 0.8776,
+   "network_false_removed_keeping_90": 0.7285,
+   "joined_auc": 0.9019,
+   "joined_false_removed_keeping_90": 0.7841,
+   "seconds": 99.7
+  },
+  {
+   "pass": 3,
+   "train_loss": 0.4015,
+   "network_auc": 0.879,
+   "network_false_removed_keeping_90": 0.7496,
+   "joined_auc": 0.9006,
+   "joined_false_removed_keeping_90": 0.7871,
+   "seconds": 99.7
+  },
+  {
+   "pass": 4,
+   "train_loss": 0.3948,
+   "network_auc": 0.8909,
+   "network_false_removed_keeping_90": 0.7669,
+   "joined_auc": 0.9052,
+   "joined_false_removed_keeping_90": 0.7947,
+   "seconds": 99.6
+  },
+  {
+   "pass": 5,
+   "train_loss": 0.3891,
+   "network_auc": 0.8996,
+   "network_false_removed_keeping_90": 0.7879,
+   "joined_auc": 0.9086,
+   "joined_false_removed_keeping_90": 0.8078,
+   "seconds": 99.8
+  },
+  {
+   "pass": 6,
+   "train_loss": 0.3851,
+   "network_auc": 0.8917,
+   "network_false_removed_keeping_90": 0.766,
+   "joined_auc": 0.9052,
+   "joined_false_removed_keeping_90": 0.7972,
+   "seconds": 99.7
+  },
+  {
+   "pass": 7,
+   "train_loss": 0.3807,
+   "network_auc": 0.8929,
+   "network_false_removed_keeping_90": 0.7905,
+   "joined_auc": 0.9056,
+   "joined_false_removed_keeping_90": 0.8019,
+   "seconds": 99.6
+  },
+  {
+   "pass": 8,
+   "train_loss": 0.377,
+   "network_auc": 0.9,
+   "network_false_removed_keeping_90": 0.7875,
+   "joined_auc": 0.9084,
+   "joined_false_removed_keeping_90": 0.8019,
+   "seconds": 99.6
+  },
+  {
+   "pass": 9,
+   "train_loss": 0.3752,
+   "network_auc": 0.8998,
+   "network_false_removed_keeping_90": 0.7917,
+   "joined_auc": 0.9079,
+   "joined_false_removed_keeping_90": 0.8023,
+   "seconds": 99.8
+  },
+  {
+   "pass": 10,
+   "train_loss": 0.3805,
+   "network_auc": 0.8818,
+   "network_false_removed_keeping_90": 0.7369,
+   "joined_auc": 0.9012,
+   "joined_false_removed_keeping_90": 0.7702,
+   "seconds": 100.0
+  }
+ ],
+ "gate": {
+  "rule": "at least 10% fewer checked false first looks in Argentina, keeping 90% of the real",
+  "fewer": -0.0227,
+  "pass": false
+ },
+ "curve_all_days": [
+  {
+   "pass": 1,
+   "train_loss": 0.4555,
+   "seconds": 94.2
+  },
+  {
+   "pass": 2,
+   "train_loss": 0.4079,
+   "seconds": 94.0
+  },
+  {
+   "pass": 3,
+   "train_loss": 0.3979,
+   "seconds": 94.1
+  },
+  {
+   "pass": 4,
+   "train_loss": 0.3898,
+   "seconds": 94.0
+  },
+  {
+   "pass": 5,
+   "train_loss": 0.3849,
+   "seconds": 94.1
+  },
+  {
+   "pass": 6,
+   "train_loss": 0.3806,
+   "seconds": 93.9
+  },
+  {
+   "pass": 7,
+   "train_loss": 0.3766,
+   "seconds": 94.0
+  },
+  {
+   "pass": 8,
+   "train_loss": 0.3723,
+   "seconds": 94.2
+  },
+  {
+   "pass": 9,
+   "train_loss": 0.3703,
+   "seconds": 94.4
+  },
+  {
+   "pass": 10,
+   "train_loss": 0.3752,
+   "seconds": 94.2
+  }
+ ],
+ "sha256": "2ddfc31a06dcbdbd83b13699b887636b733db8f44ad1329a6e4525459c2884b8",
+ "minutes": 47.2
+}

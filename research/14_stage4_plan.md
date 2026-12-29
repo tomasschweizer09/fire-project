@@ -241,3 +241,12 @@ no hour of 7–22 h below the live tree. Better = at least 10% fewer than 50.6. 
 
 **Step 1 done (2026-12-29, before any training).** All 28,312 spots looked at (26,785 usable). Share with a scar, real / checked false / unproven: north of 20°S 51 / 23 / 34%, 20–28°S 56 / 24 / 28%,
 south of 28°S 65 / 24 / 29%. So about 40%, 15% and 11% of the unproven afternoon spots would be fires (mean answer 0.20, against 0 with half weight in R04). `results/stage4/scars_train/soft.json`.
+
+**Step 2 result (2026-12-29): the gate did not pass ❌.** Trained on Kaggle (commit 46cee8d, 47 minutes, SHA-256 2ddfc31a…2884b8). On the 22 held-out training days, first looks in Argentina, joining R05
+leaves 2.3% **more** checked false looks than the trees alone, keeping 90% of the real ones (needed: at least 10% fewer; 95% interval over days: from 10% more to 8% fewer). AUC: trees 0.898, network 0.882,
+joined 0.901. Over the whole region: 0.888, 0.884, 0.898, with 11% fewer. By the rule the scorecard was not run and version 5 is not spent (4 of 10 used). R05's answers for the development days were not looked at.
+
+**Something odd, not explained.** In the last pass the training error went up (0.3752 to 0.3805; also in the second training, 0.3703 to 0.3752) and the held-out AUC of the network fell from 0.900 to 0.882, when the
+learning rate is almost zero and nothing should change. After passes 5 to 9 joining left 10 to 15% fewer false looks. Taking one of those passes now would be choosing by the result, so it was not done.
+Checked without finding the cause: the schedule is right, and in a small repeat without a GPU the weights hardly move in the last pass. Not checked: the GPU's reduced precision. The network's
+stored averages (batch normalization) are a suspect: with one day of training data the error is 0.470 with them and 0.448 without.

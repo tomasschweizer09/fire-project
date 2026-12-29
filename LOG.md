@@ -50,6 +50,24 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-29 (late night): better labels, and a deep learning reviewer that did not pass its gate
+
+**What.** The owner approved the burn scar search on the training days and training a model. Rules written before any result: `research/14_stage4_plan.md`, section 13.
+
+- ✅ **Burn scars for 28,312 training alerts**, on GitHub (12 minutes or less, laptop not used). About 40% (north of 20°S), 15% (20–28°S) and 11% (south) of the afternoon alerts nobody could check look like real fires.
+  Each now has a probability as its label (`results/stage4/scars_train/`).
+- ✅ **R05 trained on Kaggle** (GPU, 47 minutes): a network of 1 million weights that sees the pictures, the last 4 hours image by image, and the trees' numbers.
+- ❌ **Gate: at least 10% fewer false alerts than the trees on 22 training days kept apart. Result: 2% more** (between 10% more and 8% fewer). So the scorecard was not run, and version 5 is not spent (4 of 10 used).
+- ⚠️ **The last pass of the training got worse when it should not change**, in both trainings. Passes 5 to 9 were 10 to 15% better than the trees. The cause was not found, so the ❌ is not firm, but a better pass was not
+  picked by hand: that would be choosing by the result.
+- The candidate stays the same: 51 false or doubtful a day, 41% of fires, 36 of 37 big ones. Not live.
+
+**What it means.** Even in its good passes the network removes about 12% more false alerts than the trees. That would bring 51 a day to about 45, not to 20.
+
+**Your call.** Whether to repeat this training once, with extra measurements to find what fails in the last pass (about 50 minutes of Kaggle, no version spent), with the same gate.
+
+---
+
 ## 2026-12-29 (night): hybrid candidate frozen, and the afternoon "false" alerts checked
 
 **What.** Two steps the owner approved. Nothing trained, no Kaggle run, no version used, not live. Rules written first: `research/15_reviewer_next.md`, section 4.

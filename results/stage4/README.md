@@ -267,3 +267,8 @@ Checks: always yes = detector ✅, 0 spots without score ✅.
 
 **Information only: unconfirmed alerts a satellite had seen burning in the 3 h before.** R04 at 19.6 a day: 5.2 a day (27%); R03 at 13.7: 1.7 (12%). With
 everything met: R04 8.2 of 100, R03 7.9 of 129. So the scorecard's own rule does not explain the distance to 20.
+
+## R05, deep learning on the sequence (2026-12-29): gate not passed
+
+Pictures, last 4 hours and the trees' numbers in one network, with burn scar labels for the afternoon. On 22 held-out training days, joined to the trees, it leaves 2% more false first looks in Argentina
+(needed: 10% fewer), so it has no scorecard and spends no version. The last training pass behaved oddly and is not explained: `research/14_stage4_plan.md` section 13, `deep5/R05_report.json`.
