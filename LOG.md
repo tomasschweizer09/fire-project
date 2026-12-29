@@ -50,6 +50,24 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-29 (night): hybrid candidate frozen, and the afternoon "false" alerts checked
+
+**What.** Two steps the owner approved. Nothing trained, no Kaggle run, no version used, not live. Rules written first: `research/15_reviewer_next.md`, section 4.
+
+- ✅ **Candidate frozen** (`results/stage4/combine/candidate.json`, `pipeline/s4_7_combine.py`): 51 false or doubtful a day, 41% of fires, 36 of 37 big ones. It repeats the
+  research numbers exactly on one development block.
+- **Afternoon alerts (15 to 19 h) it sends without confirmation:** burn scars suggest about 41% were real fires (22% to 61%). Above the 25% fixed before, so better labels go before a
+  new model. NASA's burned area (13%) and Sentinel-3 (about 11%) say less, but they can hardly see small or short fires.
+- So about 10 of the 51 a day would be fires counted as false. The real number would be near 40: still twice the target. The scorecard was not changed.
+- ❌ Sentinel-3 is no use as a label: it passes about 7.5 h later, when almost every spot is out.
+- The scar check was first done on 300 alerts per group; the interval was too wide, so it was extended to all of them with the same rule.
+
+**Finer images.** The 1 km European satellite doesn't see Argentina usefully. GOES has 0.5 and 1 km daytime pictures (no heat) that could help the reviewer; section 5 of the same file.
+
+**Your call.** Whether to look for burn scars around the afternoon alerts of the training days, to train the deep learning reviewer with better labels.
+
+---
+
 ## 2026-12-29 (evening): research on the best way forward (no training, no Kaggle, no version used)
 
 **What.** The owner asked to stop small tests and find out what is really limiting the reviewer. Papers, the repo and the scores already saved were

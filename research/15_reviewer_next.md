@@ -89,3 +89,38 @@ No label, target or scorecard changes.
   *sent* = (sent − silent) / (real − silent), with a 95% interval. *Silent* may hold some fires, so this leans low.
 - **What we do with it** (share of *sent* that are fires, scars estimate, Sentinel-3 as support): **≥ 25%**: better labels go before any new model. **< 10%**: the labels are
   fine and deep learning goes first. **Between, or an interval too wide to tell:** say so and let the owner choose.
+
+**Added after the first look (300 a group), because the scar interval came out too wide to decide (22%, −32% to 65%):** the same scar test on *all* the alerts,
+same rule; and, as support, NASA's monthly burned area (MCD64A1, 500 m, with the day of the burn): a pixel burned from the day before to 2 days after, within 3 km. That map
+starts from MODIS fire points, which *sent* alerts lack by definition, so it leans low for them.
+
+**Results (2026-12-29).** Files: `results/stage4/combine/truth.json`, `afternoon_alerts.csv`, `hybrid_events.csv`.
+
+*Step 1:* ✅ the frozen candidate gives exactly the research numbers on block dev06 (37.0 false or doubtful a day, 31.33 false). Only that block was repeated.
+
+*Step 2:* 636 *sent*, 1,557 *silent* and 277 *real* afternoon alerts in 30 days.
+
+| Check | real | sent | silent | Share of *sent* that would be fires |
+|---|---|---|---|---|
+| New burn scar ≥ 5 ha, Sentinel-2 (275 / 335 / 1,203 usable) | 48% | 35% | 25% | **43%** (20–72%) |
+| The same, compared within the same month and latitude band, resampling days | | | | **41%** (22–61%) |
+| NASA burned area (July 2024 missing in the archive; leans low) | 14% | 3.5% | 2.1% | 13% (−1% to 32%) |
+| Sentinel-3 point within 12 h | 19.5% | 2.2% | 0.1% | about 11%, leans low |
+
+- **By the rule written before (≥ 25%), better labels go before a new model.** Not certain: the interval starts a little under 25% and the two supporting checks are lower. Both can hardly
+  see small or short fires.
+- About 25 of the candidate's 50.6 alerts a day start in these hours. If 41% are fires, some 10 a day are counted against it unfairly (5 to 15). That still leaves about 40, twice the success line.
+- ❌ **Sentinel-3 is not the fix I expected.** It passes a median of 7.5 h after the alert, when 99% of these spots have gone quiet. Not worth adding as a label.
+- A scar doesn't settle one single alert: 25% of the *silent* ones have one nearby too (harvests, other fires). It can be used as a probability when training, not as proof.
+
+## 5. Finer images: what exists for Argentina
+
+- The European result comes from 1 km images of Meteosat-12, which sees Argentina at 71–86° (`research/02_data_sources.md`): unusable here.
+- GOES measures fire heat at 2 km. Its successor's 1 km imager is planned from 2034 [8].
+- GOES also takes daytime pictures at 0.5 and 1 km (visible and near infrared). They don't measure heat like the 3.9 µm band, but show smoke, cloud edges and shiny ground. No study was found
+  that measures how much they lower false alarms. This is the only finer source every 10 minutes for Argentina; it needs a new harvest.
+- VIIRS (375 m) is sharper but passes a few times a day: it stays as the truth, not as the detector's images.
+- FireSat launched its first three operational satellites in July 2026; data for research is expected to widen in 2027 [9]. To be watched.
+
+8. https://www.nesdis.noaa.gov/news/geoxo-user-readiness-update-aug-2026
+9. https://gizmodo.com/how-a-new-satellite-constellation-is-rewriting-the-rules-of-early-wildfire-detection-2000813833

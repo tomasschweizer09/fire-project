@@ -1,0 +1,125 @@
+{
+ "slstr": {
+  "real": {
+   "alerts": 277,
+   "seen_by_a_pass": 0.899,
+   "median_wait_h": 7.9,
+   "confirmed": 0.195,
+   "luck": 0.001,
+   "luck_at_other_alerts": 0.014,
+   "still_alarming_at_the_pass": 0.13,
+   "confirmed_if_still_alarming": 0.806
+  },
+  "sent": {
+   "alerts": 636,
+   "seen_by_a_pass": 0.877,
+   "median_wait_h": 7.5,
+   "confirmed": 0.022,
+   "luck": 0.002,
+   "luck_at_other_alerts": 0.012,
+   "still_alarming_at_the_pass": 0.014,
+   "confirmed_if_still_alarming": 0.667
+  },
+  "silent": {
+   "alerts": 1557,
+   "seen_by_a_pass": 0.832,
+   "median_wait_h": 7.9,
+   "confirmed": 0.001,
+   "luck": 0.001,
+   "luck_at_other_alerts": 0.011,
+   "still_alarming_at_the_pass": 0.001,
+   "confirmed_if_still_alarming": 0.0
+  },
+  "sent_by_status": {
+   "doubtful": {
+    "size": 226,
+    "mean": 0.035
+   },
+   "false": {
+    "size": 410,
+    "mean": 0.015
+   }
+  },
+  "sent_by_hour": {
+   "15": {
+    "size": 301,
+    "mean": 0.003
+   },
+   "16": {
+    "size": 245,
+    "mean": 0.024
+   },
+   "17": {
+    "size": 53,
+    "mean": 0.038
+   },
+   "18": {
+    "size": 26,
+    "mean": 0.154
+   },
+   "19": {
+    "size": 11,
+    "mean": 0.091
+   }
+  }
+ },
+ "scars": {
+  ">= 5 ha": {
+   "real": {
+    "n": 275,
+    "with_scar": 0.484
+   },
+   "sent": {
+    "n": 335,
+    "with_scar": 0.352
+   },
+   "silent": {
+    "n": 1203,
+    "with_scar": 0.251
+   },
+   "share_of_sent_that_are_fires": 0.435,
+   "interval_95": [
+    0.197,
+    0.72
+   ]
+  },
+  ">= 10 ha": {
+   "real": {
+    "n": 275,
+    "with_scar": 0.367
+   },
+   "sent": {
+    "n": 335,
+    "with_scar": 0.251
+   },
+   "silent": {
+    "n": 1203,
+    "with_scar": 0.176
+   },
+   "share_of_sent_that_are_fires": 0.39,
+   "interval_95": [
+    0.13,
+    0.719
+   ]
+  }
+ },
+ "burned_area_nasa": {
+  "real": {
+   "n": 220,
+   "burned": 0.136
+  },
+  "sent": {
+   "n": 564,
+   "burned": 0.035
+  },
+  "silent": {
+   "n": 1461,
+   "burned": 0.021
+  },
+  "share_of_sent_that_are_fires": 0.129,
+  "interval_95": [
+   -0.013,
+   0.32
+  ]
+ }
+}
