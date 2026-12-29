@@ -72,3 +72,20 @@ What would change this plan: if step 2 shows that few afternoon alerts are real 
 5. https://doi.org/10.3390/rs18060906
 6. https://www.kjrs.org/journal/view.html?doi=10.7780%2Fkjrs.2025.41.3.6
 7. https://cds.climate.copernicus.eu/datasets/satellite-fire-radiative-power
+
+## 4. Step 1 and step 2, approved by the owner (2026-12-29). Rules written before any result
+
+**Step 1.** Candidate frozen in `results/stage4/combine/candidate.json`; program `pipeline/s4_7_combine.py`. Check: it gives the same as the research on
+a development block.
+
+**Step 2. How many afternoon "false" alerts are fires?** Program `pipeline/s4_7_truth.py`. Development days, Argentina, new alerts that start from 15:00 to 19:59 local time.
+No label, target or scorecard changes.
+
+- **Groups:** *sent* = false or doubtful alerts the candidate sends; *silent* = false or doubtful ones of the detector that the candidate does not send; *real* = the ones VIIRS or
+  MODIS confirmed.
+- **Sentinel-3** (SLSTR fire points, both satellites, Planetary Computer, no account): a point within 5 km in the 12 h after the start, the scorecard's rule. All alerts of the 30 days. The
+  same alerts at a random place of Argentina measure luck.
+- **Burn scars** (Sentinel-2, method of `s4_5_scars.py`, new scar ≥ 5 ha): up to 300 alerts per group. Alerts with another VIIRS point between the two images are left out. Share of fires among
+  *sent* = (sent − silent) / (real − silent), with a 95% interval. *Silent* may hold some fires, so this leans low.
+- **What we do with it** (share of *sent* that are fires, scars estimate, Sentinel-3 as support): **≥ 25%**: better labels go before any new model. **< 10%**: the labels are
+  fine and deep learning goes first. **Between, or an interval too wide to tell:** say so and let the owner choose.
