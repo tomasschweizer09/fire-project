@@ -50,6 +50,22 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-29 (evening): research on the best way forward (no training, no Kaggle, no version used)
+
+**What.** The owner asked to stop small tests and find out what is really limiting the reviewer. Papers, the repo and the scores already saved were
+studied. Full text: `research/15_reviewer_next.md`.
+
+- The four reviewers, trees or deep learning, sort alerts equally well (AUC 0.86 to 0.87). The model type is not the limit.
+- Joining the live tree and the reviewers better: 51 false or doubtful a day against 63 today, 41% of fires found against 30%, the same 36 of 37
+  big fires, and no hour (7 to 22 h) worse than today. ❌ H2 still fails at 18 h. ❌ The 20 a day line is still far.
+- Half of those 51 start between 15 and 19 h, where the next satellite look is hours away and "false" is hard to prove.
+
+**Careful:** 84 ways of joining were compared on the development days, so the best one looks a little better than it is.
+
+**Your call.** Approve or not the three steps in the research file.
+
+---
+
 ## 2026-12-29 (afternoon): version 4 scored: a little better, still far from the target
 
 **What.** R04 (R03 with corrected afternoon labels) was trained and scored on Kaggle, launched from GitHub. Versions used: 4 of 10. Locked days closed.
