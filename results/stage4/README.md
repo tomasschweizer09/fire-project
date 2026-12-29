@@ -237,3 +237,33 @@ taken at face value.** The scorecard's own afternoon labels have the same weakne
 
 R01's and R02's rows come from `fires-scorecard-own` (commit 17d22f9, `scorecard_own/`): "always yes" equals the detector for both. With every
 target met, R03 (129) is **not** better than R02 (126): its gain is lost in the afternoon.
+
+## R04, R03 with corrected afternoon labels (2026-12-29, version 4 of 10)
+
+Kaggle: `fires-followup-r04` (commit 82e1211), `fires-scorecard-r04` (commit 158bba3). Model SHA-256 1ca71d49…bb999e, 1,999 trees, the same
+669,864 questions; 43,939 of 320,917 "false" became "real" and 157,272 weigh half. Files: `followup/R04_report.json`, `scorecard_r04/`.
+Checks: always yes = detector ✅, 0 spots without score ✅.
+
+| 30 development days, Argentina | False or doubtful a day | Fires found | Big fires of 37 | NOAA fires at 16–19 h, of 128 | D1–D6 | H2 |
+|---|---|---|---|---|---|---|
+| R03, C 0.4 +1 | 19.0 | 38% | 34 | 34 | ✅ | ❌ 12 of 16 hours |
+| **R04, C 0.3 +1: fewest that meets D1–D6** | **19.6** | 38% | 36 | 48 | ✅ | ❌ 14 hours |
+| R03, C 0.5 | 37.8 | 41% | 35 | 62 | ✅ | ❌ 5 hours |
+| R04, C 0.6 +2 | 37.3 | 40% | 35 | 65 | ✅ | ❌ 10 hours |
+| R03, C 0.93 +1 | 97.6 | 43% | 36 | 119 | ✅ | ❌ 16 and 18 h |
+| **R04, C 0.93 +2: fewest that meets D1–D6 and H2 (the verdict)** | **100.3** | 43% | 36 | 121 | ✅ | ✅ |
+| R02, A 97% / R03, C 0.97 +2: their fewest that meets everything | 126 / 129 | 43% / 44% | 35 / 36 | 120 / 124 | ✅ | ✅ |
+
+**Verdict: ❌ the success line (≤ 20 with D1–D6 and H2) is not reached.** Speed ✅ in every setting measured.
+
+**Against what was written in advance:** both conditions are met (65 against 62 at about 38 a day; 100 against 129), **but the gain is small.**
+- 65 against 62 is three fires. In all hours together R04 flags fewer NOAA fires there (662 against 704): it gains at 16 h and loses in the
+  morning, at midday and at 18–21 h.
+- 129 → 100 is mostly the pass mark: at 98 a day R03 already flags 119 of the 128 and fails H2 by one fire at 16 h and one at 18 h.
+- The large afternoon gain of the cross-validation (38% → 71%) did not carry over to the scorecard.
+
+**Why H2 is so hard.** Fires the detector sees beyond the minimum H2 asks for: none at 18, 21 and 22 h, one at 7, 8, 19 and 20 h, 3 at 17 h, 4 at 16 h. So at
+18 h one refused fire out of 22 fails the target. R01 to R04 all need 100 a day or more to meet it. The target stays as it is.
+
+**Information only: unconfirmed alerts a satellite had seen burning in the 3 h before.** R04 at 19.6 a day: 5.2 a day (27%); R03 at 13.7: 1.7 (12%). With
+everything met: R04 8.2 of 100, R03 7.9 of 129. So the scorecard's own rule does not explain the distance to 20.

@@ -25,7 +25,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
 | 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | ✅ closed: W02 (raw 2.0, 2 of 3): detection ✅, false alarms ❌ 63 a day (E13 147, target 10), sees all hours; next: deep learning reviewer |
-| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 harvest and examples ✅ (150 days); R01 (simple) and R02 (deep learning) scored 2026-12-28: ❌ lowest 37 a day with the corrected scorecard (target 20), and it loses big fires there; at the tree's alert level they find 38% of fires vs 30%; speed ✅; R03 (keeps asking) scored 2026-12-29: 14 a day meeting D1–D6, but ❌ H2 (quiet at 15–22 h); fewest meeting everything 129; 7 versions left, version 4 proposed |
+| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 harvest and examples ✅ (150 days); R01 (simple) and R02 (deep learning) scored 2026-12-28: ❌ lowest 37 a day with the corrected scorecard (target 20), and it loses big fires there; at the tree's alert level they find 38% of fires vs 30%; speed ✅; R03 (keeps asking) scored 2026-12-29: 14 a day meeting D1–D6, but ❌ H2 (quiet at 15–22 h); fewest meeting everything 129; R04 (corrected afternoon labels) scored the same day: ❌ 100 meeting everything, a small gain; 6 versions left |
 | 5 | The model live, on a web page | 9 trial images without errors, ready within 20 min, alerts checked against NASA fire points | 🟡 trial running since 2026-12-22 (`docs/live.md`) |
 
 ## Words you will see
@@ -47,6 +47,25 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-29 (afternoon): version 4 scored: a little better, still far from the target
+
+**What.** R04 (R03 with corrected afternoon labels) was trained and scored on Kaggle, launched from GitHub. Versions used: 4 of 10. Locked days closed.
+
+**Checks**
+- ✅ Always yes equals the detector alone; no spot without a score; both runs ended without errors.
+- ✅ More NOAA fires at 16–19 h than R03 at about 38 alerts a day: 65 against 62 of 128. Only three fires, and fewer over the whole day (662 against 704).
+- ✅ Fewer alerts to meet D1–D6 and H2: 100 a day (R03 129, R02 126). Partly luck: R03 missed H2 at 98 a day by one fire at 16 h and one at 18 h.
+- ❌ Success line (≤ 20 a day with D1–D6 and H2): not reached. At 19.6 a day R04 finds 36 of 37 big fires but fails H2 in 14 of 16 hours.
+
+**What we learned.** Correcting the labels helps much less than the test on training days suggested. H2 leaves no room at 18, 21 and 22 h: one
+refused fire fails it. The target was not touched.
+
+**Look at this.** `results/stage4/README.md`, section "R04".
+
+**Your call.** Whether version 5 takes the same questions to deep learning, after a small test on training days. Nothing was launched.
 
 ---
 

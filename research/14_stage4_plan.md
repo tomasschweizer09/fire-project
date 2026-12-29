@@ -213,3 +213,6 @@ The second and last rows were each tested on one third only.
 - **What would count as better than R03:** more NOAA fires flagged at 16–19 h at about 38 alerts a day (R03: 62 of 128), and fewer alerts to meet
   D1–D6 and H2 (R03: 129).
 - Known limit: doubtful looks were left out when the questions were made, so those seen in the 3 h before are not recovered.
+
+**Result (2026-12-29).** ❌ Success not reached: 100 a day with D1–D6 and H2 (R03 129, R02 126). Both "better than R03" conditions are met, by little (65 against
+62 of 128 at about 38 a day). Details: `results/stage4/README.md`, "R04".

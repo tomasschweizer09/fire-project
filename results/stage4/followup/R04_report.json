@@ -1,0 +1,642 @@
+{
+ "version": "R04",
+ "seen_hours": 3.0,
+ "unproven_weight": 0.5,
+ "labels_changed": {
+  "false_to_real": 43939,
+  "unproven_false": 157272,
+  "false_before": 320917,
+  "share_of_false_changed_15_16h": 0.333
+ },
+ "trial": false,
+ "train_days": 120,
+ "looks": 669864,
+ "real": 392886,
+ "trees": 1999,
+ "sha256": "1ca71d496e69c0a212e2e95783c96f04910b1a10b1a330d28048ac1771bb999e",
+ "params": {
+  "objective": "binary",
+  "learning_rate": 0.05,
+  "num_leaves": 31,
+  "min_child_samples": 100,
+  "feature_fraction": 0.8,
+  "bagging_fraction": 0.8,
+  "bagging_freq": 1,
+  "lambda_l2": 1.0,
+  "seed": 0,
+  "deterministic": true,
+  "force_row_wise": true,
+  "verbose": -1
+ },
+ "inputs": [
+  "t7",
+  "t14",
+  "d",
+  "t7_anom",
+  "d_anom",
+  "t7_sd",
+  "sza",
+  "r6",
+  "r6_anom",
+  "t15",
+  "split",
+  "t14_anom",
+  "d_anom15",
+  "t7_sd15",
+  "t14_sd7",
+  "cold_cloud",
+  "dt7_10",
+  "dt7_20",
+  "dd_10",
+  "dd_20",
+  "dd_10_anom",
+  "dd_20_anom",
+  "dt14_10",
+  "fdc_fire",
+  "fdc_power",
+  "fdc_cloud",
+  "E13",
+  "t7_dep",
+  "d_dep",
+  "d_norm_anom",
+  "d_anom_dep",
+  "static_days",
+  "W02",
+  "hour",
+  "h_age_min",
+  "h_images_on",
+  "h_share_on",
+  "h_images_on_60",
+  "h_gap_min",
+  "h_cand_before_birth",
+  "h_W02_now",
+  "h_W02_birth",
+  "h_W02_max",
+  "h_W02_up",
+  "h_W02_below_max",
+  "h_W02_slope",
+  "h_W02_sd_hour",
+  "h_E13_now",
+  "h_E13_birth",
+  "h_E13_max",
+  "h_E13_up",
+  "h_E13_below_max",
+  "h_E13_slope",
+  "h_E13_sd_hour",
+  "h_d_anom_now",
+  "h_d_anom_birth",
+  "h_d_anom_max",
+  "h_d_anom_up",
+  "h_d_anom_below_max",
+  "h_d_anom_slope",
+  "h_d_anom_sd_hour",
+  "h_t7_now",
+  "h_t7_birth",
+  "h_t7_max",
+  "h_t7_up",
+  "h_t7_below_max",
+  "h_t7_slope",
+  "h_t7_sd_hour",
+  "h_since_peak_min",
+  "h_w_mean_on",
+  "h_strong_images",
+  "h_strong_now",
+  "h_px_now",
+  "h_px_birth",
+  "h_px_max",
+  "h_px_ever",
+  "h_noaa_images",
+  "h_noaa_now",
+  "h_drift_px",
+  "h_others_near",
+  "p_heat_60",
+  "p_heat_50",
+  "p_heat_40",
+  "p_heat_30",
+  "p_heat_20",
+  "p_heat_10",
+  "p_heat_0",
+  "p_heat_past_mean",
+  "p_heat_past_max",
+  "p_heat_past_sd",
+  "p_images_hot",
+  "p_heat_up_10",
+  "p_heat_up_60",
+  "p_heat_slope",
+  "p_t7_up_10",
+  "p_t7_up_60",
+  "p_t7_sd_hour",
+  "p_t14_up_10",
+  "p_t14_up_60",
+  "p_t14_sd_hour",
+  "p_hot_5",
+  "p_hot_11_out",
+  "p_hot_far",
+  "p_heat_2nd",
+  "p_heat_5th",
+  "p_ring_d",
+  "p_ring_d_sd",
+  "p_cloud_5",
+  "p_cloud_5_hour",
+  "p_cloud_11",
+  "p_cloud_11_hour",
+  "p_cloud_all",
+  "p_t14_near_sd",
+  "p_t14_cold_spot",
+  "p_t14_vs_patch",
+  "p_split_now",
+  "p_split_vs_ring",
+  "p_r6_now",
+  "p_r6_vs_ring",
+  "p_r6_up_60",
+  "p_r6_near_max",
+  "p_images_present"
+ ],
+ "cross_validation": {
+  "first look of new spots": {
+   "region": {
+    "reviewer": {
+     "real": 42526,
+     "false": 90118,
+     "auc": 0.8359,
+     "false_removed_keeping_98": 0.2845,
+     "false_removed_keeping_95": 0.4692,
+     "false_removed_keeping_90": 0.6011
+    },
+    "w02_alone": {
+     "real": 42526,
+     "false": 90118,
+     "auc": 0.6955,
+     "false_removed_keeping_98": 0.0605,
+     "false_removed_keeping_95": 0.1491,
+     "false_removed_keeping_90": 0.2806
+    }
+   },
+   "argentina": {
+    "reviewer": {
+     "real": 13059,
+     "false": 25417,
+     "auc": 0.8407,
+     "false_removed_keeping_98": 0.3223,
+     "false_removed_keeping_95": 0.4903,
+     "false_removed_keeping_90": 0.6111
+    },
+    "w02_alone": {
+     "real": 13059,
+     "false": 25417,
+     "auc": 0.6951,
+     "false_removed_keeping_98": 0.0617,
+     "false_removed_keeping_95": 0.1475,
+     "false_removed_keeping_90": 0.2766
+    }
+   }
+  },
+  "10 to 30 min later": {
+   "region": {
+    "reviewer": {
+     "real": 161442,
+     "false": 120459,
+     "auc": 0.8515,
+     "false_removed_keeping_98": 0.3458,
+     "false_removed_keeping_95": 0.4809,
+     "false_removed_keeping_90": 0.5966
+    },
+    "w02_alone": {
+     "real": 161442,
+     "false": 120459,
+     "auc": 0.6963,
+     "false_removed_keeping_98": 0.0688,
+     "false_removed_keeping_95": 0.162,
+     "false_removed_keeping_90": 0.2939
+    }
+   },
+   "argentina": {
+    "reviewer": {
+     "real": 44132,
+     "false": 34086,
+     "auc": 0.853,
+     "false_removed_keeping_98": 0.3489,
+     "false_removed_keeping_95": 0.479,
+     "false_removed_keeping_90": 0.5935
+    },
+    "w02_alone": {
+     "real": 44132,
+     "false": 34086,
+     "auc": 0.7066,
+     "false_removed_keeping_98": 0.0694,
+     "false_removed_keeping_95": 0.1634,
+     "false_removed_keeping_90": 0.2965
+    }
+   }
+  },
+  "1 to 2 h later": {
+   "region": {
+    "reviewer": {
+     "real": 109507,
+     "false": 39647,
+     "auc": 0.8777,
+     "false_removed_keeping_98": 0.4057,
+     "false_removed_keeping_95": 0.5485,
+     "false_removed_keeping_90": 0.6592
+    },
+    "w02_alone": {
+     "real": 109507,
+     "false": 39647,
+     "auc": 0.7082,
+     "false_removed_keeping_98": 0.0744,
+     "false_removed_keeping_95": 0.1727,
+     "false_removed_keeping_90": 0.3138
+    }
+   },
+   "argentina": {
+    "reviewer": {
+     "real": 29034,
+     "false": 11374,
+     "auc": 0.8909,
+     "false_removed_keeping_98": 0.4195,
+     "false_removed_keeping_95": 0.5653,
+     "false_removed_keeping_90": 0.6816
+    },
+    "w02_alone": {
+     "real": 29034,
+     "false": 11374,
+     "auc": 0.7255,
+     "false_removed_keeping_98": 0.0744,
+     "false_removed_keeping_95": 0.1779,
+     "false_removed_keeping_90": 0.3251
+    }
+   }
+  },
+  "3 h or more later": {
+   "region": {
+    "reviewer": {
+     "real": 48262,
+     "false": 7590,
+     "auc": 0.8883,
+     "false_removed_keeping_98": 0.4592,
+     "false_removed_keeping_95": 0.5931,
+     "false_removed_keeping_90": 0.6938
+    },
+    "w02_alone": {
+     "real": 48262,
+     "false": 7590,
+     "auc": 0.6931,
+     "false_removed_keeping_98": 0.0665,
+     "false_removed_keeping_95": 0.1636,
+     "false_removed_keeping_90": 0.2931
+    }
+   },
+   "argentina": {
+    "reviewer": {
+     "real": 12620,
+     "false": 2027,
+     "auc": 0.9143,
+     "false_removed_keeping_98": 0.4618,
+     "false_removed_keeping_95": 0.6295,
+     "false_removed_keeping_90": 0.7444
+    },
+    "w02_alone": {
+     "real": 12620,
+     "false": 2027,
+     "auc": 0.7288,
+     "false_removed_keeping_98": 0.071,
+     "false_removed_keeping_95": 0.1815,
+     "false_removed_keeping_90": 0.3394
+    }
+   }
+  },
+  "spots near an earlier one, first look": {
+   "region": {
+    "reviewer": {
+     "real": 18557,
+     "false": 14990,
+     "auc": 0.8228,
+     "false_removed_keeping_98": 0.3073,
+     "false_removed_keeping_95": 0.4381,
+     "false_removed_keeping_90": 0.5522
+    },
+    "w02_alone": {
+     "real": 18557,
+     "false": 14990,
+     "auc": 0.5859,
+     "false_removed_keeping_98": 0.0373,
+     "false_removed_keeping_95": 0.0913,
+     "false_removed_keeping_90": 0.1795
+    }
+   },
+   "argentina": {
+    "reviewer": {
+     "real": 4539,
+     "false": 3946,
+     "auc": 0.8269,
+     "false_removed_keeping_98": 0.2983,
+     "false_removed_keeping_95": 0.4207,
+     "false_removed_keeping_90": 0.5489
+    },
+    "w02_alone": {
+     "real": 4539,
+     "false": 3946,
+     "auc": 0.6044,
+     "false_removed_keeping_98": 0.039,
+     "false_removed_keeping_95": 0.0966,
+     "false_removed_keeping_90": 0.1936
+    }
+   }
+  },
+  "burning at 03:00 UTC, first look": {
+   "region": {
+    "reviewer": {
+     "real": 12584,
+     "false": 4163,
+     "auc": 0.8825,
+     "false_removed_keeping_98": 0.4578,
+     "false_removed_keeping_95": 0.5789,
+     "false_removed_keeping_90": 0.6649
+    },
+    "w02_alone": {
+     "real": 12584,
+     "false": 4163,
+     "auc": 0.7211,
+     "false_removed_keeping_98": 0.0761,
+     "false_removed_keeping_95": 0.1758,
+     "false_removed_keeping_90": 0.2988
+    }
+   },
+   "argentina": {
+    "reviewer": {
+     "real": 2706,
+     "false": 1161,
+     "auc": 0.8834,
+     "false_removed_keeping_98": 0.3919,
+     "false_removed_keeping_95": 0.565,
+     "false_removed_keeping_90": 0.6684
+    },
+    "w02_alone": {
+     "real": 2706,
+     "false": 1161,
+     "auc": 0.7307,
+     "false_removed_keeping_98": 0.0689,
+     "false_removed_keeping_95": 0.1766,
+     "false_removed_keeping_90": 0.2989
+    }
+   }
+  }
+ },
+ "top_inputs": {
+  "h_strong_images": 0.199,
+  "h_E13_max": 0.122,
+  "h_W02_max": 0.043,
+  "static_days": 0.034,
+  "h_images_on_60": 0.024,
+  "hour": 0.024,
+  "h_w_mean_on": 0.023,
+  "p_split_vs_ring": 0.022,
+  "h_cand_before_birth": 0.02,
+  "d_anom_dep": 0.017,
+  "p_images_hot": 0.013,
+  "p_heat_5th": 0.012,
+  "sza": 0.012,
+  "h_others_near": 0.012,
+  "h_d_anom_sd_hour": 0.011,
+  "r6": 0.01,
+  "p_r6_up_60": 0.01,
+  "h_E13_birth": 0.01,
+  "E13": 0.009,
+  "h_gap_min": 0.009,
+  "h_E13_sd_hour": 0.008,
+  "p_t7_up_60": 0.008,
+  "p_heat_past_sd": 0.008,
+  "t7_sd": 0.008,
+  "p_r6_now": 0.008
+ },
+ "development": {
+  "first look of new spots": {
+   "region": {
+    "reviewer": {
+     "real": 7331,
+     "false": 25784,
+     "auc": 0.8576,
+     "false_removed_keeping_98": 0.2973,
+     "false_removed_keeping_95": 0.5,
+     "false_removed_keeping_90": 0.6565
+    },
+    "w02_alone": {
+     "real": 7331,
+     "false": 25784,
+     "auc": 0.7306,
+     "false_removed_keeping_98": 0.0714,
+     "false_removed_keeping_95": 0.174,
+     "false_removed_keeping_90": 0.3224
+    }
+   },
+   "argentina": {
+    "reviewer": {
+     "real": 2187,
+     "false": 6592,
+     "auc": 0.8582,
+     "false_removed_keeping_98": 0.3617,
+     "false_removed_keeping_95": 0.537,
+     "false_removed_keeping_90": 0.6525
+    },
+    "w02_alone": {
+     "real": 2187,
+     "false": 6592,
+     "auc": 0.7331,
+     "false_removed_keeping_98": 0.0715,
+     "false_removed_keeping_95": 0.1717,
+     "false_removed_keeping_90": 0.3196
+    }
+   }
+  },
+  "10 to 30 min later": {
+   "region": {
+    "reviewer": {
+     "real": 29360,
+     "false": 33267,
+     "auc": 0.8562,
+     "false_removed_keeping_98": 0.3715,
+     "false_removed_keeping_95": 0.511,
+     "false_removed_keeping_90": 0.6164
+    },
+    "w02_alone": {
+     "real": 29360,
+     "false": 33267,
+     "auc": 0.7395,
+     "false_removed_keeping_98": 0.0827,
+     "false_removed_keeping_95": 0.1996,
+     "false_removed_keeping_90": 0.352
+    }
+   },
+   "argentina": {
+    "reviewer": {
+     "real": 7565,
+     "false": 9105,
+     "auc": 0.8441,
+     "false_removed_keeping_98": 0.3531,
+     "false_removed_keeping_95": 0.4795,
+     "false_removed_keeping_90": 0.5864
+    },
+    "w02_alone": {
+     "real": 7565,
+     "false": 9105,
+     "auc": 0.7346,
+     "false_removed_keeping_98": 0.0773,
+     "false_removed_keeping_95": 0.1774,
+     "false_removed_keeping_90": 0.3207
+    }
+   }
+  },
+  "1 to 2 h later": {
+   "region": {
+    "reviewer": {
+     "real": 19372,
+     "false": 13393,
+     "auc": 0.8422,
+     "false_removed_keeping_98": 0.3592,
+     "false_removed_keeping_95": 0.4905,
+     "false_removed_keeping_90": 0.5905
+    },
+    "w02_alone": {
+     "real": 19372,
+     "false": 13393,
+     "auc": 0.7469,
+     "false_removed_keeping_98": 0.0921,
+     "false_removed_keeping_95": 0.2142,
+     "false_removed_keeping_90": 0.3675
+    }
+   },
+   "argentina": {
+    "reviewer": {
+     "real": 4683,
+     "false": 3672,
+     "auc": 0.8382,
+     "false_removed_keeping_98": 0.3434,
+     "false_removed_keeping_95": 0.4872,
+     "false_removed_keeping_90": 0.5776
+    },
+    "w02_alone": {
+     "real": 4683,
+     "false": 3672,
+     "auc": 0.7424,
+     "false_removed_keeping_98": 0.0787,
+     "false_removed_keeping_95": 0.1964,
+     "false_removed_keeping_90": 0.3472
+    }
+   }
+  },
+  "3 h or more later": {
+   "region": {
+    "reviewer": {
+     "real": 8600,
+     "false": 3871,
+     "auc": 0.7902,
+     "false_removed_keeping_98": 0.3175,
+     "false_removed_keeping_95": 0.4061,
+     "false_removed_keeping_90": 0.5066
+    },
+    "w02_alone": {
+     "real": 8600,
+     "false": 3871,
+     "auc": 0.7241,
+     "false_removed_keeping_98": 0.0754,
+     "false_removed_keeping_95": 0.1865,
+     "false_removed_keeping_90": 0.3208
+    }
+   },
+   "argentina": {
+    "reviewer": {
+     "real": 1838,
+     "false": 1068,
+     "auc": 0.7957,
+     "false_removed_keeping_98": 0.323,
+     "false_removed_keeping_95": 0.3923,
+     "false_removed_keeping_90": 0.4916
+    },
+    "w02_alone": {
+     "real": 1838,
+     "false": 1068,
+     "auc": 0.7162,
+     "false_removed_keeping_98": 0.0833,
+     "false_removed_keeping_95": 0.1938,
+     "false_removed_keeping_90": 0.3502
+    }
+   }
+  },
+  "spots near an earlier one, first look": {
+   "region": {
+    "reviewer": {
+     "real": 3622,
+     "false": 4075,
+     "auc": 0.8409,
+     "false_removed_keeping_98": 0.362,
+     "false_removed_keeping_95": 0.4871,
+     "false_removed_keeping_90": 0.5912
+    },
+    "w02_alone": {
+     "real": 3622,
+     "false": 4075,
+     "auc": 0.6523,
+     "false_removed_keeping_98": 0.0572,
+     "false_removed_keeping_95": 0.1249,
+     "false_removed_keeping_90": 0.2375
+    }
+   },
+   "argentina": {
+    "reviewer": {
+     "real": 851,
+     "false": 1126,
+     "auc": 0.8253,
+     "false_removed_keeping_98": 0.2931,
+     "false_removed_keeping_95": 0.405,
+     "false_removed_keeping_90": 0.5311
+    },
+    "w02_alone": {
+     "real": 851,
+     "false": 1126,
+     "auc": 0.6379,
+     "false_removed_keeping_98": 0.0533,
+     "false_removed_keeping_95": 0.095,
+     "false_removed_keeping_90": 0.2105
+    }
+   }
+  },
+  "burning at 03:00 UTC, first look": {
+   "region": {
+    "reviewer": {
+     "real": 2561,
+     "false": 1162,
+     "auc": 0.8809,
+     "false_removed_keeping_98": 0.4243,
+     "false_removed_keeping_95": 0.5775,
+     "false_removed_keeping_90": 0.6807
+    },
+    "w02_alone": {
+     "real": 2561,
+     "false": 1162,
+     "auc": 0.7548,
+     "false_removed_keeping_98": 0.0663,
+     "false_removed_keeping_95": 0.1781,
+     "false_removed_keeping_90": 0.346
+    }
+   },
+   "argentina": {
+    "reviewer": {
+     "real": 574,
+     "false": 277,
+     "auc": 0.8384,
+     "false_removed_keeping_98": 0.2996,
+     "false_removed_keeping_95": 0.4874,
+     "false_removed_keeping_90": 0.5921
+    },
+    "w02_alone": {
+     "real": 574,
+     "false": 277,
+     "auc": 0.7215,
+     "false_removed_keeping_98": 0.065,
+     "false_removed_keeping_95": 0.1516,
+     "false_removed_keeping_90": 0.3321
+    }
+   }
+  }
+ }
+}
