@@ -1,0 +1,50 @@
+[
+ {
+  "name": "fires-seqs-a",
+  "job": "kaggle/jobs/seqs_a.json",
+  "kernels": [
+   "fires-harvest2-train00",
+   "fires-harvest2-train01",
+   "fires-harvest2-train02",
+   "fires-harvest2-train03",
+   "fires-harvest2-train04",
+   "fires-harvest2-train05",
+   "fires-harvest-train06",
+   "fires-harvest-train07",
+   "fires-harvest-train08",
+   "fires-harvest-train09",
+   "fires-looks-a"
+  ]
+ },
+ {
+  "name": "fires-seqs-b",
+  "job": "kaggle/jobs/seqs_b.json",
+  "kernels": [
+   "fires-harvest-train10",
+   "fires-harvest-train11",
+   "fires-harvest-train12",
+   "fires-harvest-train13",
+   "fires-harvest-train14",
+   "fires-harvest-train15",
+   "fires-harvest-train16",
+   "fires-harvest-train17",
+   "fires-harvest-train18",
+   "fires-harvest-train19",
+   "fires-harvest-dev00",
+   "fires-harvest-dev01",
+   "fires-harvest-dev02",
+   "fires-harvest-dev03",
+   "fires-harvest-dev04",
+   "fires-looks-b"
+  ]
+ },
+ {
+  "name": "fires-seqs-warm",
+  "job": "kaggle/jobs/seqs_warm.json",
+  "kernels": [
+   "fires-harvest-warm00",
+   "fires-harvest-warm01",
+   "fires-looks-warm"
+  ]
+ }
+]

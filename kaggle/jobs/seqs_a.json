@@ -1,0 +1,20 @@
+{
+ "script": "pipeline/s4_8_sequences.py",
+ "args": [
+  "--runs",
+  "train00,train01,train02,train03,train04,train05,train06,train07,train08,train09",
+  "--workers",
+  "4",
+  "--report",
+  "{out}/seqs_report.json"
+ ],
+ "data_mode": "factory",
+ "keep": [
+  "seqs"
+ ],
+ "link_dirs": [
+  "harvest",
+  "looks"
+ ],
+ "note": "Stage 4, R05: image sequences for every question"
+}
