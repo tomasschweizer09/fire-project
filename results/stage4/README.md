@@ -216,8 +216,10 @@ questions 1 stricter in log-odds.
 | 30 development days, Argentina | False or doubtful a day | Fires found | Big fires (≥ 100 MW) | D1–D6 | H2 |
 |---|---|---|---|---|---|
 | W02 live (tree alone) | 63 | 30% | 36 of 37 | ✅ | ❌ 5 hours |
-| R01, A, 70% (corrected scorecard of 2026-12-28) | 37 | 33% | 29 | ❌ | ❌ |
-| R02, A, 70% (same) | 40 | 33% | 29 | ❌ | ❌ |
+| R01, A, 70% (own answers on the warm-up days) | 36 | 34% | 30 | ❌ | ❌ |
+| R02, A, 70% (same) | 39 | 34% | 29 | ❌ | ❌ |
+| R02, B, 80%: its fewest that meets D1–D6 (R01: 100) | 69 | 39% | 34 | ✅ | ❌ |
+| R02, A, 97%: its fewest that meets D1–D6 and H2 (R01: 159) | 126 | 43% | 35 | ✅ | ✅ |
 | **R03, C 0.3 +1: fewest that meets D1–D6** | **14** | 37% | 34 | ✅ | ❌ 14 of 16 hours |
 | R03, C 0.4 +1 | 19 | 38% | 34 | ✅ | ❌ 12 hours |
 | R03, C 0.5 | 38 | 41% | 35 | ✅ | ❌ 16–19 and 22 h |
@@ -232,3 +234,6 @@ score falls from 0.72 to 0.23. Likely cause: "real" needs a satellite pass in th
 at ~01:30, when many fires are out. Those looks are labelled "false" (share real: 42% at 14 h, 19% at 16 h), and the hour is one of
 R03's main inputs. So part of its low count is learned from the satellite's timetable, not from the fire: **14 and 19 a day are too good to be
 taken at face value.** The scorecard's own afternoon labels have the same weakness.
+
+R01's and R02's rows come from `fires-scorecard-own` (commit 17d22f9, `scorecard_own/`): "always yes" equals the detector for both. With every
+target met, R03 (129) is **not** better than R02 (126): its gain is lost in the afternoon.

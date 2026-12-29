@@ -69,8 +69,10 @@ Locked days closed.
 | 30 development days, Argentina | False or doubtful a day | Fires found | Big fires (≥ 100 MW) | D1–D6 | H2 |
 |---|---|---|---|---|---|
 | W02 live (tree alone) | 63 | 30% | 36 of 37 | ✅ | ❌ 5 hours |
-| R01, A, 70% (corrected scorecard of 2026-12-28) | 37 | 33% | 29 | ❌ | ❌ |
-| R02, A, 70% (same) | 40 | 33% | 29 | ❌ | ❌ |
+| R01, A, 70% (own answers on the warm-up days) | 36 | 34% | 30 | ❌ | ❌ |
+| R02, A, 70% (same) | 39 | 34% | 29 | ❌ | ❌ |
+| R02, B, 80%: its fewest that meets D1–D6 (R01: 100) | 69 | 39% | 34 | ✅ | ❌ |
+| R02, A, 97%: its fewest that meets D1–D6 and H2 (R01: 159) | 126 | 43% | 35 | ✅ | ✅ |
 | **R03, C 0.3 +1: fewest that meets D1–D6** | **14** | 37% | 34 | ✅ | ❌ 14 of 16 hours |
 | R03, C 0.4 +1 | 19 | 38% | 34 | ✅ | ❌ 12 hours |
 | R03, C 0.5 | 38 | 41% | 35 | ✅ | ❌ 16–19 and 22 h |
@@ -90,8 +92,9 @@ taken at face value.** The scorecard's own afternoon labels have the same weakne
 - ✅ Harvest of the 10 warm-up days: 138 to 144 images a day of 144 (≥ 95%), 0 with errors.
 - ✅ R03 "always yes" equals the detector alone; 0 spots without a score. ✅ R01 and R02 reproduce a development day.
 - ❌ "Always yes" of R01 and R02 with their own warm-up answers did **not** equal the detector (206.67 against 204.29 a day, 32 against 36 big
-  fires): spots already burning when the warm-up day starts were never asked, and stayed silent for the whole block. Fixed, equal again on 2 blocks;
-  running on Kaggle as `fires-scorecard-own`. The table uses their earlier corrected numbers meanwhile. R03 is not affected.
+  fires): spots already burning when the warm-up day starts were never asked, and stayed silent for the whole block. Fixed and run again
+  (`fires-scorecard-own`): ✅ equal for both, and the table has the final numbers. R03 is not affected. With every target met, R03 (129 a day) does
+  not beat R02 (126): its gain is lost in the afternoon.
 
 **Your call: version 4.** Recommended: R03 again with cleaner labels: leave out of the training the "false" looks that no satellite could
 refute in time (option 2 of plan §10), so that it stops learning the timetable.
