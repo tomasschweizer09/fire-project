@@ -11,6 +11,10 @@ drawn at random. Everything is fixed, nothing is searched.
 1. Gate, training days only: trees (as R03 and as R04) and the network learn from 4 of the 5 groups of days and answer the 5th.
 2. The network learns from all training days and answers every question of the development and warm-up days.
 
+Repeat (--repeat, plan section 13 "Repeat"): the training of step 1 twice. "as before" is the same run, with measurements after every
+pass that change nothing in it; "repaired" has no reduced precision, drops the short last batch and works out the stored averages of the
+batch normalization again after every pass. The gate reads the last pass of "repaired". Step 2 only runs if it passes, also repaired.
+
 Out: R05.pt, R05_dev.parquet, R05_held.parquet, R05_report.json
 Run:  python -X utf8 pipeline/s4_8_train.py [--out folder] [--trial]
 """
@@ -129,7 +133,42 @@ def predict(net, D, idx):
     return 1 / (1 + np.exp(-p))
 
 
-def train(D, idx, y, weight, epochs, held=None):
+def refresh(net, D, idx, batches=100):
+    """The stored averages of the batch normalization, from many whole batches with the weights as they are now."""
+    net.eval()
+    bn = [m for m in net.modules() if isinstance(m, nn.modules.batchnorm._BatchNorm)]
+    was = [m.momentum for m in bn]
+    for m in bn:
+        m.reset_running_stats()
+        m.momentum = None                   # plain average
+        m.train()
+    pick = np.random.default_rng(1).permutation(len(idx))[:batches * BATCH]
+    with torch.no_grad():
+        for b in range(0, len(pick) - min(BATCH, len(pick)) + 1, BATCH):
+            net(*D.batch(idx[pick[b:b + BATCH]], True))
+    for m, k in zip(bn, was):
+        m.momentum = k
+    net.eval()
+
+
+def fixed_error(net, D, idx, y, batch_averages):
+    """Error on the same 8,192 training questions every time, with the stored averages or with each batch's own. Changes nothing."""
+    keep = {k: v.clone() for k, v in net.state_dict().items()}
+    net.eval()
+    if batch_averages:
+        for m in net.modules():
+            if isinstance(m, nn.modules.batchnorm._BatchNorm):
+                m.train()
+    i, tot = np.random.default_rng(2).permutation(idx)[:8192], 0.0
+    with torch.no_grad():
+        for b in range(0, len(i), 512):
+            Y = torch.tensor(y[i[b:b + 512]], dtype=torch.float32, device=D.dev)
+            tot += float(nn.functional.binary_cross_entropy_with_logits(net(*D.batch(i[b:b + 512], False)).float(), Y, reduction="sum"))
+    net.load_state_dict(keep)
+    return round(tot / len(i), 4)
+
+
+def train(D, idx, y, weight, epochs, held=None, repaired=False, watch=None):
     torch.manual_seed(0)
     np.random.seed(0)
     m, _, s, q = D.batch(idx[:2], False)
@@ -138,17 +177,19 @@ def train(D, idx, y, weight, epochs, held=None):
     n = int(np.bincount(np.unique(spot, return_inverse=True)[1]).clip(max=PER_SPOT).sum())
     opt = torch.optim.AdamW(net.parameters(), LR, weight_decay=DECAY)
     sch = torch.optim.lr_scheduler.OneCycleLR(opt, LR, total_steps=epochs * (n // BATCH + 1), pct_start=0.15)
-    gpu, curve = D.dev.type == "cuda", []
+    gpu, curve = D.dev.type == "cuda" and not repaired, []
     amp = torch.amp.GradScaler("cuda", enabled=gpu)
     for e in range(epochs):
-        t, tot = time.time(), 0.0
+        t, tot, count, parts, norms, skipped = time.time(), 0.0, 0, [], [], 0
+        start = [v.detach().clone() for v in net.parameters()]
         net.train()
         r = np.random.permutation(len(idx))                 # two random questions of each spot
         r = r[pd.Series(spot[r]).groupby(spot[r]).cumcount().values < PER_SPOT]
         assert len(r) == n
         for b in range(0, n, BATCH):
             i = idx[r[b:b + BATCH]]
-            if len(i) < 2:
+            if len(i) < (BATCH if repaired and n >= BATCH else 2):
+                sch.step()
                 continue
             Y, W = (torch.tensor(v[i], dtype=torch.float32, device=D.dev) for v in (y, weight))
             with torch.autocast(D.dev.type, enabled=gpu):
@@ -156,12 +197,27 @@ def train(D, idx, y, weight, epochs, held=None):
             opt.zero_grad(set_to_none=True)
             amp.scale(loss).backward()
             amp.unscale_(opt)
-            nn.utils.clip_grad_norm_(net.parameters(), 1.0)
+            norm = nn.utils.clip_grad_norm_(net.parameters(), 1.0)
             amp.step(opt)
+            scale = amp.get_scale()
             amp.update()
+            if watch is not None:
+                norms.append(float(norm))
+                skipped += amp.get_scale() < scale
+                parts.append(float(loss.detach()))
             sch.step()
             tot += float(loss.detach()) * len(i)
-        row = {"pass": e + 1, "train_loss": round(tot / n, 4)}
+            count += len(i)
+        row = {"pass": e + 1, "train_loss": round(tot / count, 4)}
+        if repaired:
+            refresh(net, D, idx)
+        if watch is not None:
+            q4 = [round(float(np.mean(v)), 4) for v in np.array_split(parts, 4)]
+            moved = float(sum(((a - b.detach()) ** 2).sum() for a, b in zip(start, net.parameters())) ** 0.5)
+            row.update(lr_end=opt.param_groups[0]["lr"], moved=round(moved, 5), loss_by_quarter=q4, scale=amp.get_scale(), skipped=int(skipped),
+                       gradient_median=round(float(np.median(norms)), 4), gradients_not_finite=int((~np.isfinite(norms)).sum()),
+                       fixed_stored=fixed_error(net, D, idx, y, False), fixed_batch=fixed_error(net, D, idx, y, True))
+            torch.save({k: v.cpu() for k, v in net.state_dict().items()}, f"{watch}_pass{e + 1}.pt")
         if held is not None:
             row.update(held(net))
         curve.append({**row, "seconds": round(time.time() - t, 1)})
@@ -172,6 +228,7 @@ def train(D, idx, y, weight, epochs, held=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(RESULTS / "stage4" / "deep5"))
+    ap.add_argument("--repeat", action="store_true", help="train as before and repaired, with measurements")
     ap.add_argument("--trial", action="store_true", help="any days, 1 pass, few trees, no GPU: only to check that it runs")
     a = ap.parse_args()
     t0, out = time.time(), Path(a.out)
@@ -231,9 +288,14 @@ def main():
     def after_pass(net):
         r = readings(logit(predict(net, D, held))).get("first looks, Argentina")
         return {} if r is None else {f"{n}_{c}": r[n][c] for n in ("network", "joined") for c in ("auc", "false_removed_keeping_90")}
-    net, curve = train(D, fit, y, w, epochs, after_pass)
-    new = logit(predict(net, D, held))
     out.mkdir(parents=True, exist_ok=True)
+    before = None
+    if a.repeat:
+        net, c = train(D, fit, y, w, epochs, after_pass, watch=out / "before")
+        before = {"curve": c, "held": readings(logit(predict(net, D, held)))}
+        (out / "before.json").write_text(json.dumps(before, indent=1), encoding="utf-8")
+    net, curve = train(D, fit, y, w, epochs, after_pass, repaired=a.repeat, watch=out / "repaired" if a.repeat else None)
+    new = logit(predict(net, D, held))
     q[["date", "event", "kind", "ts", "label", "arg", "hour", "W02"]].assign(real4=real4[held], checked=checked[held], first=first, trees=old, network=new
                                                                           ).to_parquet(out / "R05_held.parquet", index=False)
     R = readings(new)
@@ -244,11 +306,16 @@ def main():
            "weights": sum(v.numel() for v in net.parameters()),
            "settings": {"passes": epochs, "batch": BATCH, "lr": LR, "decay": DECAY, "width": WIDTH, "per_spot": PER_SPOT},
            "labels": {"real": int(real4.sum()), "unproven": int(unproven.sum()), "soft": int(use.sum()), "soft_mean": round(float(y[use].mean()), 3) if use.any() else None},
-           "held_days": sorted(q.date.astype(str).unique()), "held": R, "curve": curve,
+           "held_days": sorted(q.date.astype(str).unique()), "held": R, "curve": curve, "as_before": before,
            "gate": {"rule": f"at least {GATE:.0%} fewer checked false first looks in Argentina, keeping 90% of the real", "fewer": round(float(fewer), 4),
                     "pass": bool(fewer >= GATE)}}
     print(json.dumps({"held": R, "gate": rep["gate"]}, indent=1), flush=True)
-    net, rep["curve_all_days"] = train(D, np.arange(len(T)), y, w, epochs)
+    if a.repeat and not rep["gate"]["pass"] and not a.trial:
+        rep["minutes"] = round((time.time() - t0) / 60, 1)
+        (out / "R05_report.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
+        print("gate not passed: no training on all the days", rep["minutes"], "minutes", flush=True)
+        return
+    net, rep["curve_all_days"] = train(D, np.arange(len(T)), y, w, epochs, repaired=a.repeat)
     f = out / "R05.pt"
     torch.save({"net": net.state_dict(), "inputs": feats, "width": WIDTH, "quantiles": torch.tensor(D.scale.quantiles_), "references": torch.tensor(D.scale.references_)}, f)
     rep["sha256"] = hashlib.sha256(f.read_bytes()).hexdigest()

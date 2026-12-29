@@ -1,0 +1,15 @@
+{
+ "script": "pipeline/s4_8_train.py",
+ "args": [
+  "--out",
+  "{out}/deep5",
+  "--repeat"
+ ],
+ "data_mode": "factory",
+ "keep": [],
+ "link_dirs": [
+  "looks",
+  "seqs"
+ ],
+ "note": "Stage 4: R05 repeated once with measurements, to find why the last pass got worse; same gate; GPU"
+}

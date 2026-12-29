@@ -250,3 +250,10 @@ joined 0.901. Over the whole region: 0.888, 0.884, 0.898, with 11% fewer. By the
 learning rate is almost zero and nothing should change. After passes 5 to 9 joining left 10 to 15% fewer false looks. Taking one of those passes now would be choosing by the result, so it was not done.
 Checked without finding the cause: the schedule is right, and in a small repeat without a GPU the weights hardly move in the last pass. Not checked: the GPU's reduced precision. The network's
 stored averages (batch normalization) are a suspect: with one day of training data the error is 0.470 with them and 0.448 without.
+
+**Repeat (approved by the owner and written before its result, 2026-12-29).** Once, on Kaggle, no version spent. Same days, labels, network and seed, trained twice on the four groups of days:
+- **"as before"**: the same training, measuring after every pass how much the weights move, the gradients, skipped steps, and the error on 8,192 fixed training questions with stored and with fresh averages. Every pass is saved.
+- **"repaired"**: the three suspects removed at once: no reduced precision, no short last batch, and the stored averages worked out again after each pass.
+
+The gate is the same (at least 10% fewer) and reads **only the last pass of "repaired"**, whatever "as before" gives. If it passes: training on all the days, and the scorecard (version 5 is then spent). If not: R05 is
+closed, without a third try. It is a second look at the same held-out days, whose uncertainty is about ±9 points, so a narrow pass is weak evidence; the scorecard decides.
