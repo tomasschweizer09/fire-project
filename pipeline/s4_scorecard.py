@@ -26,6 +26,7 @@ alerts a day (fire season) among those meeting D1-D6 and H2. Success: 20 a day; 
 
 Input: scores <version>_dev.parquet with date, start, row0, col0, label, arg, score, score_10, score_20 (0 to 1).
   own     (automatic, when the scores include the warm-up days) the reviewer's own answers. Then the other three are not used.
+          (For R01 and R02, spots already burning when the warm-up day starts still use match.)
 
 Option C, for a reviewer that can be asked at every image (R03, pipeline/s4_6_looks.py; its scores have a column "ts"):
 every spot is asked at its first image of the day, and after a "no" at every later image where it still alarms. The first
@@ -152,6 +153,9 @@ class Day:
             for i, t, r, c in zip(old.i, old.ts, old.row, old["col"]):
                 if (t, r, c) in sent_before:
                     ok[i] = self.start[i]
+            if self.warm:       # nobody asked these reviewers about spots already burning when the warm-up day starts: imitated
+                go = (self.kind == "before") & (self.w >= v["cut"])
+                ok[go] = self.start[go]
             new = self.kind == "new"
             ok[new & (self.s[:, 0] >= v["t0"])] = self.start[new & (self.s[:, 0] >= v["t0"])]
             if v["t1"] is not None:
@@ -289,7 +293,7 @@ def variants(R, warmups, warm=()):
             if u not in ("match", "own") and name not in COMPARE:
                 continue
             V.append({**v, "name": name, "id": f"{name}|{u}", "warmup": u, "accepted": round(float(yes.mean()), 4),
-                      "cut": cut if u == "match" else -np.inf})
+                      "cut": cut if u in ("match", "own") else -np.inf})
     return V
 
 
