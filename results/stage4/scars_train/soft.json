@@ -1,0 +1,59 @@
+{
+ "20-28S": {
+  "with_scar": {
+   "real": 0.562,
+   "refuted": 0.236,
+   "unproven": 0.283
+  },
+  "n": {
+   "real": 1016,
+   "refuted": 1094,
+   "unproven": 6651
+  },
+  "raw_share": 0.145,
+  "share_of_fires": 0.145,
+  "p_with_scar": 0.289,
+  "p_without": 0.089
+ },
+ "north of 20S": {
+  "with_scar": {
+   "real": 0.51,
+   "refuted": 0.233,
+   "unproven": 0.344
+  },
+  "n": {
+   "real": 765,
+   "refuted": 443,
+   "unproven": 3582
+  },
+  "raw_share": 0.401,
+  "share_of_fires": 0.401,
+  "p_with_scar": 0.595,
+  "p_without": 0.299
+ },
+ "south of 28S": {
+  "with_scar": {
+   "real": 0.652,
+   "refuted": 0.241,
+   "unproven": 0.285
+  },
+  "n": {
+   "real": 589,
+   "refuted": 715,
+   "unproven": 4066
+  },
+  "raw_share": 0.109,
+  "share_of_fires": 0.109,
+  "p_with_scar": 0.248,
+  "p_without": 0.053
+ },
+ "spots": 22812,
+ "with_answer": 22812,
+ "mean_p": 0.203,
+ "states": {
+  "ok": 26785,
+  "no clear image after": 889,
+  "no clear image before": 637,
+  "error KeyError('scl')": 1
+ }
+}

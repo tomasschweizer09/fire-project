@@ -1,0 +1,8 @@
+{
+ "script": "pipeline/s4_8_train.py",
+ "args": ["--out", "{out}/deep5"],
+ "data_mode": "factory",
+ "keep": [],
+ "link_dirs": ["looks", "seqs"],
+ "note": "Stage 4: R05, deep learning reviewer of the sequence (version 5 of 10 only if its gate passes); GPU"
+}

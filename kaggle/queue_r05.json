@@ -1,0 +1,9 @@
+[
+ {
+  "name": "fires-reviewer-r05",
+  "job": "kaggle/jobs/reviewer_r05.json",
+  "gpu": true,
+  "after": ["fires-seqs-a", "fires-seqs-b", "fires-seqs-warm"],
+  "kernels": ["fires-seqs-a", "fires-seqs-b", "fires-seqs-warm", "fires-looks-a", "fires-looks-b", "fires-looks-warm"]
+ }
+]

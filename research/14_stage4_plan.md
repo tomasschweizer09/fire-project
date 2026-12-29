@@ -238,3 +238,6 @@ already past), the place's last 4 hours image by image, and the trees' 122 numbe
 
 **What counts as better than the candidate (50.6 a day):** same program as the candidate (tree's yes counts from 15 h); among the thresholds, fewest false or doubtful a day with D1–D6 and
 no hour of 7–22 h below the live tree. Better = at least 10% fewer than 50.6. The success line (≤ 20 with D1–D6 and H2) stays.
+
+**Step 1 done (2026-12-29, before any training).** All 28,312 spots looked at (26,785 usable). Share with a scar, real / checked false / unproven: north of 20°S 51 / 23 / 34%, 20–28°S 56 / 24 / 28%,
+south of 28°S 65 / 24 / 29%. So about 40%, 15% and 11% of the unproven afternoon spots would be fires (mean answer 0.20, against 0 with half weight in R04). `results/stage4/scars_train/soft.json`.
