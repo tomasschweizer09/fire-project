@@ -206,3 +206,29 @@ hours (median) for the next clear VIIRS look, many fires are out by then, and tr
 - R02 is better in the afternoon and lets out more city and water; R01 is better at night and on bare or shrub land.
 - Averaging the two (read per alert, not the scorecard): AUC 0.879 against 0.868 (R01) and 0.861 (R02), and 5 to 12% fewer false alerts for the
   same real ones. To get to 20 a day even the average would refuse half of the real alerts.
+
+## R03, the reviewer that keeps asking (2026-12-29, version 3 of 10)
+
+Kaggle: `fires-followup-r03` (commit 5f86bff), `fires-scorecard-r03`. Model SHA-256 3904bec3…2349ff,
+1,989 trees, 669,864 questions of 120 days. Files: `followup/`, `scorecard_r03/`. Settings: "C 0.3 +1" keeps 30% of the real first looks, later
+questions 1 stricter in log-odds.
+
+| 30 development days, Argentina | False or doubtful a day | Fires found | Big fires (≥ 100 MW) | D1–D6 | H2 |
+|---|---|---|---|---|---|
+| W02 live (tree alone) | 63 | 30% | 36 of 37 | ✅ | ❌ 5 hours |
+| R01, A, 70% (corrected scorecard of 2026-12-28) | 37 | 33% | 29 | ❌ | ❌ |
+| R02, A, 70% (same) | 40 | 33% | 29 | ❌ | ❌ |
+| **R03, C 0.3 +1: fewest that meets D1–D6** | **14** | 37% | 34 | ✅ | ❌ 14 of 16 hours |
+| R03, C 0.4 +1 | 19 | 38% | 34 | ✅ | ❌ 12 hours |
+| R03, C 0.5 | 38 | 41% | 35 | ✅ | ❌ 16–19 and 22 h |
+| **R03, C 0.97 +2: fewest that meets D1–D6 and H2 (the verdict)** | **129** | 44% | 36 | ✅ | ✅ |
+
+**Verdict: ❌ the success line (≤ 20 with D1–D6 and H2) is not reached.** Speed passes in every setting measured (at 14 a day: 80% of the new fires
+seen are flagged before VIIRS, median 250 min before FIRMS).
+
+**Why H2 fails: it goes quiet in the afternoon.** NOAA fires confirmed by satellite and flagged at 16 to 19 h: detector 125 of 128, R03
+62 at 38 a day, 34 at 19 a day. The 1,115 spots that alarm at both 14 h and 16 h keep almost the same W02 (2.6 and 2.25), but R03's median
+score falls from 0.72 to 0.23. Likely cause: "real" needs a satellite pass in the next 12 h, and after the ~14 h pass the next good one is
+at ~01:30, when many fires are out. Those looks are labelled "false" (share real: 42% at 14 h, 19% at 16 h), and the hour is one of
+R03's main inputs. So part of its low count is learned from the satellite's timetable, not from the fire: **14 and 19 a day are too good to be
+taken at face value.** The scorecard's own afternoon labels have the same weakness.

@@ -1,0 +1,20 @@
+{
+ "R01": {
+  "check_rows": 1058,
+  "largest_difference": {
+   "score": 0.0,
+   "score_10": 0.0,
+   "score_20": 0.0
+  },
+  "warm_rows": 12850
+ },
+ "R02": {
+  "check_rows": 1058,
+  "largest_difference": {
+   "score": 3.039836883544922e-06,
+   "score_10": 2.0116567611694336e-06,
+   "score_20": 2.1457672119140625e-06
+  },
+  "warm_rows": 12850
+ }
+}

@@ -25,7 +25,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
 | 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | ✅ closed: W02 (raw 2.0, 2 of 3): detection ✅, false alarms ❌ 63 a day (E13 147, target 10), sees all hours; next: deep learning reviewer |
-| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 harvest and examples ✅ (150 days); R01 (simple) and R02 (deep learning) scored 2026-12-28: ❌ lowest 37 a day with the corrected scorecard (target 20), and it loses big fires there; at the tree's alert level they find 38% of fires vs 30%; speed ✅; 8 versions left, proposals for version 3 waiting |
+| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 harvest and examples ✅ (150 days); R01 (simple) and R02 (deep learning) scored 2026-12-28: ❌ lowest 37 a day with the corrected scorecard (target 20), and it loses big fires there; at the tree's alert level they find 38% of fires vs 30%; speed ✅; R03 (keeps asking) scored 2026-12-29: 14 a day meeting D1–D6, but ❌ H2 (quiet at 15–22 h); fewest meeting everything 129; 7 versions left, version 4 proposed |
 | 5 | The model live, on a web page | 9 trial images without errors, ready within 20 min, alerts checked against NASA fire points | 🟡 trial running since 2026-12-22 (`docs/live.md`) |
 
 ## Words you will see
@@ -47,6 +47,43 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-29: version 3 scored: far fewer false alerts, but it goes quiet in the afternoon
+
+**What.** The night's five Kaggle steps finished without errors, the last ones started from GitHub with the laptop off. Versions used: 3 of 10.
+Locked days closed.
+
+| 30 development days, Argentina | False or doubtful a day | Fires found | Big fires (≥ 100 MW) | D1–D6 | H2 |
+|---|---|---|---|---|---|
+| W02 live (tree alone) | 63 | 30% | 36 of 37 | ✅ | ❌ 5 hours |
+| R01, A, 70% (corrected scorecard of 2026-12-28) | 37 | 33% | 29 | ❌ | ❌ |
+| R02, A, 70% (same) | 40 | 33% | 29 | ❌ | ❌ |
+| **R03, C 0.3 +1: fewest that meets D1–D6** | **14** | 37% | 34 | ✅ | ❌ 14 of 16 hours |
+| R03, C 0.4 +1 | 19 | 38% | 34 | ✅ | ❌ 12 hours |
+| R03, C 0.5 | 38 | 41% | 35 | ✅ | ❌ 16–19 and 22 h |
+| **R03, C 0.97 +2: fewest that meets D1–D6 and H2 (the verdict)** | **129** | 44% | 36 | ✅ | ✅ |
+
+**Verdict: ❌ the success line (≤ 20 with D1–D6 and H2) is not reached.** Speed passes in every setting measured (at 14 a day: 80% of the new fires
+seen are flagged before VIIRS, median 250 min before FIRMS).
+
+**Why H2 fails: it goes quiet in the afternoon.** NOAA fires confirmed by satellite and flagged at 16 to 19 h: detector 125 of 128, R03
+62 at 38 a day, 34 at 19 a day. The 1,115 spots that alarm at both 14 h and 16 h keep almost the same W02 (2.6 and 2.25), but R03's median
+score falls from 0.72 to 0.23. Likely cause: "real" needs a satellite pass in the next 12 h, and after the ~14 h pass the next good one is
+at ~01:30, when many fires are out. Those looks are labelled "false" (share real: 42% at 14 h, 19% at 16 h), and the hour is one of
+R03's main inputs. So part of its low count is learned from the satellite's timetable, not from the fire: **14 and 19 a day are too good to be
+taken at face value.** The scorecard's own afternoon labels have the same weakness.
+
+**Checks**
+- ✅ Harvest of the 10 warm-up days: 138 to 144 images a day of 144 (≥ 95%), 0 with errors.
+- ✅ R03 "always yes" equals the detector alone; 0 spots without a score. ✅ R01 and R02 reproduce a development day.
+- ❌ "Always yes" of R01 and R02 with their own warm-up answers did **not** equal the detector (206.67 against 204.29 a day, 32 against 36 big
+  fires): spots already burning when the warm-up day starts were never asked, and stayed silent for the whole block. Fixed, equal again on 2 blocks;
+  running on Kaggle as `fires-scorecard-own`. The table uses their earlier corrected numbers meanwhile. R03 is not affected.
+
+**Your call: version 4.** Recommended: R03 again with cleaner labels: leave out of the training the "false" looks that no satellite could
+refute in time (option 2 of plan §10), so that it stops learning the timetable.
 
 ---
 
