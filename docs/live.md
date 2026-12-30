@@ -11,7 +11,8 @@
 | 3. Timer | A Google Apps Script in the owner's account | Every 10 minutes it tells GitHub "run now" |
 | 4. Model | GitHub Actions, free | Downloads the new images, scores them and groups the alarms into alerts (about 1 to 2 minutes) |
 | 5. Results | Branch `live` of this repo | The files are replaced on every run |
-| 6. Page | The website, tab "Live (v1)" | Reads those files about every 2 minutes. It runs no model itself |
+| 6. New rule (v2) | GitHub Actions, workflow `live_rule.yml` | Starts when v1's run ends, reviews every suspicious spot and leaves its own results in the branch `live-rule` |
+| 7. Page | The website, tab "Live", with a switch between v2 and v1 | Reads the files of both about every 2 minutes. It runs no model itself |
 
 The laptop is not part of it: it can be off.
 
@@ -31,6 +32,30 @@ So the timer lives outside GitHub: [`pipeline/s5_1_trigger.gs`](../pipeline/s5_1
   new key is saved.
 - If GitHub's schedule and the timer both fire, nothing breaks: runs wait for each other, and an image already scored
   is not scored again.
+
+## The new rule (v2)
+
+Program: `pipeline/s5_6_live_rule.py`. Rules and checks: `research/18_next_steps.md`, section 2.
+
+- **How it decides.** v1's tree marks every suspicious spot with a low bar. In every image, two reviewers (R03 and R04) are asked about each spot. It goes out if their average says yes, or if NOAA marks it too and the reviewers don't find it hopeless.
+- **Separate from v1.** If v2 fails, v1 goes on as always. v1's program was not touched.
+- **Memory.** The reviewers need to know what happened since midnight. That memory is kept in GitHub's cache. If it is lost, the day is scored again from its start, 40 images per run, and for about an hour v2 runs late.
+- **Files.** The reviewers are in the release [`live-rule-inputs`](https://github.com/tomasschweizer09/fire-project/releases/tag/live-rule-inputs); their fingerprints are checked against `results/stage4/combine/candidate_noaa.json`.
+- **To stop it:** disable the "live-rule" workflow on GitHub.
+
+## The daily check of both models
+
+NASA's quick fire points last 7 days, so `nasa_points.yml` saves them twice a day in the branch
+[`nasa-points`](https://github.com/tomasschweizer09/fire-project/tree/nasa-points). Then `pipeline/s5_9_daily_check.py` compares every whole day of v1 and v2 with them:
+
+| File in `check/` | What it has |
+|---|---|
+| `summary.json` | All the days together, and v2 against v1 on the days both have |
+| `days.csv` | One line per day and model: alerts, confirmed, unconfirmed, NASA's fires and how many were caught |
+| `alerts.csv` | Every new alert: where, when, confirmed or not, minutes before NASA's pass |
+| `fires.csv` | Every fire NASA saw, and which model had an alert next to it |
+
+It teaches the models nothing. It shows, on days nobody chose anything with, whether v2 is really better, at which hours it fails and which fires it misses.
 
 ## The model files
 

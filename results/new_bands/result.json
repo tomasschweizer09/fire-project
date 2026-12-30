@@ -1,0 +1,52 @@
+{
+ "alerts": 2000,
+ "real": 1000,
+ "days": 118,
+ "groups": 5,
+ "inputs_without": 123,
+ "inputs_new": 198,
+ "auc": {
+  "R01 alone": 0.8612,
+  "without": 0.9177,
+  "with": 0.9232
+ },
+ "false_left_keeping_90": {
+  "R01 alone": 0.333,
+  "without": 0.228,
+  "with": 0.194
+ },
+ "fewer_false": 0.1491,
+ "interval_95": [
+  0.0555,
+  0.2653
+ ],
+ "verdict": "in between: the owner chooses",
+ "afterwards": {
+  "fine daylight bands only": {
+   "inputs": 88,
+   "auc": 0.9207,
+   "fewer_false": 0.1491
+  },
+  "infrared bands only": {
+   "inputs": 99,
+   "auc": 0.9216,
+   "fewer_false": 0.114
+  },
+  "new numbers alone": {
+   "auc": 0.8613,
+   "false_left_keeping_90": 0.365
+  },
+  "best single new numbers": {
+   "n_C05_ring_up": 0.733,
+   "n_C03_ring_up": 0.723,
+   "n_C02_ring_up": 0.703,
+   "n_C01_ring_up": 0.702,
+   "n_d16_13_min": 0.7,
+   "n_green_min": 0.673,
+   "n_d16_13_c": 0.663,
+   "n_d11_13_min": 0.659,
+   "n_C12_max": 0.654,
+   "n_C01_ring": 0.653
+  }
+ }
+}

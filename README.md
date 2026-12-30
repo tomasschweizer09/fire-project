@@ -10,7 +10,7 @@ built with a lot of help from an AI assistant (Claude Code).
 
 | I want to... | Go to |
 |---|---|
-| See the project's page | [tomasschweizer09.github.io/wildfire.html](https://tomasschweizer09.github.io/wildfire.html), tab "Live (v1)" for the live alerts |
+| See the project's page | [tomasschweizer09.github.io/wildfire.html](https://tomasschweizer09.github.io/wildfire.html), tab "Live" for the live alerts of the new rule (v2) and the first model (v1) |
 | Read the whole story, from the idea to today | [`docs/story.md`](docs/story.md) |
 | Read everything about the live model (v1), in plain Spanish | [`docs/modelo_v1.md`](docs/modelo_v1.md) |
 | Know how good the model is, and where not to trust it | [`results/stage3/MODEL_CARD.md`](results/stage3/MODEL_CARD.md) |

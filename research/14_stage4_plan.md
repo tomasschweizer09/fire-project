@@ -239,6 +239,9 @@ already past), the place's last 4 hours image by image, and the trees' 122 numbe
 **What counts as better than the candidate (50.6 a day):** same program as the candidate (tree's yes counts from 15 h); among the thresholds, fewest false or doubtful a day with D1–D6 and
 no hour of 7–22 h below the live tree. Better = at least 10% fewer than 50.6. The success line (≤ 20 with D1–D6 and H2) stays.
 
+**Note added on 2026-12-30: these scars were measured wrong.** The program darkened some pictures that needed no correction, and scars appeared that aren't there. On 377 spots measured both ways (Argentina), the share with a scar goes from 68 to 60% (real), 32 to 20% (checked false)
+and 40 to 31% (unproven). The share of unproven spots that would be fires hardly changes (23 and 26% on that sample), but a quarter of the unproven spots R05 learned as "with scar" have none. `pipeline/s4_5_scars.py` is repaired; the labels are not remade. **Remake them before R06.** Check: `research/code/scar_offset_check.py`.
+
 **Step 1 done (2026-12-29, before any training).** All 28,312 spots looked at (26,785 usable). Share with a scar, real / checked false / unproven: north of 20°S 51 / 23 / 34%, 20–28°S 56 / 24 / 28%,
 south of 28°S 65 / 24 / 29%. So about 40%, 15% and 11% of the unproven afternoon spots would be fires (mean answer 0.20, against 0 with half weight in R04). `results/stage4/scars_train/soft.json`.
 

@@ -107,6 +107,7 @@ starts from MODIS fire points, which *sent* alerts lack by definition, so it lea
 | NASA burned area (July 2024 missing in the archive; leans low) | 14% | 3.5% | 2.1% | 13% (−1% to 32%) |
 | Sentinel-3 point within 12 h | 19.5% | 2.2% | 0.1% | about 11%, leans low |
 
+- *Note of 2026-12-30:* the scar program had an error that adds scars in some pictures (`research/code/scar_offset_check.py`). It touches mostly the pictures of before 2023; these days are of 2024 and 2025 and were not measured again.
 - **By the rule written before (≥ 25%), better labels go before a new model.** Not certain: the interval starts a little under 25% and the two supporting checks are lower. Both can hardly
   see small or short fires.
 - About 25 of the candidate's 50.6 alerts a day start in these hours. If 41% are fires, some 10 a day are counted against it unfairly (5 to 15). That still leaves about 40, twice the success line.

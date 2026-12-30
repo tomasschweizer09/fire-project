@@ -22,6 +22,14 @@ Program `pipeline/s5_6_live_rule.py`, workflow `live_rule.yml`. It starts when a
 **What it is for.** Every day gives new days nobody chose anything with, v1 and the new rule on the same images and the same NASA points. After 30 days the share of confirmed alerts, the hours and the lead over NASA can be read with a much narrower
 interval than after 7. It does not make the model learn by itself. Fires missed can't be known from alerts alone; with the saved points they can be counted at each NASA pass.
 
+**Results (2026-12-30).**
+
+- L1 ✅ All 16,347 answers of the test on those two days are repeated, difference 0. The replay asked 425 questions more: spots that join later, as expected. The first replay crashed because it went through the images out of order; repaired and repeated.
+- L2 ✅ 24.1 unconfirmed alerts a day against v1's 53.3 (45%), and 110 confirmed against 120 (92%). Knowing the whole day, the test had given 22.0 and 110.
+- L3 @@L3@@
+
+**Daily check of both models** (added the same day): `pipeline/s5_9_daily_check.py`, after the points are saved, branch `nasa-points`, folder `check/`. Tried on the days of the test: the same alerts and the same confirmed ones, day by day, for v1 and for the new rule.
+
 ## 3. About 150 labels, checked by eye
 
 Each card shows a place 6 km wide in Sentinel-2 (10 to 20 m) before and after the date, with the outline of the GOES pixel, and asks one question: is there a new burned patch in the outline? Our label is hidden, and the groups are mixed:
@@ -37,6 +45,9 @@ Each card shows a place 6 km wide in Sentinel-2 (10 to 20 m) before and after th
 Training and validation passes only. Only places with a mostly clear picture up to 20 days before and after. **How it is read:** share with a new burn, group by group, against the ordinary ones. No label changes by itself: if the suspects burn
 at least half as often as the clear fires (after taking away the ordinary share), correcting them is worth a training.
 
+**Ready (2026-12-30).** 648 of 750 places had both pictures; the first ones of each group were kept. The key was saved before any answer (`results/label_check/key.csv`), and so was the program that reads them (`pipeline/s5_7_label_cards.py read`). Waiting for
+the owner's answers.
+
 ## 4. Trial of new information
 
 **Question:** in the afternoon, do the bands and sharper pictures we don't use tell a fire from hot ground, beyond what the reviewer already knows?
@@ -50,3 +61,15 @@ at least half as often as the clear fires (after taking away the ordinary share)
 - **Measure:** false alerts left when 90% of the real ones are kept.
 - **Worth a big training** if the new numbers leave at least 20% fewer, with the 95% interval over days above 0. **Not worth it** under 10%. In between, say so and let the owner choose. (R05 gave 14% at this kind of gate and 1.5 to 5% in the scorecard.)
 - One reading. Which bands help is looked at afterwards and decides nothing.
+
+**Result (2026-12-30): in between, the owner chooses.** 1,000 real and 1,000 false alerts, 118 days, 198 new numbers from 19,000 files. The pictures are the right ones: band 14 at the centre of each alert equals the stored value to 0.005 K. `results/new_bands/result.json`.
+
+| | False alerts left when 90% of the real ones are kept | AUC |
+|---|---|---|
+| Without the new numbers | 22.8% | 0.918 |
+| With them | 19.4% | 0.923 |
+| **Fewer false alerts** | **14.9%** (95% interval 5.6 to 26.5%) | |
+
+- The bar was 20%, and under 10% was "not worth it".
+- R05 also gave 14% at this kind of gate, and then 1.5 to 5% in the scorecard. The same could happen here.
+- Looked at afterwards, decides nothing: the daylight bands alone give the same 14.9%, the infrared ones 11.4%. The strongest single numbers say how much the whole surroundings brightened in the last hour, not what the spot looks like.

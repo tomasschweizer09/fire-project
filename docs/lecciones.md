@@ -5,10 +5,10 @@
 
 ## Cómo estamos
 
-- **En vivo:** el v1 (en el código, **W02**). No cambió.
-- **Regla nueva** (el v1 detecta, dos revisores deciden y la NOAA ayuda si dudan): congelada y aprobada en días nuevos. **No está en vivo.**
-- **Decisión del dueño, 30/12/2026:** no se manda nada a producción mientras revisa todo.
-- **R06** (red con los ejemplos bien mezclados): lista, sin lanzar. Se usaron 5 de las 10 versiones de la etapa 4.
+- **En vivo:** el v1 (en el código, **W02**), que no cambió, y desde el 30/12 también el **v2**: la regla nueva (el v1 detecta, dos revisores deciden y la NOAA ayuda si dudan).
+- **Decisión del dueño, 30/12/2026:** el v2 va a la página al lado del v1. Lo demás sigue sin ir a producción hasta que lo apruebe.
+- **Control diario** de los dos contra los puntos de la NASA: rama `nasa-points`, carpeta `check/` ([`live.md`](live.md)).
+- **R06** (red con los ejemplos bien mezclados): lista, sin lanzar. **Antes hay que rehacer sus etiquetas de cicatrices** (ver abajo). Se usaron 5 de las 10 versiones de la etapa 4.
 - **Días bloqueados:** siguen cerrados. Se abrieron 2 veces, de 3 permitidas.
 
 ## 1. Errores que ya cometimos
@@ -27,6 +27,7 @@
 | Un filtro previo prometía 14% menos falsas alarmas y en la medición completa fue 1,5 a 5% (30/12) | El filtro tiene que parecerse a la medición final |
 | Comparábamos solo con los avisos más seguros de la NOAA, y eso nos favorecía (30/12) | Usar el panel de [`17_benchmark.md`](../research/17_benchmark.md); la NOAA es el piso |
 | Una primera cuenta decía que la regla nueva perdía incendios grandes. Miraba solo las alertas "nuevas"; contando todos los puntos no perdía ninguno (30/12) | Para saber si un incendio se perdió, mirar todos los puntos avisados |
+| Las cicatrices de quemado estaban infladas: el programa restaba 0,1 de brillo donde el catálogo decía "sin corregir", y las fotos ya estaban bien. En los focos que no eran incendios aparecía una cicatriz en el 32%, y es el 20% (30/12) | Comprobar una nota del catálogo con los datos: la misma foto en dos recortes tiene que dar lo mismo |
 
 ### Al entrenar
 
@@ -48,7 +49,8 @@
 | Una foto con error se contaba como hecha | `images_with_errors` tiene que ser 0 |
 | Antes del 3/4/2019 el satélite sacaba fotos cada 15 minutos, no cada 10 | No usar esos días |
 | El reloj de GitHub no arrancaba las corridas en vivo | Las arranca un programa de Google cada 10 minutos ([`live.md`](live.md)) |
-| La NASA guarda sus puntos rápidos solo 7 días | Bajarlos antes, y no borrar los anteriores |
+| La NASA guarda sus puntos rápidos solo 7 días | Desde el 30/12 se guardan solos dos veces por día en la rama `nasa-points` |
+| La repetición de dos días para probar el v2 se cayó: recorría las fotos desordenadas (parte 0, 1, 10, 11, 2…) | Ordenar por la hora de la foto, no por la carpeta |
 
 ## 2. Caminos que ya probamos y no alcanzaron
 
@@ -67,6 +69,7 @@
 | Sentinel-3 para confirmar | Pasa unas 7,5 horas después: el 99% ya no se ve | – |
 | Cicatrices de quemado para confirmar **una** alerta | El 25% de las que calló el candidato también tiene una cerca | se usan como probabilidad, no como prueba |
 | Fotos europeas de 1 km (Meteosat-12) | Ven Argentina demasiado de costado | – |
+| Las 12 bandas que no usamos y las fotos de día de 0,5 y 1 km, a la tarde (2.000 alertas, 30/12) | 14,9% menos falsas (entre 6% y 27%). Hacía falta 20%; con menos de 10% se descartaba. Un filtro parecido de R05 dio 14% y terminó en 1,5 a 5% | el dueño decide si vale un entrenamiento grande |
 
 ## 3. Lo que sí funcionó
 
@@ -103,15 +106,14 @@
 - Cómo llegar al 50% de alertas confirmadas, que es el objetivo.
 - Si el modelo publicado en EE.UU. anda mejor que el nuestro en los mismos días de Argentina.
 
-- Cuántas etiquetas están mal según una persona: nunca se revisó una muestra a ojo.
+- Cuántas etiquetas están mal según una persona. Hay 150 lugares listos para que el dueño los mire ([`18_next_steps.md`](../research/18_next_steps.md), sección 3).
+- Cuánto cambiaba R05 con las cicatrices bien medidas. En una muestra, 1 de cada 4 de las que usó no existía.
 - Cuánto pesa enseñar "sin fuego" bajo nubes: el 29% de los píxeles comunes tiene la marca de nube de la NOAA, y ahí VIIRS pudo no ver.
 
 **Ideas sin probar:**
 - Marcar como fuego el píxel más caliente de los 3 × 3, como el trabajo publicado (`research/05_datasets.md` §4.2). Hoy, 6.517 píxeles "sin fuego" están más calientes que el fuego que tocan (por cada 100 de fuego, 2,6).
 - Sacar del entrenamiento a los vecinos calientes de un fuego, con la receta de E13. Con la receta anterior ayudó (E12 0,680, E14 0,709); con la de E13 no se probó.
 - Sumar los puntos de la NASA a la página.
-- Usar más bandas del satélite: hoy usamos 4 de 16.
-- Usar las fotos de día de 0,5 y 1 km.
 - Que la red busque incendios en la foto entera, en vez de solo revisar alertas.
 
 ## 6. Antes de lanzar algo
@@ -134,6 +136,7 @@
 | Qué limita a los revisores | [`research/15_reviewer_next.md`](../research/15_reviewer_next.md) |
 | Reglas y resultado de cada versión | [`research/14_stage4_plan.md`](../research/14_stage4_plan.md), [`results/stage4/README.md`](../results/stage4/README.md) |
 | Con quién compararnos | [`research/17_benchmark.md`](../research/17_benchmark.md) |
+| Los cuatro pasos del 30/12: puntos de la NASA, v2 en vivo, 150 etiquetas, bandas nuevas | [`research/18_next_steps.md`](../research/18_next_steps.md) |
 | El v1 explicado, y sus límites | [`modelo_v1.md`](modelo_v1.md), [`MODEL_CARD.md`](../results/stage3/MODEL_CARD.md) |
 | Programas de los análisis | [`research/code/`](../research/code/README.md) |
 | Día por día | [`LOG.md`](../LOG.md) |
