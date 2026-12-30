@@ -231,7 +231,8 @@ def questions(a, E, ts, df, g, scans, patches):
 def goes_out(df, asked, date, a0, ts, before, area):
     """Pixels that go out at this image: the decision of s5_4_new_days.py with what is known so far."""
     df = C.only_argentina(df.assign(scan=pd.to_datetime(df.ts, unit="s")), "W02", area)
-    if not (df.W02 > C.THR).any():
+    # nothing alarms yet, or only in one image: normal just after 03:00 UTC, when a day starts
+    if not len(alerts.alert_pixels(df, "W02", C.THR, area.shape, C.RULE)):
         return pd.DataFrame(columns=SENT[:5])
     R = asked[["date", "ts", "row", "col", "score"]].astype({"ts": "int64", "row": "int64", "col": "int64", "score": "float64"})
     d = N.Day(df, "W02", date, a0, area.shape, R)

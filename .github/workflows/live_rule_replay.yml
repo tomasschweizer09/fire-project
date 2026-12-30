@@ -8,13 +8,18 @@ on:
       dates:
         description: Argentine days in a row, with commas
         default: "2026-12-28,2026-12-29"
+      scored_run:
+        description: Number of an earlier run whose scored images are used again (empty = score them)
+        default: ""
 permissions:
   contents: read
+  actions: read
 env:
   FIRES_DATA_DIR: ${{ github.workspace }}/data
   DATES: ${{ inputs.dates }}
 jobs:
   score:
+    if: inputs.scored_run == ''
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -34,6 +39,7 @@ jobs:
           retention-days: 5
   replay:
     needs: score
+    if: ${{ !cancelled() && needs.score.result != 'failure' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -46,6 +52,8 @@ jobs:
         with:
           pattern: scored_*
           path: scored
+          run-id: ${{ inputs.scored_run || github.run_id }}
+          github-token: ${{ github.token }}
       - run: uv run --no-sync python -X utf8 pipeline/s5_6_live_rule.py replay --scored scored --out out
       - uses: actions/upload-artifact@v4
         with:

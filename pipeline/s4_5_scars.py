@@ -49,10 +49,11 @@ def scene(item, lon, lat):
     ok = np.isin(scl, [4, 5, 6, 7, 11])
     if ok.mean() < .6:
         return None
-    off = 0.0 if item["properties"].get("earthsearch:boa_offset_applied", True) else -1000
     n8, s2 = read(a["nir08"]["href"], lon, lat)[0], read(a["swir22"]["href"], lon, lat)[0]
     ok &= (n8 > 0) & (s2 > 0) & (scl != 6)
-    n8, s2 = (n8 + off) / 1e4, (s2 + off) / 1e4
+    # until 2026-12-30 this took 1,000 away where the catalogue notes "offset not applied"; the files need no correction, and it made scars
+    # appear that aren't there (research/code/scar_offset_check.py): results from before were measured with it
+    n8, s2 = n8 / 1e4, s2 / 1e4
     return np.where(ok, (n8 - s2) / np.maximum(n8 + s2, .01), np.nan), n8, crs
 
 
