@@ -26,7 +26,9 @@ interval than after 7. It does not make the model learn by itself. Fires missed 
 
 - L1 ✅ All 16,347 answers of the test on those two days are repeated, difference 0. The replay asked 425 questions more: spots that join later, as expected. The first replay crashed because it went through the images out of order; repaired and repeated.
 - L2 ✅ 24.1 unconfirmed alerts a day against v1's 53.3 (45%), and 110 confirmed against 120 (92%). Knowing the whole day, the test had given 22.0 and 110.
-- L3 @@L3@@
+- L3 ✅ The images of 21:00, 21:10 and 21:20 UTC, without errors, were ready 12, 7 and 7 minutes after the satellite saw Argentina. Before them it scored the whole day again, 114 images, without errors.
+
+The page says 39 of every 100 alerts confirmed, not 42: that is the share knowing only the past, as it runs live (110 of 279).
 
 **Daily check of both models** (added the same day): `pipeline/s5_9_daily_check.py`, after the points are saved, branch `nasa-points`, folder `check/`. Tried on the days of the test: the same alerts and the same confirmed ones, day by day, for v1 and for the new rule.
 

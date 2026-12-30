@@ -25,8 +25,8 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 1.4 | Random forest, then CatBoost | Beats the simple rule on the test set | ✅ done: hybrid (NOAA by day, forest at night) F1 0.30 vs NOAA 0.17 on test, 4/4 pre-set criteria |
 | 2 | Better data: 2019–2026, GOES-16 + 19, new inputs, whole-image scoring | 7 test criteria set in advance (`research/12_stage2_plan.md`), incl. beating NOAA **by day** | 🟡 2.1 ✅ 4/4, 2.2 ✅ 6/6, 2.3 ✅ 2,007 passes, 2.3b ✅ on Kaggle, 2.4 ✅ 5/5 (bar: F1 0.56 all, 0.50 day), 2.5 ✅ model E13 frozen: validation F1 0.749 (every pixel) vs NOAA 0.38, all 7 criteria pass on validation; 2.6 test ✅ 6/7 (F1 0.602 vs NOAA 0.227; ❌ criterion 4, precision 0.852 vs 0.924); 2.7 ✅ production on Kaggle, test reproduced exactly |
 | 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | ✅ closed: W02 (raw 2.0, 2 of 3): detection ✅, false alarms ❌ 63 a day (E13 147, target 10), sees all hours; next: deep learning reviewer |
-| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 harvest and examples ✅ (150 days); R01 (simple) and R02 (deep learning) scored 2026-12-28: ❌ lowest 37 a day with the corrected scorecard (target 20), and it loses big fires there; at the tree's alert level they find 38% of fires vs 30%; speed ✅; R03 (keeps asking) scored 2026-12-29: 14 a day meeting D1–D6, but ❌ H2 (quiet at 15–22 h); fewest meeting everything 129; R04 (corrected afternoon labels) scored the same day: ❌ 100 meeting everything, a small gain; R05 (network on the sequence) 58 against the candidate's 51: ❌; 5 versions left. New rule with NOAA's code: 38 a day on development days, ✅ test on 23–29 December; not live |
-| 5 | The model live, on a web page | 9 trial images without errors, ready within 20 min, alerts checked against NASA fire points | 🟡 W02 live since 2026-12-22 (`docs/live.md`); on 23–29 December 24% of its alerts were confirmed |
+| 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 harvest and examples ✅ (150 days); R01 (simple) and R02 (deep learning) scored 2026-12-28: ❌ lowest 37 a day with the corrected scorecard (target 20), and it loses big fires there; at the tree's alert level they find 38% of fires vs 30%; speed ✅; R03 (keeps asking) scored 2026-12-29: 14 a day meeting D1–D6, but ❌ H2 (quiet at 15–22 h); fewest meeting everything 129; R04 (corrected afternoon labels) scored the same day: ❌ 100 meeting everything, a small gain; R05 (network on the sequence) 58 against the candidate's 51: ❌; 5 versions left. New rule with NOAA's code: 38 a day on development days, ✅ test on 23–29 December; live beside v1 since 2026-12-30 |
+| 5 | The model live, on a web page | 9 trial images without errors, ready within 20 min, alerts checked against NASA fire points | 🟡 W02 (v1) live since 2026-12-22, the new rule (v2) since 2026-12-30 (`docs/live.md`); on 23–29 December 24% of v1's alerts were confirmed and 42% of the new rule's (39% as it runs live, knowing only the past). Both are checked every day against NASA's points |
 
 ## Words you will see
 
@@ -47,6 +47,41 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2026-12-30 (last session): the new rule goes live, and three more steps
+
+**What.** The four steps the owner approved. Rules written before any result: `research/18_next_steps.md`. Nothing big was trained, no version was spent, the locked days stay closed.
+
+1. **NASA's points are saved by themselves**, twice a day, on GitHub (branch `nasa-points`). Nothing on the laptop.
+2. **The new rule (v2) is live beside v1.** The page has a switch between the two. v1 was not touched.
+3. **A daily check of both models** against NASA's points, on days nobody chose anything with (`check/` in the same branch).
+4. **150 places ready to check by eye**, on a private page: before and after pictures, one question, our answer hidden.
+5. **The bands we don't use**, tried on 2,000 afternoon alerts.
+
+**Checks.**
+
+| What | Target, written before | Result |
+|---|---|---|
+| L1. The live program repeats the test's answers | at least 99% | ✅ 100% of 16,347 |
+| L2. Knowing only the past, 23–29 December: unconfirmed alerts against v1 | at most 75% | ✅ 45% (24 a day against 53) |
+| L2. The same, confirmed alerts | at least 90% | ✅ 92% (110 against 120) |
+| L3. Live: three images in a row without errors, ready within 20 min | yes | ✅ 12, 7 and 7 min; 117 of 117 images without errors |
+| New bands: fewer false alerts in the afternoon, keeping 90% of the real ones | 20% worth it, under 10% not | 🟡 14.9% (6 to 27%): in between |
+
+**What went wrong.**
+
+- The first replay crashed: it went through the images out of order. Repaired and repeated.
+- **An old error found while making the pictures:** the burn scar program darkened some pictures that were fine, and scars appeared that aren't there. On spots that were not fires, a scar shows in 20%, not 32%. R05 learned from those labels, and a quarter of its "with scar" doubtful spots had none. The program is
+  repaired; the labels must be remade before R06.
+
+**Look at this.** The page's "Live" tab. `docs/live.md`, "The new rule" and "The daily check of both models".
+
+**Your call.**
+
+- Answer the 150 places (about 25 minutes, in as many sittings as you like).
+- Whether the new bands deserve a big training. Suggestion: not yet. R05 gave 14% at the same kind of gate and ended in 1.5 to 5%.
 
 ---
 
