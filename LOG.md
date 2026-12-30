@@ -50,6 +50,20 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-30 (afternoon): diagnosis before training anything else
+
+**What.** The owner asked for the best way to a good live model instead of more small tests. Nothing trained, no Kaggle run, no version used. Full text: `research/16_path_to_live.md`.
+
+- ✅ **The live system runs well:** 1,165 of 1,165 images, half of them within 5.6 minutes.
+- ❌ **Live alerts, 23 to 29 December:** 73 a day, 24% confirmed, 56 a day not confirmed. 64% of those start from 15 to 23 h, where the candidate would not review them.
+- ✅ **A better rule found:** in the afternoon, NOAA's own fire code replaces the tree's automatic yes. On the development days, 38 false or doubtful a day against 51 (candidate) and 63 (live), with 40% of fires and 36 of 37 big ones.
+- ⚠️ **Its price:** at 15–16 h it sends 84 small fires NOAA doesn't see, the live tree 112. And it was found on days already used many times: new days must confirm it.
+- **Version 6 should wait:** under the new rule the network lowers 38.0 to 37.1. It needs new information, not another training.
+
+**Your call.** Whether to run the test on 23–29 December, on GitHub, with everything frozen beforehand.
+
+---
+
 ## 2026-12-30: the network's fault found, version 5 scored, version 6 ready
 
 **What.** The training of R05 was repeated once with measurements (approved by the owner), scored, and the next version prepared. Rules before results: `research/14_stage4_plan.md`, sections 13 and 14.
