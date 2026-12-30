@@ -55,6 +55,7 @@ RULE = TREE["detector_setting_for_stage4"]["rule"]
 PATCH, FRAMES, WARM = 48, 7, 3600
 AFTER = 2                          # images kept after the alert
 BANDS = ("c06", "c07", "c14", "c15")
+THREADS = 1                        # per worker, for the trees; the scores don't change with it
 _w = {}
 
 
@@ -152,10 +153,10 @@ def day(date, e13, w02, max_images=None):
                     z = {"c06": got["C06"], "c07": got["C07"], "c14": got["C14"], "c15": got["C15"],
                          "c07_m10": h10[0], "c14_m10": h10[1], "c07_m20": h20[0], "c14_m20": h20[1],
                          "fdc": got["fdc"][0], "fdc_power": got["fdc"][1]}
-                    g = F.score_image(s, z)
+                    g = F.score_image(s, z, threads=THREADS)
                     g = features3.add(g, pd.Timestamp(s) + pd.Timedelta(minutes=7), _w["groups"])
                     g["W02"] = _w["model"].predict(g[_w["feats"]].values.astype("float32"),
-                                                   raw_score=True, num_threads=1).astype("float32")
+                                                   raw_score=True, num_threads=THREADS).astype("float32")
                     g = g[(g[["E13", "W02"]] > -2).any(axis=1) | (g.fdc_fire > 0)]
                     frames.append(g)
                     clouds.append(np.packbits(z["fdc"] >= features2.FDC_CLOUD_MIN))

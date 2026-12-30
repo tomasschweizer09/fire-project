@@ -1,0 +1,16 @@
+{
+ "name": "NOAA_RULE",
+ "frozen": "2026-12-30",
+ "status": "proposal: chosen on the development days, frozen before the test on 23-29 December 2026, not live",
+ "detector": {"threshold_raw": 0.5, "rule": "fast"},
+ "reviewers": {
+  "R03": "3904bec3240ac67f2a5032d528a541a29d0b08f6c43c129317ff9d55ef2349ff",
+  "R04": "1ca71d496e69c0a212e2e95783c96f04910b1a10b1a330d28048ac1771bb999e"
+ },
+ "score": "average of the log-odds of R03 and R04",
+ "threshold_log_odds": 0.09281946612213968,
+ "noaa": "also yes: NOAA's strict fire code on the spot or next to it in the same image, if the score is at least noaa_min_log_odds",
+ "noaa_min_log_odds": -1.6994506269830196,
+ "tree_alone": "not used: the tree's own yes from 15 to 23 h is removed",
+ "development_days": {"not_real_per_day": 37.96, "real_share": 0.583, "fires_found": 0.403, "big_of_37": 36}
+}

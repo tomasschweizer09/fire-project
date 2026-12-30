@@ -56,3 +56,16 @@ same measure. But a drop that large within one day says that many afternoon aler
 4. **Then deep learning, with new information:** GOES daytime pictures at 0.5 and 1 km (smoke, bare ground), first on a few hundred afternoon alerts to see if they tell fire from hot ground. If they do, the big training is done once, with them.
 
 1. Hall et al. 2023, https://doi.org/10.1080/01431161.2023.2217983 (abstract; `13_benchmarks.md`, D2 and F3)
+
+## 6. The test on 23–29 December: rules, written before any result (2026-12-30, approved by the owner)
+
+Program `pipeline/s5_4_new_days.py`, job `.github/workflows/new_days.yml`. Nothing is trained, no version is spent.
+
+- **Frozen:** W02 live (raw 2.0, 2 of 3), the candidate (`candidate.json`) and the new rule 0.4 (`results/stage4/combine/candidate_noaa.json`), with the fingerprints of W02, R03 and R04 checked by the program.
+- **Days:** 23 to 29 December 2026, Argentine days; the 22nd only as history. They are in neither list of locked days (`results/stage3/days.csv`, `results/dataset_v2/passes_selected.csv`, which ends on 28 November 2026). The Stage 2 plan described
+  the locked period as "Jul 2025 – Dec 2026"; the owner named and approved these days, W02 has already been live on them, and the locked lists stay closed.
+- **Confirmed** = a VIIRS (NOAA-20, NOAA-21) or MODIS near-real-time point within 5 km in the 12 h after the alert starts, for all systems alike.
+- **Passes if** the new rule has at least 25% fewer unconfirmed alerts than W02 live **and** at least 90% as many confirmed ones. One reading; the thresholds are not changed afterwards.
+- Also reported, without deciding: the candidate, NOAA alone, 15–23 h apart, day by day, and a 95% interval over the 7 days.
+- **Checks:** 2024-12-28 is made again on GitHub and its answers must equal Kaggle's; every spot must have a score; at least 95% of the images of each day.
+- **What it can't say:** 7 days of one summer are few; how many fires are missed is not measured, only confirmed alerts sent; it was seen before writing this that W02 live has 24% confirmed on these days.

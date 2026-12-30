@@ -144,14 +144,15 @@ def day(date, which, folder):
         if which == "train":
             L = L[near].reset_index(drop=True)
         info["looks"], info["spots"] = len(L), int(L.event.nunique())
-        # labels, at the ages used to train
+        # labels, at the ages used to train ("new": days newer than the archive of fire points, no labels here)
         lo, hi = (pd.Timestamp(a0 + d, unit="s") for d in (-X.H12, X.H24 + X.H12))
-        P = pd.read_parquet(S2 / "passes.parquet")
-        P = P[(P.t_med >= lo) & (P.t_med <= hi + pd.Timedelta(hours=1))].assign(ts=lambda d: SC.secs(d.t_med))
-        m = L.age_asked.values
-        lab, info["cloud_images_read"] = labels(L[m], a, P, X.points(lo, hi), X.Clouds(folder / f"{date}_cloud.npz"))
         L["label"] = ""
-        L.loc[m, "label"] = lab
+        if which != "new":
+            P = pd.read_parquet(S2 / "passes.parquet")
+            P = P[(P.t_med >= lo) & (P.t_med <= hi + pd.Timedelta(hours=1))].assign(ts=lambda d: SC.secs(d.t_med))
+            m = L.age_asked.values
+            lab, info["cloud_images_read"] = labels(L[m], a, P, X.points(lo, hi), X.Clouds(folder / f"{date}_cloud.npz"))
+            L.loc[m, "label"] = lab
         if which == "train":
             L = L[L.label != "doubtful"].reset_index(drop=True)
         # history around each look
