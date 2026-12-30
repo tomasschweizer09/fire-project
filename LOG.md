@@ -58,7 +58,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **The best published peers, same ruler:** F1 0.53 live and 0.62 with the proposed rule, against 0.56–0.61 of networks with 1 km images in Europe. Other places and dates: the same league, not a victory.
 - **What the good ones do:** join more satellites, use more bands, and let the network look at the whole picture instead of only reviewing.
 
-**Your call.** Whether to adopt the panel of section 5.
+**Decided by the owner the same day:** the panel of section 5 is adopted, beside the targets, which don't change.
 
 ---
 

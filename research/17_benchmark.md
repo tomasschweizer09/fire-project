@@ -1,6 +1,6 @@
 # 17. Who we should compare with (2026-12-30)
 
-The owner's point: beating NOAA's product says little, and next to NASA the model looks bad. This sets fairer comparisons. Older numbers: `13_benchmarks.md`. No target was changed; adopting this panel is the owner's decision.
+The owner's point: beating NOAA's product says little, and next to NASA the model looks bad. This sets fairer comparisons. Older numbers: `13_benchmarks.md`. **The owner adopted the panel of section 5 on 2026-12-30, beside the targets we have. No target was changed.**
 
 ## 1. NASA against NASA: the practical ceiling
 
@@ -56,6 +56,18 @@ Per 2 km pixel, one image at the VIIRS pass, a hit within 3 × 3 pixels, cloudy 
 | Trust | Share of alerts confirmed, all day |
 
 NOAA's product stays as the floor.
+
+**How the two fit together.** The targets of `13_stage3_plan.md` and `14_stage4_plan.md` still decide what passes. The panel shows how far we are from the best, and does not pass or fail anything by itself:
+
+| Fires found | Target (decides) | NASA against NASA (reference) |
+|---|---|---|
+| ≥ 100 MW | 90% | 82% |
+| 50–100 | 75% | 88% |
+| 10–50 | 40% | 75% |
+| 5–10 | 15% | 64% |
+| Any size | 30% | 58% |
+
+Where the target is the higher one (≥ 100 MW) it stays.
 
 1. Vanunu, Nadler, Karnieli 2026, https://arxiv.org/html/2610.01994
 2. Vanunu, Nadler, Karnieli 2026, https://arxiv.org/html/2610.05154

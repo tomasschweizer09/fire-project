@@ -15,6 +15,8 @@ A personal project to detect wildfires from satellite imagery, inspired by Satel
   2. **False alarms:** how many false alarms per day over Argentina, **at all hours**, not only at the VIIRS overpasses (~13:30 / 01:30)? Checked against independent evidence (persistence, other satellites, burn scars, official records).
   3. **Speed:** how many minutes before VIIRS / FIRMS do we flag a fire?
 
+  Results are also shown next to a reference panel (owner, 2026-12-30; `research/17_benchmark.md`): NASA against NASA by fire size, the best published GOES model, minutes before NASA's notice, share of alerts confirmed. It doesn't replace the targets.
+
   Targets come from published benchmarks (with some leeway: one person, free tools) and are fixed by the owner before any run.
 - **Production lives on Kaggle.** Anything we keep (data, models, evaluations that count) must run on Kaggle from a pinned dataset version and git commit, with the model fingerprint (SHA-256) recorded. The laptop only controls things and runs quick checks. The 2.6 test was reproduced on Kaggle exactly (2026-12-16); `kaggle/README.md` says how runs work.
 - **No new loops without the owner's criteria.** Finish what is pre-registered, then propose and wait.
