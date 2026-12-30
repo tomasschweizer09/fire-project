@@ -272,3 +272,8 @@ everything met: R04 8.2 of 100, R03 7.9 of 129. So the scorecard's own rule does
 
 Pictures, last 4 hours and the trees' numbers in one network, with burn scar labels for the afternoon. On 22 held-out training days, joined to the trees, it leaves 2% more false first looks in Argentina
 (needed: 10% fewer), so it has no scorecard and spends no version. The last training pass behaved oddly and is not explained: `research/14_stage4_plan.md` section 13, `deep5/R05_report.json`.
+
+## R05 repaired and scored (2026-12-30, version 5): no better than the candidate
+
+The fault was the order of the examples. Repaired, the gate passed (14% fewer), but on the development days the candidate joined with R05 gives 58 a day by the rule (candidate 51), and 1.5 to 5% fewer at equal thresholds.
+70% of the unconfirmed alerts start at 15–23 h, where the tree's yes is not reviewed. `scorecard_r05/`, plan section 13. Version 6 (examples really mixed) is ready, plan section 14.

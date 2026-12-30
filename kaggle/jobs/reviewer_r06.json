@@ -1,0 +1,19 @@
+{
+ "script": "pipeline/s4_8_train.py",
+ "args": [
+  "--out",
+  "{out}/deep6",
+  "--mixed",
+  "--name",
+  "R06",
+  "--held",
+  "1"
+ ],
+ "data_mode": "factory",
+ "keep": [],
+ "link_dirs": [
+  "looks",
+  "seqs"
+ ],
+ "note": "Stage 4: R06, R05 with the questions really mixed (version 6 of 10 only if its gate passes); GPU"
+}

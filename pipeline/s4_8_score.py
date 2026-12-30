@@ -40,19 +40,20 @@ def main():
     ap = argparse.ArgumentParser()
     for k in ("r03", "r04", "r05", "report", "out"):
         ap.add_argument(f"--{k}", required=True)
+    ap.add_argument("--version", default="R05")
     ap.add_argument("--sha256", default="", help="fingerprint R05 must have; also looks for its report next to the model, not in a copy of the repo")
     ap.add_argument("--blocks", default="")
     ap.add_argument("--workers", default="4")
     a = ap.parse_args()
     find = lambda x: x if Path(x).exists() else str(C.S.S2 / x)  # noqa: E731
     if a.sha256:            # every run's output also holds a copy of results/, with the report of the first try
-        nets = [Path(f) for f in glob.glob("/kaggle/input/**/deep5/R05.pt", recursive=True)]
+        nets = [Path(f) for f in glob.glob(f"/kaggle/input/**/{a.version}.pt", recursive=True)]
         nets = [f for f in nets if hashlib.sha256(f.read_bytes()).hexdigest() == a.sha256]
         assert len(nets) == 1, nets
-        a.report, a.r05 = str(nets[0].parent / "R05_report.json"), str(nets[0].parent / "R05_dev.parquet")
+        a.report, a.r05 = str(nets[0].parent / f"{a.version}_report.json"), str(nets[0].parent / f"{a.version}_dev.parquet")
     rep = json.loads(Path(find(a.report)).read_text(encoding="utf-8"))
     assert not a.sha256 or rep["sha256"] == a.sha256
-    print("R05", rep.get("sha256"), "gate", rep["gate"], flush=True)
+    print(a.version, rep.get("sha256"), "gate", rep["gate"], flush=True)
     if not rep["gate"]["pass"] and not a.blocks:
         sys.exit("the gate did not pass: no scorecard")
     out = Path(a.out)

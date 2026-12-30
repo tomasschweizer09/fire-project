@@ -15,7 +15,10 @@ Repeat (--repeat, plan section 13 "Repeat"): the training of step 1 twice. "as b
 pass that change nothing in it; "repaired" has no reduced precision, drops the short last batch and works out the stored averages of the
 batch normalization again after every pass. The gate reads the last pass of "repaired". Step 2 only runs if it passes, also repaired.
 
-Out: R05.pt, R05_dev.parquet, R05_held.parquet, R05_report.json
+Version 6 (--mixed --name R06 --held 1, plan section 14): the questions of a pass are really mixed. In R05 the drawing left those of
+long-lived spots first and those of short-lived ones last. The only change; the repaired training of R05 is done too, on the same days, to compare.
+
+Out (R05 or --name): R05.pt, R05_dev.parquet, R05_held.parquet, R05_report.json
 Run:  python -X utf8 pipeline/s4_8_train.py [--out folder] [--trial]
 """
 import argparse
@@ -43,7 +46,7 @@ from fires.config import DATA, RESULTS  # noqa: E402
 
 EPOCHS, BATCH, LR, DECAY, WIDTH, PER_SPOT = 10, 512, 1.5e-3, 0.03, 48, 2
 TREES = {"R03": 1989, "R04": 1999}
-GATE = 0.10
+GATE, GATE_R05 = 0.10, 0.10       # fewer false first looks than the trees; version 6: also than R05 trained on the same days
 S2 = DATA / "stage2"
 
 
@@ -133,6 +136,13 @@ def predict(net, D, idx):
     return 1 / (1 + np.exp(-p))
 
 
+def draw(spot, mixed):
+    """Two random questions of each spot, in the order they are learned. Not mixed: R05's order, uneven from first to last."""
+    r = np.random.permutation(len(spot))
+    r = r[pd.Series(spot[r]).groupby(spot[r]).cumcount().values < PER_SPOT]
+    return np.random.permutation(r) if mixed else r
+
+
 def refresh(net, D, idx, batches=100):
     """The stored averages of the batch normalization, from many whole batches with the weights as they are now."""
     net.eval()
@@ -168,7 +178,7 @@ def fixed_error(net, D, idx, y, batch_averages):
     return round(tot / len(i), 4)
 
 
-def train(D, idx, y, weight, epochs, held=None, repaired=False, watch=None):
+def train(D, idx, y, weight, epochs, held=None, repaired=False, watch=None, mixed=False):
     torch.manual_seed(0)
     np.random.seed(0)
     m, _, s, q = D.batch(idx[:2], False)
@@ -183,8 +193,7 @@ def train(D, idx, y, weight, epochs, held=None, repaired=False, watch=None):
         t, tot, count, parts, norms, skipped = time.time(), 0.0, 0, [], [], 0
         start = [v.detach().clone() for v in net.parameters()]
         net.train()
-        r = np.random.permutation(len(idx))                 # two random questions of each spot
-        r = r[pd.Series(spot[r]).groupby(spot[r]).cumcount().values < PER_SPOT]
+        r = draw(spot, mixed)
         assert len(r) == n
         for b in range(0, n, BATCH):
             i = idx[r[b:b + BATCH]]
@@ -229,6 +238,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(RESULTS / "stage4" / "deep5"))
     ap.add_argument("--repeat", action="store_true", help="train as before and repaired, with measurements")
+    ap.add_argument("--mixed", action="store_true", help="version 6: questions really mixed; also trains R05's way to compare")
+    ap.add_argument("--name", default="R05")
+    ap.add_argument("--held", type=int, default=0, help="group of days kept apart")
     ap.add_argument("--trial", action="store_true", help="any days, 1 pass, few trees, no GPU: only to check that it runs")
     a = ap.parse_args()
     t0, out = time.time(), Path(a.out)
@@ -258,7 +270,7 @@ def main():
     y, w = np.where(use, np.nan_to_num(p), real4).astype("float32"), np.where(unproven & ~use, .5, 1.0).astype("float32")
     part, k = B.day_parts(T.date, B.PARTS)
     g = T.date.map(part).values
-    fit, held = np.nonzero(g != 0)[0], np.nonzero(g == 0)[0]
+    fit, held = np.nonzero(g != a.held)[0], np.nonzero(g == a.held)[0]
     print(f"{len(days)} days, {len(T)} questions, {len(got[3])} patches, soft answers {int(use.sum())} (mean {y[use].mean() if use.any() else 0:.3f}), "
           f"held {len(held)}, {time.time() - t0:.0f} s", flush=True)
     # trees on the same 4 groups of days
@@ -290,33 +302,39 @@ def main():
         return {} if r is None else {f"{n}_{c}": r[n][c] for n in ("network", "joined") for c in ("auc", "false_removed_keeping_90")}
     out.mkdir(parents=True, exist_ok=True)
     before = None
-    if a.repeat:
-        net, c = train(D, fit, y, w, epochs, after_pass, watch=out / "before")
+    fixed = a.repeat or a.mixed
+    if fixed:
+        net, c = train(D, fit, y, w, epochs, after_pass, repaired=a.mixed, watch=out / "before")
         before = {"curve": c, "held": readings(logit(predict(net, D, held)))}
         (out / "before.json").write_text(json.dumps(before, indent=1), encoding="utf-8")
-    net, curve = train(D, fit, y, w, epochs, after_pass, repaired=a.repeat, watch=out / "repaired" if a.repeat else None)
+    net, curve = train(D, fit, y, w, epochs, after_pass, repaired=fixed, watch=out / "repaired" if fixed else None, mixed=a.mixed)
     new = logit(predict(net, D, held))
     q[["date", "event", "kind", "ts", "label", "arg", "hour", "W02"]].assign(real4=real4[held], checked=checked[held], first=first, trees=old, network=new
-                                                                          ).to_parquet(out / "R05_held.parquet", index=False)
+                                                                          ).to_parquet(out / f"{a.name}_held.parquet", index=False)
     R = readings(new)
     z = R.get("first looks, Argentina")
     left = {n: 1 - z[n]["false_removed_keeping_90"] for n in ("trees", "joined")} if z else None
     fewer = 1 - left["joined"] / left["trees"] if left else float("nan")
-    rep = {"version": "R05", "trial": a.trial, "train_days": len(days), "questions": len(T), "patches": len(got[3]),
+    than_r05, passed = None, bool(fewer >= GATE)
+    if a.mixed:
+        b = before["held"].get("first looks, Argentina")
+        than_r05 = round(float(1 - left["joined"] / (1 - b["joined"]["false_removed_keeping_90"])), 4) if left and b else None
+        passed = passed and than_r05 is not None and than_r05 >= GATE_R05
+    rep = {"version": a.name, "held_group": a.held, "mixed": a.mixed, "trial": a.trial, "train_days": len(days), "questions": len(T), "patches": len(got[3]),
            "weights": sum(v.numel() for v in net.parameters()),
            "settings": {"passes": epochs, "batch": BATCH, "lr": LR, "decay": DECAY, "width": WIDTH, "per_spot": PER_SPOT},
            "labels": {"real": int(real4.sum()), "unproven": int(unproven.sum()), "soft": int(use.sum()), "soft_mean": round(float(y[use].mean()), 3) if use.any() else None},
            "held_days": sorted(q.date.astype(str).unique()), "held": R, "curve": curve, "as_before": before,
            "gate": {"rule": f"at least {GATE:.0%} fewer checked false first looks in Argentina, keeping 90% of the real", "fewer": round(float(fewer), 4),
-                    "pass": bool(fewer >= GATE)}}
+                    "fewer_than_R05": than_r05, "needed_than_R05": GATE_R05 if a.mixed else None, "pass": passed}}
     print(json.dumps({"held": R, "gate": rep["gate"]}, indent=1), flush=True)
-    if a.repeat and not rep["gate"]["pass"] and not a.trial:
+    if fixed and not rep["gate"]["pass"] and not a.trial:
         rep["minutes"] = round((time.time() - t0) / 60, 1)
-        (out / "R05_report.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
+        (out / f"{a.name}_report.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
         print("gate not passed: no training on all the days", rep["minutes"], "minutes", flush=True)
         return
-    net, rep["curve_all_days"] = train(D, np.arange(len(T)), y, w, epochs, repaired=a.repeat)
-    f = out / "R05.pt"
+    net, rep["curve_all_days"] = train(D, np.arange(len(T)), y, w, epochs, repaired=fixed, mixed=a.mixed)
+    f = out / f"{a.name}.pt"
     torch.save({"net": net.state_dict(), "inputs": feats, "width": WIDTH, "quantiles": torch.tensor(D.scale.quantiles_), "references": torch.tensor(D.scale.references_)}, f)
     rep["sha256"] = hashlib.sha256(f.read_bytes()).hexdigest()
     scale, V = D.scale, []
@@ -327,9 +345,9 @@ def main():
         E.L["score"] = predict(net, E, np.arange(len(E.L)))
         V.append(E.L[IDENT])
     if V:
-        pd.concat(V, ignore_index=True).to_parquet(out / "R05_dev.parquet", index=False)
+        pd.concat(V, ignore_index=True).to_parquet(out / f"{a.name}_dev.parquet", index=False)
     rep["minutes"] = round((time.time() - t0) / 60, 1)
-    (out / "R05_report.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
+    (out / f"{a.name}_report.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
     print("done", rep["minutes"], "minutes", flush=True)
 
 

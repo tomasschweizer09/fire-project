@@ -50,6 +50,20 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-30: the network's fault found, version 5 scored, version 6 ready
+
+**What.** The training of R05 was repeated once with measurements (approved by the owner), scored, and the next version prepared. Rules before results: `research/14_stage4_plan.md`, sections 13 and 14.
+
+- ✅ **Cause found, a mistake in the program:** the examples were not well mixed (52% real at the start of each pass, 17% at the end), which spoiled averages the network stores.
+- ✅ **Gate:** repaired, it leaves 14% fewer false alerts than the trees on 22 training days kept apart (needed 10%; between 6% and 25%).
+- ❌ **Scorecard, version 5 of 10:** 58 false or doubtful a day by the rule, against 51 of the candidate. At equal thresholds it is 1.5 to 5% better than the trees alone. The candidate stays.
+- **Why so little:** 70% of the unconfirmed alerts that remain start between 15 and 23 h, where the tree's yes goes out without asking the reviewer.
+- ✅ **Version 6 ready and tried on a small sample, not launched:** the same network with the examples really mixed (38–39% real throughout), and a stricter gate on other days.
+
+**Your call.** Whether to launch the training of version 6.
+
+---
+
 ## 2026-12-29 (late night): better labels, and a deep learning reviewer that did not pass its gate
 
 **What.** The owner approved the burn scar search on the training days and training a model. Rules written before any result: `research/14_stage4_plan.md`, section 13.

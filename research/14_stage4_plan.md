@@ -267,3 +267,20 @@ closed, without a third try. It is a second look at the same held-out days, whos
 - The order itself is still uneven in the repaired training. It was not corrected and tried again: that would be a third try. It is noted for a later version.
 
 As the rule says: scorecard launched, **version 5 of 10 spent**. The scorecard program picks R05 by its fingerprint.
+
+**Scorecard of version 5 (2026-12-30): not better than the candidate ❌** (commit a519465, `results/stage4/scorecard_r05/`; 0 spots without a score ✅, always yes = detector alone ✅).
+- By the rule: **58.2** false or doubtful a day, 42% of fires, 36 of 37 big. Candidate: 50.6, 41%, 36 of 37. Lower thresholds (49.8 and 46.3 a day) find fewer of NOAA's fires than the live tree at 9 h, by a few fires.
+- Same threshold, with and without R05: 46.3 / 47.0, 49.8 / 50.6, 52.9 / 55.2, 58.2 / 59.7, 67.3 / 70.5 a day, with the same share of fires or 0.2 points less. So R05 helps, 1.5 to 5%, not the 14% of the gate.
+- Meeting D1–D6 and H2: 103 a day (R04 100). Success line (≤ 20) ❌.
+- **Why so little.** First looks of the development days (AUC, trees / joined): 0.875 / 0.884 outside 15–23 h, 0.848 / 0.852 at 15–19 h. And with the lowest threshold 842 of the 1,204 unconfirmed alerts (70%) start at 15–23 h,
+  where the tree's own yes goes out without asking the reviewer. No reviewer can lower those while that rule stays.
+
+The candidate doesn't change. 5 of 10 versions used.
+
+## 14. Version 6 (R06): the same network with the questions really mixed (written 2026-12-30, ready, not launched)
+
+The owner asked to have it done properly or left ready. `kaggle/queue_r06.json`, `pipeline/s4_8_train.py --mixed --name R06 --held 1`.
+- **One change:** after drawing two questions per spot, their order is mixed again. Checked on the 120 training days: real ones per tenth of a pass were 52% to 17%, now 38–39% throughout. Everything else as in the repaired R05.
+- **Gate on days not used before to decide:** group 2 of the 5 (26 days). R05's way is trained on the same days to compare. The scorecard runs, and version 6 is spent, only if R06 joined to the trees leaves at least 10% fewer
+  checked false first looks in Argentina than the trees **and** at least 10% fewer than R05 joined. The second bar is high on purpose: 14% on the gate was worth 1.5 to 5% on the scorecard.
+- Better = the same as in section 13: at least 10% fewer than 50.6 a day. One training; no second try.
