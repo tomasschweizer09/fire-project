@@ -54,7 +54,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 **What.** The owner asked for a benchmark better than NOAA's product. Full text: `research/17_benchmark.md`. Also approved and launched: the test of the new rule on 23–29 December (GitHub, run 52803443924; rules in `research/16_path_to_live.md`, section 6).
 
-- **NASA against NASA:** of the fires one VIIRS satellite sees, another one minutes apart sees 58%. The live model finds 30%, the proposed rule 40%. From 10 MW up we are level with it; the gap is in the small ones.
+- **NASA against NASA:** of the fires one VIIRS satellite sees, another one minutes apart sees 58%. The live model finds 30%, the proposed rule 40%. With the proposed rule we are level from 10 MW up; the gap is in the small ones.
 - **The best published peers, same ruler:** F1 0.53 live and 0.62 with the proposed rule, against 0.56–0.61 of networks with 1 km images in Europe. Other places and dates: the same league, not a victory.
 - **What the good ones do:** join more satellites, use more bands, and let the network look at the whole picture instead of only reviewing.
 
