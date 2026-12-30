@@ -85,7 +85,8 @@ def picture(item, lon, lat):
     scl, crs, mid = read("scl", Resampling.nearest)
     if np.isin(scl, [4, 5, 6, 7, 11]).mean() < CLEAR:
         return None
-    off = 0.0 if item["properties"].get("earthsearch:boa_offset_applied", True) else -1000
+    # pictures processed since 2022 carry an offset; the catalogue says if it was already taken away, and that older ones have none
+    off = 0.0 if item["properties"].get("earthsearch:boa_offset_applied") else 1e4 * item["assets"]["red"]["raster:bands"][0]["offset"]
     b = [(read(n)[0] + off) / 1e4 for n in ("swir22", "nir08", "red")]
     if min((x <= 0).mean() for x in b) > .05:
         return None
