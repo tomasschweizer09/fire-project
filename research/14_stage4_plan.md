@@ -257,3 +257,13 @@ stored averages (batch normalization) are a suspect: with one day of training da
 
 The gate is the same (at least 10% fewer) and reads **only the last pass of "repaired"**, whatever "as before" gives. If it passes: training on all the days, and the scorecard (version 5 is then spent). If not: R05 is
 closed, without a third try. It is a second look at the same held-out days, whose uncertainty is about ±9 points, so a narrow pass is weak evidence; the scorecard decides.
+
+**Result of the repeat (2026-12-30): the gate passes ✅, and the cause is found.** Commit 9eb8943, 88 minutes, SHA-256 cece5a9e…d5c003, `results/stage4/deep5/R05_repeat_report.json`.
+- "Repaired", last pass: joined, **14.1% fewer** checked false first looks in Argentina, keeping 90% of the real (needed 10%; 95% over days: 6% to 25%). AUC: trees 0.898, network 0.906, joined 0.910.
+- "As before" repeated the first run exactly (2.3% more).
+- **Cause: a mistake in the program.** Two questions per spot were drawn, but the way of drawing left the questions of long-lived spots first and those of short-lived ones last: real ones go from 52% in the first
+  tenth of a pass to 17% in the last. The stored averages of the batch normalization came from that last stretch, so they did not fit the rest. In the last pass the network can no longer follow the change, which also
+  explains the rise in training error. Working the averages out again fixes the scores; reduced precision was not needed to explain it.
+- The order itself is still uneven in the repaired training. It was not corrected and tried again: that would be a third try. It is noted for a later version.
+
+As the rule says: scorecard launched, **version 5 of 10 spent**. The scorecard program picks R05 by its fingerprint.

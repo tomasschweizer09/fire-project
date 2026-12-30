@@ -1,10 +1,27 @@
 {
  "script": "pipeline/s4_8_score.py",
- "args": ["--r03", "followup/R03_dev.parquet", "--r04", "followup/R04_dev.parquet", "--r05", "deep5/R05_dev.parquet",
-          "--report", "deep5/R05_report.json", "--out", "{out}/scorecard", "--workers", "4"],
+ "args": [
+  "--r03",
+  "followup/R03_dev.parquet",
+  "--r04",
+  "followup/R04_dev.parquet",
+  "--r05",
+  "deep5/R05_dev.parquet",
+  "--report",
+  "deep5/R05_report.json",
+  "--out",
+  "{out}/scorecard",
+  "--workers",
+  "4",
+  "--sha256",
+  "cece5a9e470bf38cbdd8800ae3dcfae8e0262c3932496b2f049c3edd3cd5c003"
+ ],
  "data_mode": "factory",
  "keep": [],
  "link_allday": true,
- "link_dirs": ["dev_v3c", "followup", "deep5"],
+ "link_dirs": [
+  "dev_v3c",
+  "followup"
+ ],
  "note": "Stage 4: scorecard of the candidate joined with R05, only if R05's gate passed"
 }
