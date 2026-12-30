@@ -6,9 +6,10 @@
          One JPEG per place, before | after, and the outline of the GOES pixel (.github/workflows/label_cards.yml)
   pick   the first places with both pictures, as many as each group needs, mixed -> cards.json and the pictures for the page, and
          key.csv with each card's group, which the page doesn't have
+  read   the answers against the key, by the rule written beforehand -> results/label_check/result.json
 
 Run:  python -X utf8 pipeline/s5_7_label_cards.py list --audit <folder of research/code/label_audit_0_collect.py>
-      ... run --part 0 --parts 8 --out folder        ... pick --got folder --out folder
+      ... run --part 0 --parts 8 --out folder        ... pick --got folder --out folder        ... read --got answers.csv (card,answer)
 """
 import argparse
 import json
@@ -160,12 +161,36 @@ def pick(got, out):
     print(K.group.value_counts())
 
 
+def read(got):
+    """Share with a new burn, group by group. "Can't tell" is left out. Suspects are worth correcting if they burn at least half as often as
+    the clear fires, after taking away the ordinary share."""
+    K = pd.read_csv(FOLDER / "key.csv").merge(pd.read_csv(got), on="card", validate="one_to_one")
+    A = K[K.answer.isin(["in", "out", "no"])].assign(burn=lambda d: d.answer == "in")
+    rng, rep = np.random.default_rng(0), {"answered": len(K), "cant_tell": int((K.answer == "unsure").sum()), "groups": {}}
+    B = {}
+    for g in NEED:
+        x = A[A.group == g].burn.values
+        if not len(x):
+            sys.exit(f"no answers in {g}")
+        B[g] = rng.beta(x.sum() + .5, (~x).sum() + .5, 20000)           # what the share can be with so few cards
+        rep["groups"][g] = {"cards": len(x), "new_burn": int(x.sum()), "share": round(float(x.mean()), 3), "interval_95": np.round(np.percentile(B[g], [2.5, 97.5]), 2).tolist()}
+    s = {g: v["share"] for g, v in rep["groups"].items()}
+    base = s["fire_big"] - s["no_fire"]
+    for g in ("no_fire_hotter", "no_fire_noaa"):
+        q = (B[g] - B["no_fire"]) / np.maximum(B["fire_big"] - B["no_fire"], .01)
+        v = (s[g] - s["no_fire"]) / base if base > 0 else None
+        rep[g] = {"against_clear_fires": None if v is None else round(v, 2), "interval_95": np.round(np.percentile(q, [2.5, 97.5]), 2).tolist(),
+                  "worth_correcting": bool(v is not None and v >= .5)}
+    (FOLDER / "result.json").write_text(json.dumps(rep, indent=1), encoding="utf-8")
+    print(json.dumps(rep, indent=1))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["list", "run", "pick"])
+    ap.add_argument("what", choices=["list", "run", "pick", "read"])
     for k in ("audit", "got", "out"):
         ap.add_argument(f"--{k}", default="")
     ap.add_argument("--part", type=int, default=0)
     ap.add_argument("--parts", type=int, default=8)
     a = ap.parse_args()
-    {"list": lambda: make_list(a.audit), "run": lambda: run(a.part, a.parts, a.out), "pick": lambda: pick(a.got, a.out)}[a.what]()
+    {"list": lambda: make_list(a.audit), "run": lambda: run(a.part, a.parts, a.out), "pick": lambda: pick(a.got, a.out), "read": lambda: read(a.got)}[a.what]()

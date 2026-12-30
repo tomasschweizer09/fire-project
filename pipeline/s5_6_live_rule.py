@@ -20,6 +20,7 @@ Results, in --state (branch "live-rule", one commit, replaced every run):
 Run:       python -X utf8 pipeline/s5_6_live_rule.py live --state folder --memory folder [--max_images 40]
 Checks:    ... score --dates 2026-12-28,2026-12-29 --part 0 --parts 12 --out folder     (images of a replay, one part per machine)
            ... replay --scored folder --out folder                                      (the same steps as live, in order)
+           ... compare --scored <folder of the replay> --days folder --r03 file --r04 file   (check L1: its answers against the test's)
            ... simulate --days folder --r03 file --r04 file --firms folder --out file   (23-29 December, only what was known at each moment)
 """
 import argparse
@@ -438,6 +439,25 @@ def replay(a):
     pd.concat(asked, ignore_index=True).to_parquet(out / "asked.parquet", index=False)
 
 
+def compare(a):
+    """Check L1: at least 99% of the test's answers on the replayed days are repeated (same place and image, difference up to 0.001)."""
+    new = pd.read_parquet(Path(a.scored) / "asked.parquet")
+    days = sorted(new.date.unique())
+    old = N.reviewers(pd.concat([pd.read_parquet(Path(a.days) / f"{x}_looks.parquet") for x in days], ignore_index=True), a.r03, a.r04)
+    k = ["ts", "row", "col"]
+    m = old.astype({c: "int64" for c in k}).merge(new.astype({c: "int64" for c in k}), on=k, how="outer", suffixes=("", "_live"), indicator=True)
+    both = m._merge == "both"
+    d = (m.score - m.score_live).abs()
+    same = both & (d <= .001)
+    share = same.sum() / len(old)
+    print(f"{days}: {len(old)} answers in the test, {len(new)} in the replay, {both.sum()} at the same place and image")
+    print(f"equal: {same.sum()} ({share:.2%}); largest difference {d.max():.4f}; only in the test {(m._merge == 'left_only').sum()}, only in the replay {(m._merge == 'right_only').sum()}")
+    x = m[~same]
+    if len(x):
+        print("different, by hour UTC:", pd.to_datetime(x.ts, unit="s").dt.strftime("%d %Hh").value_counts().sort_index().to_dict())
+    print("L1", "passes" if share >= .99 else "FAILS")
+
+
 def sim_day(job):
     """Some images of a day, each knowing only the ones before it, from the saved pixels and answers of the test. before: what the test
     sent the day before. The images don't depend on each other here, so they are shared out among the processors."""
@@ -486,7 +506,7 @@ def simulate(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["live", "score", "replay", "simulate"])
+    ap.add_argument("what", choices=["live", "score", "replay", "compare", "simulate"])
     for k in ("state", "memory", "dates", "scored", "out", "days", "r03", "r04", "firms", "known"):
         ap.add_argument(f"--{k}", default="")
     ap.add_argument("--part", type=int, default=0)
@@ -494,4 +514,4 @@ if __name__ == "__main__":
     ap.add_argument("--max_images", type=int, default=40)
     ap.add_argument("--workers", type=int, default=3)
     a = ap.parse_args()
-    {"live": run_live, "score": score_part, "replay": replay, "simulate": simulate}[a.what](a)
+    {"live": run_live, "score": score_part, "replay": replay, "compare": compare, "simulate": simulate}[a.what](a)
