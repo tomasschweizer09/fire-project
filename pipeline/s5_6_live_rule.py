@@ -416,7 +416,7 @@ def score_part(a):
 
 def replay(a):
     """The live steps in order over scored images, starting without memory."""
-    files = sorted(Path(a.scored).glob("**/*.parquet"))
+    files = sorted(Path(a.scored).glob("**/*.parquet"), key=lambda f: f.name)      # by time: each part is in its own folder
     live.setup()
     reviewers()
     pics, m, asked, scans, out = Pictures(), Memory(), [], [], Path(a.out)
