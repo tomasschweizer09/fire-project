@@ -1,0 +1,53 @@
+# Check L1 of research/18_next_steps.md: the live program of the new rule (pipeline/s5_6_live_rule.py) goes again over two days of the
+# test. The images are scored on 12 machines at the same time; then one goes through them in order, as live. No secrets.
+# Started by hand: gh workflow run live_rule_replay.yml
+name: live-rule-replay
+on:
+  workflow_dispatch:
+    inputs:
+      dates:
+        description: Argentine days in a row, with commas
+        default: "2026-12-28,2026-12-29"
+permissions:
+  contents: read
+env:
+  FIRES_DATA_DIR: ${{ github.workspace }}/data
+  DATES: ${{ inputs.dates }}
+jobs:
+  score:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      matrix:
+        part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --no-dev
+      - run: uv run --no-sync python -X utf8 pipeline/s5_6_live_rule.py score --dates "$DATES" --part ${{ matrix.part }} --parts 12 --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scored_${{ matrix.part }}
+          path: out
+          retention-days: 5
+  replay:
+    needs: score
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --no-dev
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: scored_*
+          path: scored
+      - run: uv run --no-sync python -X utf8 pipeline/s5_6_live_rule.py replay --scored scored --out out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: replay
+          path: out
