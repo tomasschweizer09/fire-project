@@ -1,0 +1,130 @@
+# Lo que aprendimos, y lo que no hay que repetir
+
+*Al 30/12/2026. Junta en un solo lugar lo que está repartido en [`LOG.md`](../LOG.md) y [`research/`](../research/).
+**Se lee antes de proponer una prueba o un entrenamiento, y se completa cada vez que se aprende algo, también si salió mal.***
+
+## Cómo estamos
+
+- **En vivo:** el v1 (en el código, **W02**). No cambió.
+- **Regla nueva** (el v1 detecta, dos revisores deciden y la NOAA ayuda si dudan): congelada y aprobada en días nuevos. **No está en vivo.**
+- **Decisión del dueño, 30/12/2026:** no se manda nada a producción mientras revisa todo.
+- **R06** (red con los ejemplos bien mezclados): lista, sin lanzar. Se usaron 5 de las 10 versiones de la etapa 4.
+- **Días bloqueados:** siguen cerrados. Se abrieron 2 veces, de 3 permitidas.
+
+## 1. Errores que ya cometimos
+
+### Al medir
+
+| Qué pasó | Qué hacer |
+|---|---|
+| Elegimos el límite y pusimos la nota con los mismos datos: 0,42 parecía la nota y era 0,32 (11/12) | El límite se elige en unos datos y la nota se pone en otros |
+| El mismo incendio quedó en entrenamiento y en prueba, y parecía que el modelo acertaba (11/12) | Puntos a menos de 50 km y 14 días son un solo incendio, y van de un solo lado |
+| E13 tenía buena nota a la hora en que pasa la NASA (0,60) y en el día completo daba 136 falsas alarmas (17/12) | Medir **todas las horas**, no solo cuando pasa el satélite |
+| V09 bajó mucho las falsas alarmas, pero era **ciego de 17 a 20 h**. Solo habíamos mirado totales (19/12) | Antes de elegir un modelo, mirarlo **hora por hora** |
+| El primer control por hora castigaba al que avisaba antes (21/12) | Contar si el incendio ya estaba avisado a esa hora, no si la alerta empezó ahí |
+| La medición arrancaba sin el día anterior y hacía fallar a un revisor que siempre dice que sí (28/12) | Control fijo: "siempre sí" tiene que dar **igual** que el detector solo |
+| R03 daba 14 falsas al día. En parte era trampa: había aprendido el horario del satélite (29/12) | Si un número es demasiado bueno, buscar por qué antes de festejar |
+| Un filtro previo prometía 14% menos falsas alarmas y en la medición completa fue 1,5 a 5% (30/12) | El filtro tiene que parecerse a la medición final |
+| Comparábamos solo con los avisos más seguros de la NOAA, y eso nos favorecía (30/12) | Usar el panel de [`17_benchmark.md`](../research/17_benchmark.md); la NOAA es el piso |
+| Una primera cuenta decía que la regla nueva perdía incendios grandes. Miraba solo las alertas "nuevas"; contando todos los puntos no perdía ninguno (30/12) | Para saber si un incendio se perdió, mirar todos los puntos avisados |
+
+### Al entrenar
+
+| Qué pasó | Qué hacer |
+|---|---|
+| A V09 le dimos 890 fotos de horas sin satélite marcadas enteras como "sin fuego": aprendió la hora, no el fuego | Nunca marcar "sin fuego" donde nadie miró. W02 lo arregló agregando los incendios de esas horas |
+| En la tarde, muchos incendios quedaban marcados como falsos: el próximo satélite pasa unas 9 horas después | "Nadie lo confirmó" no es lo mismo que "falso" |
+| Los ejemplos de R05 estaban **mal mezclados**: 52% reales al principio de cada vuelta y 17% al final. Arruinaba la red | Medir la parte de reales en cada décimo de la vuelta: tiene que ser pareja |
+| En la última vuelta de R05 el error subió, cuando casi nada debía cambiar | Es señal de una falla en el programa. Buscarla, y no elegir a mano la vuelta que mejor dio |
+| Los primeros LightGBM eran inestables: algunas hojas tenían valores absurdos | Usar `max_delta_step = 2`, como E13 y W02 |
+| R01 y R02 opinaban una sola vez, cuando el foco nacía. Un "no" lo callaba: así se perdieron 355 de los 618 incendios que R02 dejó pasar | El revisor tiene que volver a mirar en cada foto |
+
+### Al correr los programas
+
+| Qué pasó | Qué hacer |
+|---|---|
+| Kaggle nos frenó una noche (error 429): le pedíamos arrancar todo cada 5 minutos | Pedir solo si hay lugar (máximo 5 a la vez) y esperar 30 y 60 minutos si se niega |
+| Kaggle corta a las 12 horas y se cayeron dos corridas | Partir el trabajo en tandas de menos de 10 horas |
+| Una foto con error se contaba como hecha | `images_with_errors` tiene que ser 0 |
+| Antes del 3/4/2019 el satélite sacaba fotos cada 15 minutos, no cada 10 | No usar esos días |
+| El reloj de GitHub no arrancaba las corridas en vivo | Las arranca un programa de Google cada 10 minutos ([`live.md`](live.md)) |
+| La NASA guarda sus puntos rápidos solo 7 días | Bajarlos antes, y no borrar los anteriores |
+
+## 2. Caminos que ya probamos y no alcanzaron
+
+| Camino | Resultado | Volver solo si… |
+|---|---|---|
+| Más datos del mismo tipo para los árboles | 4 veces más datos: +0,005 de nota | hay datos de otro tipo |
+| Más días para el revisor | Cada vez que se duplican: +0,01 | sobra tiempo de cómputo |
+| Cambiar el tipo de modelo con las mismas fotos | Árboles y red ordenan casi igual las alertas (0,868 y 0,861) | hay información nueva |
+| Primera red (R02) y revisor simple (R01) | Lo más bajo, unas 37 falsas o dudosas al día, y ahí pierden incendios grandes | – |
+| Corregir las etiquetas de la tarde (R04) | De 129 a 100 al día cumpliendo todo, en parte por suerte | – |
+| Sacar del entrenamiento las falsas que nadie pudo revisar | Acepta casi todo a las horas sin satélite | – |
+| Red que mira la secuencia (R05) | 58 al día contra 51 del candidato. Con la regla nueva: 37,1 contra 38,0 | hay información nueva |
+| Esperar 10 o 20 minutos antes de opinar | Casi no cambia, salvo con un revisor muy estricto | – |
+| Una sola exigencia para todo el día | Para salvar la tarde hay que aflojar todo el día | – |
+| Dejar pasar todo lo que diga el árbol de 15 a 23 h (candidato) | Ahí están el 64% de las alertas en vivo sin confirmar | – |
+| Sentinel-3 para confirmar | Pasa unas 7,5 horas después: el 99% ya no se ve | – |
+| Cicatrices de quemado para confirmar **una** alerta | El 25% de las que calló el candidato también tiene una cerca | se usan como probabilidad, no como prueba |
+| Fotos europeas de 1 km (Meteosat-12) | Ven Argentina demasiado de costado | – |
+
+## 3. Lo que sí funcionó
+
+- **Comparar cada punto con sus vecinos** y con lo normal para ese lugar, mes y hora.
+- **Pedir 2 de 3 fotos:** corta las falsas alarmas a la mitad.
+- **Mostrarle incendios de todas las horas** (W02): sacó la ceguera de la tarde.
+- **Preguntar en cada foto y promediar dos revisores** (R03 y R04).
+- **Usar a la NOAA como segunda opinión.** Regla nueva contra el v1, del 23 al 29 de diciembre:
+  - alertas sin confirmar por día: 53 → 22;
+  - confirmadas: 120 → 110;
+  - parte confirmada: 24% → 42%.
+- **Escribir las reglas antes de ver el resultado** y probar en días nuevos.
+- **Diagnosticar antes de entrenar:** la regla nueva salió de ahí, sin entrenar nada.
+
+## 4. Lo que hoy sabemos del problema
+
+- **El 80% de los incendios es de menos de 10 MW**, y en fotos de 2 km casi no se ven. Ahí está lo que nos falta.
+- **El tope realista no es 100%.** Un satélite de la NASA ve el 58% de los incendios que ve otro minutos antes o después. El v1 encuentra el 30% y la regla nueva, el 40%.
+- **La tarde es lo más difícil:** hay más puntos calientes y menos satélites para confirmar.
+- **"Sin confirmar" no es "falsa".** De las alertas de 15 a 19 h que mandaba el candidato sin confirmar, cerca del 41% parecían incendios reales por las cicatrices (entre 22% y 61%).
+- **La NOAA también baja a la tarde con nuestra medición:** se le confirma el 77% de 7 a 14 h, y el 37% de 17 a 19 h.
+- **Los porcentajes en vivo y los de desarrollo no se comparan directo:** dos satélites que ayudaban a confirmar dejaron de funcionar.
+
+## 5. Lo que todavía no sabemos
+
+- Si la regla nueva conserva de verdad el 90% de las confirmadas. Dio 92%, pero con 7 días puede estar entre 79% y 104%.
+- Cómo anda en otra época del año: se probó en una sola semana de verano.
+- Cuántos incendios se pierden en vivo. Solo medimos las alertas que salen.
+- **Su precio:** entre las 15 y las 16 h manda menos incendios chicos que la NOAA no ve (84 contra 112 del v1, en 30 días).
+- Cómo llegar al 50% de alertas confirmadas, que es el objetivo.
+- Si el modelo publicado en EE.UU. anda mejor que el nuestro en los mismos días de Argentina.
+
+**Ideas sin probar:**
+- Sumar los puntos de la NASA a la página.
+- Usar más bandas del satélite: hoy usamos 4 de 16.
+- Usar las fotos de día de 0,5 y 1 km.
+- Que la red busque incendios en la foto entera, en vez de solo revisar alertas.
+
+## 6. Antes de lanzar algo
+
+1. ¿Ya está en la sección 2? Entonces, ¿qué cambió?
+2. ¿Tiene **información nueva**, o es otro modelo con las mismas fotos?
+3. ¿Están escritos y subidos el criterio para aprobar y los límites, **antes** de ver resultados?
+4. ¿Se puede contestar sin entrenar, con lo que ya está guardado?
+5. ¿Los ejemplos están bien mezclados y las etiquetas no dependen del horario del satélite?
+6. ¿Se va a mirar por hora y por tamaño, y no solo el total?
+7. ¿"Siempre sí" da igual que el detector solo?
+8. ¿Se eligió algo en estos mismos días? Entonces hay que confirmarlo en días nuevos.
+9. ¿El dueño lo aprobó? **Nada va a producción sin su permiso.**
+
+## Dónde está el detalle
+
+| Tema | Archivo |
+|---|---|
+| Diagnóstico, regla nueva y su prueba | [`research/16_path_to_live.md`](../research/16_path_to_live.md) |
+| Qué limita a los revisores | [`research/15_reviewer_next.md`](../research/15_reviewer_next.md) |
+| Reglas y resultado de cada versión | [`research/14_stage4_plan.md`](../research/14_stage4_plan.md), [`results/stage4/README.md`](../results/stage4/README.md) |
+| Con quién compararnos | [`research/17_benchmark.md`](../research/17_benchmark.md) |
+| El v1 explicado, y sus límites | [`modelo_v1.md`](modelo_v1.md), [`MODEL_CARD.md`](../results/stage3/MODEL_CARD.md) |
+| Programas de los análisis | [`research/code/`](../research/code/README.md) |
+| Día por día | [`LOG.md`](../LOG.md) |

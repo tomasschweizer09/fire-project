@@ -16,6 +16,7 @@ built with a lot of help from an AI assistant (Claude Code).
 | Know how good the model is, and where not to trust it | [`results/stage3/MODEL_CARD.md`](results/stage3/MODEL_CARD.md) |
 | See how the next model (v2, the reviewer) is going | [`results/stage4/README.md`](results/stage4/README.md) |
 | Understand how the live part works, timer included | [`docs/live.md`](docs/live.md) |
+| Know what we learned, what failed and what not to repeat (in Spanish) | [`docs/lecciones.md`](docs/lecciones.md) |
 | Follow the work day by day, failures included | [`LOG.md`](LOG.md) |
 | Get satellites and fire detection explained simply | [`docs/how_it_works.html`](docs/how_it_works.html), [`explainer/index.html`](explainer/index.html) (download and open in a browser) |
 | Read the research and the plans | [`research/`](research/), starting with [`00_executive_summary.md`](research/00_executive_summary.md) |

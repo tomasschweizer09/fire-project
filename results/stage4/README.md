@@ -1,5 +1,8 @@
 # Stage 4: a reviewer for the tree model's alerts
 
+**Where it stands on 2026-12-30:** 5 of 10 versions used, success line (≤ 20 a day) not reached. A rule that joins R03, R04 and NOAA's code passed a test on new days; it is not live
+([`research/16_path_to_live.md`](../../research/16_path_to_live.md) §7). What was learned, in Spanish: [`docs/lecciones.md`](../../docs/lecciones.md). Below, in order of time.
+
 *State on 2026-12-28: R01 and R02 trained and scored, success line not reached. The valid numbers are in "Corrected
 scorecard", at the end; the table of "Result of R01 and R02" is the first version, kept for the record.* Plan and targets: [`research/14_stage4_plan.md`](../../research/14_stage4_plan.md).
 
