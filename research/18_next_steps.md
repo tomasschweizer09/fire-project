@@ -1,0 +1,52 @@
+# 18. Four steps approved by the owner (2026-12-30): rules written before any result
+
+The owner approved: saving NASA's points, checking about 150 labels by eye, a trial of new information, and putting the new rule live on the page. Nothing here opens the locked days or spends one of the 10 versions.
+
+## 1. NASA's points, saved every day
+
+`pipeline/s5_5_nasa_points.py`, `.github/workflows/nasa_points.yml`, branch `nasa-points`. NASA's quick files hold 7 days; the job runs twice a day on GitHub and repairs up to 6 missed days. The first days (from 23 December) come from
+the copies used in the test of `16_path_to_live.md`.
+
+## 2. The new rule, live
+
+Program `pipeline/s5_6_live_rule.py`, workflow `live_rule.yml`. It starts when a run of the live v1 ends and has its own results (branch `live-rule`), so if it fails v1 goes on. Same frozen files as the test: W02, R03, R04 and
+`results/stage4/combine/candidate_noaa.json`.
+
+**One difference with the test.** The test grouped each day's alarms knowing the whole day. Live, only what has happened so far is known, so two spots that join later are asked apart until then. An alert is never taken back or added afterwards.
+
+**It goes on the page only if:**
+- L1. Replaying 28 and 29 December 2026 on GitHub with the live program, at least 99% of the reviewers' answers in the saved test are repeated (same place and image, difference ≤ 0.001).
+- L2. Counting only what was known at each moment, 23–29 December still passes the two bars of the test: at least 25% fewer unconfirmed alerts than v1 and at least 90% as many confirmed.
+- L3. On the page's own data, three images in a row without errors, ready within 20 minutes (S5).
+
+**What it is for.** Every day gives new days nobody chose anything with, v1 and the new rule on the same images and the same NASA points. After 30 days the share of confirmed alerts, the hours and the lead over NASA can be read with a much narrower
+interval than after 7. It does not make the model learn by itself. Fires missed can't be known from alerts alone; with the saved points they can be counted at each NASA pass.
+
+## 3. About 150 labels, checked by eye
+
+Each card shows a place 6 km wide in Sentinel-2 (10 to 20 m) before and after the date, with the outline of the GOES pixel, and asks one question: is there a new burned patch in the outline? Our label is hidden, and the groups are mixed:
+
+| Group | Cards | Why |
+|---|---|---|
+| Labelled fire, strongest point under 10 MW | 25 | Most of our fires |
+| Labelled fire, 10 MW or more | 25 | The clear ones: they show how often a real fire leaves a visible scar |
+| "No fire", but hotter than the fire it touches | 40 | Suspected errors (6,517 in the audit) |
+| "No fire", but NOAA's strict code says fire | 30 | Suspected errors (2,503) |
+| Ordinary "no fire" | 30 | How often a scar shows by chance |
+
+Training and validation passes only. Only places with a mostly clear picture up to 20 days before and after. **How it is read:** share with a new burn, group by group, against the ordinary ones. No label changes by itself: if the suspects burn
+at least half as often as the clear fires (after taking away the ordinary share), correcting them is worth a training.
+
+## 4. Trial of new information
+
+**Question:** in the afternoon, do the bands and sharper pictures we don't use tell a fire from hot ground, beyond what the reviewer already knows?
+
+- **Alerts:** training days only (120 days of 2019–2023), Argentina, first look of new spots from 15:00 to 19:59. 1,000 confirmed ones (or seen burning up to 3 h before) and 1,000 "false" ones that a satellite did check while they alarmed or up to 1 h
+  after, drawn at random. More than the few hundred approved, because with fewer the answer would be luck, and GitHub reads them for free.
+- **New information:** the 12 bands we don't use, at their own sharpness (band 2 at 0.5 km; 1, 3 and 5 at 1 km), at the alert and one hour before, in 24 km around it. Turned into simple numbers: how much the spot stands out in each band, texture,
+  greenness, haze, and the change in the hour.
+- **Compared:** the same small tree model with and without the new numbers. Both also get the simple reviewer's score (R01, answered for days it did not learn from) and today's 122 inputs. Five groups of days; each is answered by a model that did not
+  see it.
+- **Measure:** false alerts left when 90% of the real ones are kept.
+- **Worth a big training** if the new numbers leave at least 20% fewer, with the 95% interval over days above 0. **Not worth it** under 10%. In between, say so and let the owner choose. (R05 gave 14% at this kind of gate and 1.5 to 5% in the scorecard.)
+- One reading. Which bands help is looked at afterwards and decides nothing.

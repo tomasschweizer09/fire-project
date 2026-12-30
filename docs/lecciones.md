@@ -90,6 +90,10 @@
 - **La NOAA también baja a la tarde con nuestra medición:** se le confirma el 77% de 7 a 14 h, y el 37% de 17 a 19 h.
 - **Los porcentajes en vivo y los de desarrollo no se comparan directo:** dos satélites que ayudaban a confirmar dejaron de funcionar.
 
+- **Las etiquetas de VIIRS caen en el píxel correcto** (control del 30/12, 743 pasadas de entrenamiento y validación). De noche, el calor del GOES está centrado en el píxel marcado, con un corrimiento medio de 0,02 píxeles.
+  En los Andes parece haber unos 0,3 píxeles hacia el sur, con solo 48 casos.
+- **El 79% de los píxeles marcados como fuego no se destaca claramente en el GOES** (no supera al 99% de los píxeles comunes). El 95% de los que E13 pierde en validación son de esos.
+
 ## 5. Lo que todavía no sabemos
 
 - Si la regla nueva conserva de verdad el 90% de las confirmadas. Dio 92%, pero con 7 días puede estar entre 79% y 104%.
@@ -99,7 +103,12 @@
 - Cómo llegar al 50% de alertas confirmadas, que es el objetivo.
 - Si el modelo publicado en EE.UU. anda mejor que el nuestro en los mismos días de Argentina.
 
+- Cuántas etiquetas están mal según una persona: nunca se revisó una muestra a ojo.
+- Cuánto pesa enseñar "sin fuego" bajo nubes: el 29% de los píxeles comunes tiene la marca de nube de la NOAA, y ahí VIIRS pudo no ver.
+
 **Ideas sin probar:**
+- Marcar como fuego el píxel más caliente de los 3 × 3, como el trabajo publicado (`research/05_datasets.md` §4.2). Hoy, 6.517 píxeles "sin fuego" están más calientes que el fuego que tocan (por cada 100 de fuego, 2,6).
+- Sacar del entrenamiento a los vecinos calientes de un fuego, con la receta de E13. Con la receta anterior ayudó (E12 0,680, E14 0,709); con la de E13 no se probó.
 - Sumar los puntos de la NASA a la página.
 - Usar más bandas del satélite: hoy usamos 4 de 16.
 - Usar las fotos de día de 0,5 y 1 km.

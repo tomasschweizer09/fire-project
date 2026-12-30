@@ -16,5 +16,6 @@ nothing in production uses them. The programs that count are in `pipeline/`. Run
 | `ceiling.py` | NASA against NASA | `17_benchmark.md` §1 |
 | `size.py` | Fires found by size, each system | `17` §1 |
 | `same.py`, `same_ev.py` | Our systems with the published ruler | `17` §2, `results/benchmark/same_ruler.csv` |
+| `label_audit_0_collect.py` first, then `_1` to `_5` (all take a working folder as argument) | Are the labels on the right pixel? Training and validation days only | `LOG.md`, 2026-12-30 (late night) |
 
 The check of which fires the new rule loses is in `results/stage5/new_days/kept.py`.

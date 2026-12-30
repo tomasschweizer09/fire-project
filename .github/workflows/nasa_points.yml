@@ -1,0 +1,42 @@
+# Stage 5.5: saves NASA's fire points for good, on the branch "nasa-points" (pipeline/s5_5_nasa_points.py). NASA's quick files
+# only go back 7 days. GitHub's clock can start late or skip a day; each run repairs up to 6 missed days, so that is fine.
+name: nasa-points
+on:
+  schedule:
+    - cron: "23 5 * * *"
+    - cron: "23 17 * * *"
+  workflow_dispatch:
+concurrency:
+  group: nasa-points
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: code
+          persist-credentials: false
+      - name: Get what is saved so far
+        run: |
+          URL="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git"
+          if git ls-remote --exit-code --heads "$URL" nasa-points; then
+            git clone -q --depth 1 --branch nasa-points "$URL" saved
+          else
+            git init -q -b nasa-points saved && git -C saved remote add origin "$URL"
+          fi
+      - uses: astral-sh/setup-uv@v6
+      - name: Download and merge
+        run: uv run --no-project --with pandas --with requests python -X utf8 code/pipeline/s5_5_nasa_points.py --state saved
+      - name: Save
+        run: |
+          cd saved
+          git config user.name "nasa points"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "nothing new" && exit 0
+          git commit -q -m "NASA fire points $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q origin nasa-points

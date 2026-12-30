@@ -50,6 +50,25 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-30 (late night): are the labels on the right pixel?
+
+**What.** The owner asked how we know the pixels are labelled well. Measured on every second overpass of training and validation (743 passes, 252,633 fire pixels). No training, no Kaggle run, locked days not read.
+No targets were set beforehand: this is a look, not a test.
+
+- **Position is right.** At night the GOES heat sits on the labelled pixel, mean shift 0.02 pixel (1,412 isolated fires). Andes and west: about 0.3 pixel south, only 48 cases.
+- **Small fires too, on average.** Under 5 MW the labelled pixel is warmer than its surroundings in 78% (day) and 88% (night) of cases; luck gives 50%.
+- **Most labelled pixels can't be seen clearly in GOES:** 79% are not hotter than 99% of ordinary pixels. Fires with at least one clear pixel: 1% under 5 MW, 14% from 10 to 50, 85% from 100.
+- **E13's misses are there.** Validation: it finds 96% of the fire pixels with clear heat in the 3 × 3, 41% of the rest; 95% of its misses have no clear heat.
+- **Real label errors found:** 6,517 "no fire" pixels hotter than the fire they touch; 2,503 NOAA-strict pixels taught as "no fire", 45% with a satellite fire point within 5 km and 12 h (luck 7%); 29% of ordinary pixels are under NOAA's cloud flag and
+  count as "no fire".
+- **Never done:** a person checking a sample of labels.
+
+**Look at this.** `docs/lecciones.md`, sections 4 and 5. Programs: `research/code/label_audit_*.py`.
+
+**Your call.** Whether to check about 150 labels by eye before anything else is trained.
+
+---
+
 ## 2026-12-30 (night): everything learned, in one place
 
 **What.** The owner is reviewing everything and asked that the discoveries stay in the repo, so mistakes aren't repeated. Nothing was trained or run, and **nothing goes to production for now**.
