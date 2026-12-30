@@ -1,0 +1,198 @@
+{
+ "days": [
+  "2026-12-23",
+  "2026-12-24",
+  "2026-12-25",
+  "2026-12-26",
+  "2026-12-27",
+  "2026-12-28",
+  "2026-12-29"
+ ],
+ "systems": {
+  "live": {
+   "alerts": 493,
+   "confirmed": 120,
+   "share_confirmed": 0.243,
+   "unconfirmed_per_day": 53.3,
+   "unconfirmed_per_day_15_23h": 34.7,
+   "confirmed_15_23h": 47,
+   "unconfirmed_by_day": [
+    88,
+    91,
+    80,
+    31,
+    38,
+    21,
+    24
+   ],
+   "confirmed_by_day": [
+    22,
+    22,
+    17,
+    10,
+    14,
+    21,
+    14
+   ]
+  },
+  "detector": {
+   "alerts": 1803,
+   "confirmed": 144,
+   "share_confirmed": 0.08,
+   "unconfirmed_per_day": 237.0,
+   "unconfirmed_per_day_15_23h": 147.4,
+   "confirmed_15_23h": 53,
+   "unconfirmed_by_day": [
+    399,
+    455,
+    393,
+    124,
+    83,
+    101,
+    104
+   ],
+   "confirmed_by_day": [
+    23,
+    28,
+    18,
+    17,
+    12,
+    30,
+    16
+   ]
+  },
+  "noaa": {
+   "alerts": 118,
+   "confirmed": 45,
+   "share_confirmed": 0.381,
+   "unconfirmed_per_day": 10.4,
+   "unconfirmed_per_day_15_23h": 5.6,
+   "confirmed_15_23h": 23,
+   "unconfirmed_by_day": [
+    17,
+    13,
+    6,
+    8,
+    11,
+    9,
+    9
+   ],
+   "confirmed_by_day": [
+    12,
+    10,
+    6,
+    0,
+    2,
+    11,
+    4
+   ]
+  },
+  "candidate": {
+   "alerts": 412,
+   "confirmed": 119,
+   "share_confirmed": 0.289,
+   "unconfirmed_per_day": 41.9,
+   "unconfirmed_per_day_15_23h": 29.6,
+   "confirmed_15_23h": 47,
+   "unconfirmed_by_day": [
+    72,
+    65,
+    49,
+    30,
+    35,
+    20,
+    22
+   ],
+   "confirmed_by_day": [
+    20,
+    23,
+    15,
+    11,
+    10,
+    26,
+    14
+   ]
+  },
+  "new": {
+   "alerts": 264,
+   "confirmed": 110,
+   "share_confirmed": 0.417,
+   "unconfirmed_per_day": 22.0,
+   "unconfirmed_per_day_15_23h": 8.9,
+   "confirmed_15_23h": 38,
+   "unconfirmed_by_day": [
+    35,
+    36,
+    14,
+    12,
+    22,
+    14,
+    21
+   ],
+   "confirmed_by_day": [
+    19,
+    19,
+    15,
+    9,
+    8,
+    25,
+    15
+   ]
+  }
+ },
+ "unconfirmed_new_over_live": 0.413,
+ "confirmed_new_over_live": 0.917,
+ "interval_95": {
+  "unconfirmed": [
+   0.3,
+   0.57
+  ],
+  "confirmed": [
+   0.79,
+   1.04
+  ]
+ },
+ "pass": true,
+ "without_score": 0,
+ "images": {
+  "2026-12-22": [
+   144,
+   144
+  ],
+  "2026-12-23": [
+   144,
+   144
+  ],
+  "2026-12-24": [
+   144,
+   144
+  ],
+  "2026-12-25": [
+   144,
+   144
+  ],
+  "2026-12-26": [
+   144,
+   144
+  ],
+  "2026-12-27": [
+   144,
+   144
+  ],
+  "2026-12-28": [
+   144,
+   144
+  ],
+  "2026-12-29": [
+   144,
+   144
+  ]
+ },
+ "newest_nasa_point": "2026-12-30 16:30:00",
+ "check_2024_12_28": {
+  "questions": 10938,
+  "known": 10938,
+  "not_matched": 0,
+  "max_difference_R03": 2.220446049250313e-16
+ }
+}

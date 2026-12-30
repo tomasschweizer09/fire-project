@@ -69,3 +69,26 @@ Program `pipeline/s5_4_new_days.py`, job `.github/workflows/new_days.yml`. Nothi
 - Also reported, without deciding: the candidate, NOAA alone, 15–23 h apart, day by day, and a 95% interval over the 7 days.
 - **Checks:** 2024-12-28 is made again on GitHub and its answers must equal Kaggle's; every spot must have a score; at least 95% of the images of each day.
 - **What it can't say:** 7 days of one summer are few; how many fires are missed is not measured, only confirmed alerts sent; it was seen before writing this that W02 live has 24% confirmed on these days.
+
+## 7. Result (2026-12-30): the new rule passes
+
+GitHub run 52803443924, commit 6c7cc19; one reading, thresholds untouched. Files: `results/stage5/new_days/`.
+
+| 23–29 December, new alerts in Argentina | W02 live | Candidate | **New rule** | NOAA's strict code |
+|---|---|---|---|---|
+| Alerts | 493 | 412 | **264** | 118 |
+| Not confirmed, a day | 53.3 | 41.9 | **22.0** | 10.4 |
+| Not confirmed from 15 to 23 h, a day | 34.7 | 29.6 | **8.9** | 5.6 |
+| Confirmed | 120 | 119 | **110** | 45 |
+| Share confirmed | 24% | 29% | **42%** | 38% |
+
+- ✅ **Unconfirmed: 59% fewer than live** (needed 25%; 95% interval over the 7 days 43 to 70% fewer).
+- ✅ **Confirmed: 92% as many** (needed 90%). The interval goes from 79 to 104%: with 7 days this one is not certain.
+- ✅ Checks: 144 of 144 images every day; every spot has a score; 2024-12-28 remade on GitHub gives Kaggle's 10,938 answers (largest difference 2e-16).
+- NASA's MODIS file ended on 30 December at 08:09 UTC, the VIIRS ones at 15:43 and 16:30: a few of the last alerts could lack a MODIS confirmation, for all systems alike.
+
+**Looked at afterwards, decides nothing** (`kept.py`, `live_confirmed_kept.csv`): of the 120 confirmed live alerts, the new rule also flagged the place for 102, usually 10 minutes earlier (median): 15 of 15 with a NASA point of 50 MW or more, 41 of 48 from 10 to 50, 45 of 56 under 10 (one has no size).
+
+**Still short:** 42% confirmed, when the owner's target is at least half. H2 also fails at 18 and 22 h on the development days (section 2).
+
+**Next, for the owner to decide:** run it live beside W02. The live program doesn't ask the reviewers yet; that part has to be built and checked against these days first.

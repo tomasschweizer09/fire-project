@@ -50,6 +50,22 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-30 (evening): the new rule passes its test on new days
+
+**What.** The test approved this morning: W02 live against the new rule (reviewers, or NOAA's strict code) on 23–29 December, days nothing was chosen with. Rules written before the result. Details: `research/16_path_to_live.md`, section 7.
+
+- ✅ **At least 25% fewer unconfirmed alerts. Result: 59% fewer** (53 a day → 22).
+- ✅ **At least 90% as many confirmed alerts. Result: 92%** (120 → 110). With 7 days the interval is 79 to 104%, so this one is less certain.
+- ✅ Every image present, every spot scored, and the repeated day equals Kaggle's answers.
+- Confirmed alerts go from 24% to 42%. ❌ Still under the owner's target of half.
+- Looked at afterwards: all 15 confirmed live alerts of 50 MW or more are also flagged by the new rule.
+
+**Look at this.** `results/stage5/new_days/new_days.json`.
+
+**Your call.** Whether to build the live version of the new rule and run it beside the current model. Nothing live was changed.
+
+---
+
 ## 2026-12-30 (late afternoon): a fairer benchmark, and the test on new days running
 
 **What.** The owner asked for a benchmark better than NOAA's product. Full text: `research/17_benchmark.md`. Also approved and launched: the test of the new rule on 23–29 December (GitHub, run 52803443924; rules in `research/16_path_to_live.md`, section 6).
