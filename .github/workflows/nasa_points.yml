@@ -40,3 +40,43 @@ jobs:
           git diff --cached --quiet && echo "nothing new" && exit 0
           git commit -q -m "NASA fire points $(date -u +%Y-%m-%dT%H:%MZ)"
           git push -q origin nasa-points
+  # Once the points are safe: were the alerts of v1 and v2 real? (pipeline/s5_9_daily_check.py). It changes no model.
+  check:
+    needs: save
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      FIRES_DATA_DIR: ${{ github.workspace }}/data
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: code
+          persist-credentials: false
+      - name: Get the points and what each model sent
+        run: |
+          URL="https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git"
+          for b in nasa-points live live-rule; do
+            if git ls-remote --exit-code --heads "$URL" $b; then git clone -q --depth 1 --branch $b "$URL" $b; fi
+          done
+      - uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: live-inputs-${{ hashFiles('code/results/stage5/live_inputs_sha256.txt') }}
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: code/uv.lock
+      - run: uv sync --frozen --no-dev
+        working-directory: code
+      - name: Check every whole day
+        run: uv run --no-sync python -X utf8 pipeline/s5_9_daily_check.py --points ../nasa-points/points --v1 ../live --v2 ../live-rule --out ../nasa-points/check
+        working-directory: code
+      - name: Save
+        run: |
+          cd nasa-points
+          git config user.name "nasa points"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "nothing new" && exit 0
+          git commit -q -m "Daily check of the alerts $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q origin nasa-points

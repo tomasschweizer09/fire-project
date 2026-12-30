@@ -85,9 +85,9 @@ def picture(item, lon, lat):
     scl, crs, mid = read("scl", Resampling.nearest)
     if np.isin(scl, [4, 5, 6, 7, 11]).mean() < CLEAR:
         return None
-    # pictures processed since 2022 carry an offset; the catalogue says if it was already taken away, and that older ones have none
-    off = 0.0 if item["properties"].get("earthsearch:boa_offset_applied") else 1e4 * item["assets"]["red"]["raster:bands"][0]["offset"]
-    b = [(read(n)[0] + off) / 1e4 for n in ("swir22", "nir08", "red")]
+    # no offset to take away: this catalogue's files are already on one scale, also where its own note says they aren't (checked 2026-12-30
+    # on the same pass in two tiles, one with each note: same values)
+    b = [read(n)[0] / 1e4 for n in ("swir22", "nir08", "red")]
     if min((x <= 0).mean() for x in b) > .05:
         return None
     rgb = np.stack([np.clip(x / top, 0, 1) ** .8 for x, top in zip(b, (.45, .45, .25))], -1)

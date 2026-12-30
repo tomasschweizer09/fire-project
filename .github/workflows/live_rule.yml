@@ -1,0 +1,67 @@
+# Stage 5.6: the new rule (v2) live (pipeline/s5_6_live_rule.py, research/18_next_steps.md section 2). It starts when a run of the live v1
+# ends, and has its own results (branch "live-rule", one commit, replaced every run): if it fails, v1 goes on as always. What it
+# remembers of the day is kept in GitHub's cache; if that is lost, the day is scored again, 40 images a run. Explained in docs/live.md.
+name: live-rule
+on:
+  workflow_run:
+    workflows: [live]
+    types: [completed]
+  workflow_dispatch:
+concurrency:
+  group: live-rule
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      FIRES_DATA_DIR: ${{ github.workspace }}/data
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: code
+          ref: main
+          persist-credentials: false
+      - name: Get the results so far
+        run: |
+          URL="https://github.com/$GITHUB_REPOSITORY.git"
+          git clone -q --depth 1 --branch live-rule "$URL" state \
+            || { git ls-remote --exit-code --heads "$URL" live-rule && exit 1 || mkdir state; }
+          rm -rf state/.git
+      - uses: actions/cache/restore@v4
+        with:
+          path: data
+          key: live-inputs-${{ hashFiles('code/results/stage5/live_inputs_sha256.txt') }}
+      - uses: actions/cache/restore@v4
+        with:
+          path: memory
+          key: rule-memory-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: rule-memory-
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: code/uv.lock
+      - run: uv sync --frozen --no-dev
+        working-directory: code
+      - name: Review the new images
+        id: review
+        run: uv run --no-sync python -X utf8 pipeline/s5_6_live_rule.py live --state "$GITHUB_WORKSPACE/state" --memory "$GITHUB_WORKSPACE/memory"
+        working-directory: code
+      # also after a failure: the program saves up to the last good image
+      - uses: actions/cache/save@v4
+        if: always() && steps.review.outcome != 'skipped' && hashFiles('memory/scans.csv') != ''
+        with:
+          path: memory
+          key: rule-memory-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Publish the results
+        if: always() && steps.review.outcome != 'skipped' && hashFiles('state/images.csv') != ''
+        run: |
+          cd state
+          git init -q -b live-rule
+          git config user.name "live runner"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Live results, new rule $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY.git" live-rule
