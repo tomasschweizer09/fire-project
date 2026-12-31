@@ -1,14 +1,14 @@
 {
- "newest_nasa_point": "2026-12-31 07:05:00",
+ "newest_nasa_point": "2026-12-31 19:25:00",
  "v1": {
-  "days": 6,
-  "alerts": 383,
-  "confirmed": 98,
-  "share_confirmed": 0.256,
-  "unconfirmed_per_day": 47.5,
-  "nasa_fires": 492,
-  "caught": 178,
-  "nasa_fires_50mw": 48,
-  "caught_50mw": 40
+  "days": 7,
+  "alerts": 406,
+  "confirmed": 110,
+  "share_confirmed": 0.271,
+  "unconfirmed_per_day": 42.3,
+  "nasa_fires": 577,
+  "caught": 197,
+  "nasa_fires_50mw": 55,
+  "caught_50mw": 44
  }
 }
