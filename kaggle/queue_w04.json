@@ -1,0 +1,204 @@
+[
+ {
+  "name": "fires-train-w04-new",
+  "job": "kaggle/jobs/train_w04_new.json",
+  "after": [
+   "fires-tables-s3-0",
+   "fires-tables-s3-1",
+   "fires-tables-c-0",
+   "fires-tables-c-1",
+   "fires-normal-0",
+   "fires-normal-1"
+  ],
+  "kernels": [
+   "fires-tables-s3-0",
+   "fires-tables-s3-1",
+   "fires-tables-c-0",
+   "fires-tables-c-1",
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-train-w04-old",
+  "job": "kaggle/jobs/train_w04_old.json",
+  "after": [
+   "fires-tables-s3-0",
+   "fires-tables-s3-1",
+   "fires-tables-c-0",
+   "fires-tables-c-1",
+   "fires-normal-0",
+   "fires-normal-1"
+  ],
+  "kernels": [
+   "fires-tables-s3-0",
+   "fires-tables-s3-1",
+   "fires-tables-c-0",
+   "fires-tables-c-1",
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-compare-w04-w02",
+  "job": "kaggle/jobs/compare_w04_w02.json",
+  "after": [
+   "fires-score-v3-r3-0",
+   "fires-score-v3-r3-1",
+   "fires-score-v3-r3-2",
+   "fires-score-v3-r3-3"
+  ],
+  "kernels": [
+   "fires-score-v3-r3-0",
+   "fires-score-v3-r3-1",
+   "fires-score-v3-r3-2",
+   "fires-score-v3-r3-3",
+   "fires-allday-dev-0",
+   "fires-allday-dev-1",
+   "fires-allday-dev-2",
+   "fires-allday-dev-3",
+   "fires-allday-dev-4"
+  ]
+ },
+ {
+  "name": "fires-score-w04-0",
+  "job": "kaggle/jobs/score_w04_0.json",
+  "after": [
+   "fires-train-w04-new",
+   "fires-train-w04-old"
+  ],
+  "kernels": [
+   "fires-train-w04-new",
+   "fires-train-w04-old",
+   "fires-normal-0",
+   "fires-normal-1",
+   "fires-allday-dev-0",
+   "fires-allday-dev-1",
+   "fires-allday-dev-2",
+   "fires-allday-dev-3",
+   "fires-allday-dev-4"
+  ]
+ },
+ {
+  "name": "fires-score-w04-1",
+  "job": "kaggle/jobs/score_w04_1.json",
+  "after": [
+   "fires-train-w04-new",
+   "fires-train-w04-old"
+  ],
+  "kernels": [
+   "fires-train-w04-new",
+   "fires-train-w04-old",
+   "fires-normal-0",
+   "fires-normal-1",
+   "fires-allday-dev-0",
+   "fires-allday-dev-1",
+   "fires-allday-dev-2",
+   "fires-allday-dev-3",
+   "fires-allday-dev-4"
+  ]
+ },
+ {
+  "name": "fires-score-w04-2",
+  "job": "kaggle/jobs/score_w04_2.json",
+  "after": [
+   "fires-train-w04-new",
+   "fires-train-w04-old"
+  ],
+  "kernels": [
+   "fires-train-w04-new",
+   "fires-train-w04-old",
+   "fires-normal-0",
+   "fires-normal-1",
+   "fires-allday-dev-0",
+   "fires-allday-dev-1",
+   "fires-allday-dev-2",
+   "fires-allday-dev-3",
+   "fires-allday-dev-4"
+  ]
+ },
+ {
+  "name": "fires-score-w04-3",
+  "job": "kaggle/jobs/score_w04_3.json",
+  "after": [
+   "fires-train-w04-new",
+   "fires-train-w04-old"
+  ],
+  "kernels": [
+   "fires-train-w04-new",
+   "fires-train-w04-old",
+   "fires-normal-0",
+   "fires-normal-1",
+   "fires-allday-dev-0",
+   "fires-allday-dev-1",
+   "fires-allday-dev-2",
+   "fires-allday-dev-3",
+   "fires-allday-dev-4"
+  ]
+ },
+ {
+  "name": "fires-score-w04-4",
+  "job": "kaggle/jobs/score_w04_4.json",
+  "after": [
+   "fires-train-w04-new",
+   "fires-train-w04-old"
+  ],
+  "kernels": [
+   "fires-train-w04-new",
+   "fires-train-w04-old",
+   "fires-normal-0",
+   "fires-normal-1",
+   "fires-allday-dev-0",
+   "fires-allday-dev-1",
+   "fires-allday-dev-2",
+   "fires-allday-dev-3",
+   "fires-allday-dev-4"
+  ]
+ },
+ {
+  "name": "fires-compare-w04-old",
+  "job": "kaggle/jobs/compare_w04_old.json",
+  "after": [
+   "fires-score-w04-0",
+   "fires-score-w04-1",
+   "fires-score-w04-2",
+   "fires-score-w04-3",
+   "fires-score-w04-4"
+  ],
+  "kernels": [
+   "fires-score-w04-0",
+   "fires-score-w04-1",
+   "fires-score-w04-2",
+   "fires-score-w04-3",
+   "fires-score-w04-4",
+   "fires-allday-dev-0",
+   "fires-allday-dev-1",
+   "fires-allday-dev-2",
+   "fires-allday-dev-3",
+   "fires-allday-dev-4"
+  ]
+ },
+ {
+  "name": "fires-compare-w04-new",
+  "job": "kaggle/jobs/compare_w04_new.json",
+  "after": [
+   "fires-score-w04-0",
+   "fires-score-w04-1",
+   "fires-score-w04-2",
+   "fires-score-w04-3",
+   "fires-score-w04-4"
+  ],
+  "kernels": [
+   "fires-score-w04-0",
+   "fires-score-w04-1",
+   "fires-score-w04-2",
+   "fires-score-w04-3",
+   "fires-score-w04-4",
+   "fires-allday-dev-0",
+   "fires-allday-dev-1",
+   "fires-allday-dev-2",
+   "fires-allday-dev-3",
+   "fires-allday-dev-4"
+  ]
+ }
+]

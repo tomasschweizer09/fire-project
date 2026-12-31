@@ -1,0 +1,23 @@
+{
+ "script": "pipeline/s3_5_train.py",
+ "data_mode": "factory",
+ "keep": [
+  "dev_w04"
+ ],
+ "link_allday": true,
+ "link_dirs": [
+  "normal"
+ ],
+ "args": [
+  "--score_only",
+  "--exps",
+  "W02s1,W02s2,W04,W04s1,W04s2",
+  "--models_dir",
+  "/kaggle/input",
+  "--dst",
+  "dev_w04",
+  "--batch",
+  "2/5"
+ ],
+ "note": "research/18_next_steps.md, section 5: scores on the development days, part 2 of 5"
+}

@@ -51,6 +51,13 @@ EXPS = {
     "W03": ("W02 without the normal-for-this-hour inputs", ("viirs", "terra", "off", "off2"),
             STATIC, {"params": {"n_rounds": 800, "num_leaves": 127}, "off_dir": "tables_s3c"}),
 }
+# 2026-12-31, owner-approved (research/18_next_steps.md, section 5): W02 with one kind of wrong label corrected, and both with other seeds
+_O = EXPS["W02"][3]
+for _s in (1, 2):
+    EXPS[f"W02s{_s}"] = (f"W02 with seed {_s}", *EXPS["W02"][1:3], {**_O, "seed": _s})
+for _s in (0, 1, 2):
+    EXPS["W04" + (f"s{_s}" if _s else "")] = (f"W02, stand-alone 'no fire' pixels with NOAA's strict code at the VIIRS passes taught as fire, seed {_s}",
+                                             *EXPS["W02"][1:3], {**_O, "seed": _s, "noaa_fix": True})
 BASE = {"max_delta_step": 2.0}
 KEEP = ["pass_id", "label", "w", "cand"]
 
@@ -112,7 +119,13 @@ def main():
     vi, ne, va = ([p for p in x if p[1].exists()][:a.smoke] for x in (vi, ne, va))
     if a.skip_dev:
         va = []
-    tr = load_rows(vi + ne, a.rest_frac, groups, feats, KEEP)
+    fix = any(EXPS[e][3].get("noaa_fix") for e in exps)
+    tr = load_rows(vi + ne, a.rest_frac, groups, feats, KEEP + (["label_near", "fdc_fire"] if fix else []))
+    if fix:
+        tr["noaa_alone"] = (tr.kind == "viirs") & (tr.label == 0) & (tr.label_near == 0) & (tr.fdc_fire > 3.5)
+        assert "fdc_fire" not in feats and "label_near" not in feats
+        tr = tr.drop(columns=["label_near", "fdc_fire"])
+        print(f"'no fire' pixels to teach as fire: {int(tr.noaa_alone.sum()):,}", flush=True)
     print(f"train {len(tr):,} rows, passes {tr.groupby('kind', observed=True).pass_id.nunique().to_dict()}, fire pixels "
           f"{tr.groupby('kind', observed=True).label.sum().to_dict()} ({clock()} s)", flush=True)
 
@@ -122,11 +135,13 @@ def main():
         t = M.timer()
         f = E13_FEATS + extra
         d = tr[tr.kind.isin(kinds)]
+        if opt.get("noaa_fix"):
+            d = d.assign(label=np.where(d.noaa_alone, 1, d.label).astype("uint8"))
         m = M.lgb_train(d, f, {**BASE, **opt.get("params", {})}, opt.get("neg_weight", 0.1), seed=opt.get("seed", 0))
         m.save_model(str(out / f"{e}.lgb.txt"))
         imp = m.feature_importance("gain")
         models[e] = (m, f)
-        rep["exps"][e] = {"what": what, "rows": len(d), "seconds": t(),
+        rep["exps"][e] = {"what": what, "rows": len(d), "fire_rows": int(d.label.sum()), "seconds": t(),
                           "importance": {k: round(float(v / imp.sum()), 4) for k, v in sorted(zip(f, imp), key=lambda x: -x[1])[:12]}}
         print(e, what, rep["exps"][e], flush=True)
     del tr

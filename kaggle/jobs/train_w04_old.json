@@ -1,0 +1,19 @@
+{
+ "script": "pipeline/s3_5_train.py",
+ "data_mode": "factory",
+ "keep": [],
+ "link_dirs": [
+  "tables",
+  "tables_s3",
+  "tables_s3c",
+  "normal"
+ ],
+ "args": [
+  "--exps",
+  "W02s1,W02s2",
+  "--skip_dev",
+  "--out",
+  "{out}/w04"
+ ],
+ "note": "research/18_next_steps.md, section 5: train W02s1,W02s2"
+}

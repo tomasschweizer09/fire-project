@@ -1,0 +1,21 @@
+{
+ "script": "pipeline/s3_9_compare.py",
+ "data_mode": "factory",
+ "keep": [],
+ "link_allday": true,
+ "link_dirs": [
+  "dev_v3c"
+ ],
+ "args": [
+  "run",
+  "--exps",
+  "W02",
+  "--folder",
+  "dev_v3c",
+  "--workers",
+  "4",
+  "--out",
+  "{out}/cmp"
+ ],
+ "note": "research/18_next_steps.md, section 5: events and fires of W02"
+}

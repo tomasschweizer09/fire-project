@@ -87,3 +87,22 @@ A burn says the ground burned within about 20 days either side, not at that minu
 - The bar was 20%, and under 10% was "not worth it".
 - R05 also gave 14% at this kind of gate, and then 1.5 to 5% in the scorecard. The same could happen here.
 - Looked at afterwards, decides nothing: the daylight bands alone give the same 14.9%, the infrared ones 11.4%. The strongest single numbers say how much the whole surroundings brightened in the last hour, not what the spot looks like.
+
+## 5. The main model with the NOAA labels corrected (W04; written before any result, 2026-12-31)
+
+Approved by the owner on 2026-12-31. **One change to W02:** at the VIIRS passes used for training (2019 to 2023), a "no fire" pixel that NOAA's strict code marks as fire, with no labelled fire next to it, is taught as fire. That is the group checked in section 3. They are 3,149 pixels, against 48,878 labelled fires
+with the same code and 416,178 labelled fire pixels in all. Same inputs, same recipe, same images.
+
+Not touched: the pixels only hotter than the fire beside them (section 3 says leave them), and the images at other hours and Terra passes, where nobody checked these labels.
+
+**Luck of the draw.** Training picks rows and inputs at random, and a change this small can be hidden by that. So W02 and W04 are each trained with the same three random seeds (W02 with seed 0 is the live one) and the averages are compared.
+
+**How it is read** (`pipeline/s3_9_compare.py`): the 30 development days, Argentina, all hours, the usual scorecard. At the same share of fires found as W02 today, how many unconfirmed alerts a day in the fire season?
+
+- **A:** as v1 works, 2.0 and 2 of 3 images (30.1% of fires, 62.8 unconfirmed a day).
+- **B:** as the detector of v2 works, 0.5 fast (43.8%, 204.3).
+
+**Better** = at least 10% fewer at A or at B, with the 95% interval over days above 0, no more than 5% worse at the other, and big fires kept (no more than 3 points lost in those of 50 to 100 MW or 100 and more, average of the seeds).
+
+**The scorecard has the same problem as the labels:** an alert where NOAA sees fire and the NASA satellites don't counts against the model. So the same count is repeated leaving out, for both models, the unconfirmed alerts with NOAA's strict code within 5 km in the first hour. If it is better only that way: in between, the owner chooses.
+Otherwise: not better, and it is written down as tried. One attempt. The locked days stay closed and nothing goes live, whatever the result: v2's reviewers learned from W02's alerts, so changing the detector would need its own check.
