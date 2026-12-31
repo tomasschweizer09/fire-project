@@ -1,0 +1,67 @@
+{
+ "answered": 150,
+ "cant_tell": 30,
+ "groups": {
+  "fire_small": {
+   "cards": 19,
+   "new_burn": 9,
+   "share": 0.474,
+   "interval_95": [
+    0.26,
+    0.69
+   ]
+  },
+  "fire_big": {
+   "cards": 21,
+   "new_burn": 15,
+   "share": 0.714,
+   "interval_95": [
+    0.5,
+    0.87
+   ]
+  },
+  "no_fire_hotter": {
+   "cards": 31,
+   "new_burn": 9,
+   "share": 0.29,
+   "interval_95": [
+    0.16,
+    0.46
+   ]
+  },
+  "no_fire_noaa": {
+   "cards": 23,
+   "new_burn": 10,
+   "share": 0.435,
+   "interval_95": [
+    0.25,
+    0.64
+   ]
+  },
+  "no_fire": {
+   "cards": 26,
+   "new_burn": 4,
+   "share": 0.154,
+   "interval_95": [
+    0.05,
+    0.32
+   ]
+  }
+ },
+ "no_fire_hotter": {
+  "against_clear_fires": 0.24,
+  "interval_95": [
+   -0.21,
+   0.64
+  ],
+  "worth_correcting": false
+ },
+ "no_fire_noaa": {
+  "against_clear_fires": 0.5,
+  "interval_95": [
+   0.07,
+   1.03
+  ],
+  "worth_correcting": true
+ }
+}

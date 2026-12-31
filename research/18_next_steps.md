@@ -50,6 +50,12 @@ at least half as often as the clear fires (after taking away the ordinary share)
 **Ready (2026-12-30).** 648 of 750 places had both pictures; the first ones of each group were kept. The key was saved before any answer (`results/label_check/key.csv`), and so was the program that reads them (`pipeline/s5_7_label_cards.py read`). Waiting for
 the owner's answers.
 
+**Answered (2026-12-31).** 150 answers, 30 "can't tell". New burn inside: clear fires 15 of 21 (71%), small fires 9 of 19 (47%), hotter than the fire 9 of 31 (29%), NOAA strict 10 of 23 (43%), ordinary 4 of 26 (15%). Against the clear fires, after taking away the ordinary share:
+"hotter" 0.24, below the bar of 0.5; "NOAA strict" 0.501, just on it (95% interval 0.07 to 1.03: one card fewer and it fails).
+
+**Second reading, by program (written before running it).** The owner isn't sure of the answers and the groups are small, so all 648 places with both pictures are measured with the burn scar thresholds already in `pipeline/s4_5_scars.py`, unchanged: a new patch of at least 5 ha inside the outline.
+Same bar (0.5), read on the 498 places the owner did not see, and compared with the owner's answers on the other 150. It doesn't replace the answers. `research/code/label_check_auto.py`.
+
 ## 4. Trial of new information
 
 **Question:** in the afternoon, do the bands and sharper pictures we don't use tell a fire from hot ground, beyond what the reviewer already knows?
