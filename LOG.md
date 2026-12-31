@@ -66,7 +66,9 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 **Look at this.** `results/label_check/result.json` (the owner) and `auto.json` (the program).
 
-**Your call.** One training of the main model with those NOAA labels corrected. Expect a small gain.
+**Your call.** One training of the main model with those NOAA labels corrected. Expect a small gain. → Approved the same day.
+
+**W04 launched on Kaggle.** W02 with 3,149 labels corrected and nothing else changed, three random seeds of each. Better = at least 10% fewer unconfirmed alerts at the same share of fires found (`research/18_next_steps.md`, section 5, written before any result). Nothing goes live from this.
 
 ---
 
