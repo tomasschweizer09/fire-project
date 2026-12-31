@@ -1,0 +1,155 @@
+{
+ "places": 648,
+ "not_seen_by_the_owner": {
+  "groups": {
+   "fire_big": {
+    "places": 85,
+    "new_burn": 46,
+    "share": 0.541
+   },
+   "fire_small": {
+    "places": 82,
+    "new_burn": 15,
+    "share": 0.183
+   },
+   "no_fire": {
+    "places": 105,
+    "new_burn": 4,
+    "share": 0.038
+   },
+   "no_fire_hotter": {
+    "places": 132,
+    "new_burn": 36,
+    "share": 0.273
+   },
+   "no_fire_noaa": {
+    "places": 94,
+    "new_burn": 50,
+    "share": 0.532
+   }
+  },
+  "no_fire_hotter": {
+   "against_clear_fires": 0.47,
+   "interval_95": [
+    0.3,
+    0.68
+   ]
+  },
+  "no_fire_noaa": {
+   "against_clear_fires": 0.98,
+   "interval_95": [
+    0.73,
+    1.33
+   ]
+  }
+ },
+ "the_150": {
+  "groups": {
+   "fire_big": {
+    "places": 25,
+    "new_burn": 15,
+    "share": 0.6
+   },
+   "fire_small": {
+    "places": 25,
+    "new_burn": 5,
+    "share": 0.2
+   },
+   "no_fire": {
+    "places": 30,
+    "new_burn": 3,
+    "share": 0.1
+   },
+   "no_fire_hotter": {
+    "places": 40,
+    "new_burn": 10,
+    "share": 0.25
+   },
+   "no_fire_noaa": {
+    "places": 30,
+    "new_burn": 10,
+    "share": 0.333
+   }
+  },
+  "no_fire_hotter": {
+   "against_clear_fires": 0.3,
+   "interval_95": [
+    -0.09,
+    0.71
+   ]
+  },
+  "no_fire_noaa": {
+   "against_clear_fires": 0.47,
+   "interval_95": [
+    0.06,
+    0.99
+   ]
+  }
+ },
+ "all": {
+  "groups": {
+   "fire_big": {
+    "places": 110,
+    "new_burn": 61,
+    "share": 0.555
+   },
+   "fire_small": {
+    "places": 107,
+    "new_burn": 20,
+    "share": 0.187
+   },
+   "no_fire": {
+    "places": 135,
+    "new_burn": 7,
+    "share": 0.052
+   },
+   "no_fire_hotter": {
+    "places": 172,
+    "new_burn": 46,
+    "share": 0.267
+   },
+   "no_fire_noaa": {
+    "places": 124,
+    "new_burn": 60,
+    "share": 0.484
+   }
+  },
+  "no_fire_hotter": {
+   "against_clear_fires": 0.43,
+   "interval_95": [
+    0.28,
+    0.61
+   ]
+  },
+  "no_fire_noaa": {
+   "against_clear_fires": 0.86,
+   "interval_95": [
+    0.65,
+    1.14
+   ]
+  }
+ },
+ "against_the_owner": {
+  "cards": 120,
+  "same": 0.85,
+  "kappa": 0.68,
+  "table": {
+   "in": {
+    "True": 34,
+    "False": 13
+   },
+   "no": {
+    "False": 56,
+    "True": 1
+   },
+   "out": {
+    "False": 12,
+    "True": 4
+   },
+   "unsure": {
+    "False": 26,
+    "True": 4
+   }
+  }
+ }
+}

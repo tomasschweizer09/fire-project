@@ -50,6 +50,26 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2026-12-31: the 150 labels, answered
+
+**What.** The owner answered the 150 places. Read once with the program and the rule saved before. Because the owner wasn't sure and the groups are small, a program then measured all 648 places, with its rule also written before (`research/18_next_steps.md`, section 3). No training, no version spent, locked days closed.
+
+**Checks.** A suspect group is worth correcting if it burns at least half as often as the clear fires (0.5), after taking away chance.
+
+| "No fire" labels under suspicion | The owner's answers | The program, on 498 other places |
+|---|---|---|
+| NOAA's strict code says fire | ✅ 0.501, just on the bar (0.07 to 1.03) | ✅ 0.98 (0.73 to 1.33) |
+| Hotter than the fire they touch | ❌ 0.24 (−0.21 to 0.64) | ❌ 0.47 (0.30 to 0.68) |
+
+- The owner and the program agree on 85% of the clear answers. The answers are good.
+- The error is real but small: 2,503 pixels, 1 for every 100 labelled as fire.
+
+**Look at this.** `results/label_check/result.json` (the owner) and `auto.json` (the program).
+
+**Your call.** One training of the main model with those NOAA labels corrected. Expect a small gain.
+
+---
+
 ## 2026-12-30 (last session): the new rule goes live, and three more steps
 
 **What.** The four steps the owner approved. Rules written before any result: `research/18_next_steps.md`. Nothing big was trained, no version was spent, the locked days stay closed.

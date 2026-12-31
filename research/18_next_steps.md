@@ -56,6 +56,12 @@ the owner's answers.
 **Second reading, by program (written before running it).** The owner isn't sure of the answers and the groups are small, so all 648 places with both pictures are measured with the burn scar thresholds already in `pipeline/s4_5_scars.py`, unchanged: a new patch of at least 5 ha inside the outline.
 Same bar (0.5), read on the 498 places the owner did not see, and compared with the owner's answers on the other 150. It doesn't replace the answers. `research/code/label_check_auto.py`.
 
+**Result of the second reading.** The program and the owner agree on 85% of the 120 answers that were not "can't tell" (kappa 0.68); of 57 "no", the program sees a burn in one. On the 498 places not seen by the owner: clear fires 54%, small 18%, "hotter" 27%, NOAA strict 53%, ordinary 4%.
+Against the clear fires: **NOAA strict 0.98 (0.73 to 1.33), above the bar; "hotter" 0.47 (0.30 to 0.68), just under it.** On the owner's 150 alone the program gives 0.47 and 0.30, so the 498 carry the result.
+
+**What follows.** By the rule, the NOAA strict suspects are worth correcting and the "hotter" ones are left as they are. How big it is: 2,503 pixels against 252,633 labelled fire pixels (1%), but 8% of the strict NOAA pixels that are labelled or stand alone (2,503 of 33,170). 96% are by day.
+A burn says the ground burned within about 20 days either side, not at that minute; NOAA's code gives the minute. Nothing was relabelled or trained: the owner decides.
+
 ## 4. Trial of new information
 
 **Question:** in the afternoon, do the bands and sharper pictures we don't use tell a fire from hot ground, beyond what the reviewer already knows?

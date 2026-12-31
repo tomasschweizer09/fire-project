@@ -97,6 +97,9 @@
   En los Andes parece haber unos 0,3 píxeles hacia el sur, con solo 48 casos.
 - **El 79% de los píxeles marcados como fuego no se destaca claramente en el GOES** (no supera al 99% de los píxeles comunes). El 95% de los que E13 pierde en validación son de esos.
 
+- **Hay etiquetas mal, y sabemos cuáles (31/12).** El dueño miró 150 lugares y un programa midió 648; coinciden en el 85%. Los "sin fuego" que la NOAA estricta marca como fuego se queman tanto como los incendios claros (53% contra 54%; los comunes, 4%). Son 2.503, 1 por cada 100 píxeles de fuego. Los que solo están más calientes que el fuego que tocan se queman menos (27%) y quedan como están ([`18_next_steps.md`](../research/18_next_steps.md), sección 3).
+- **Una muestra chica no alcanza para decidir:** con 23 a 31 lugares por grupo el resultado quedó justo en el límite. Las mismas fotos medidas por programa lo aclararon.
+
 ## 5. Lo que todavía no sabemos
 
 - Si la regla nueva conserva de verdad el 90% de las confirmadas. Dio 92%, pero con 7 días puede estar entre 79% y 104%.
@@ -106,7 +109,7 @@
 - Cómo llegar al 50% de alertas confirmadas, que es el objetivo.
 - Si el modelo publicado en EE.UU. anda mejor que el nuestro en los mismos días de Argentina.
 
-- Cuántas etiquetas están mal según una persona. Hay 150 lugares listos para que el dueño los mire ([`18_next_steps.md`](../research/18_next_steps.md), sección 3).
+- Cuánto mejora el modelo si se corrigen los "sin fuego" que la NOAA estricta marca como fuego.
 - Cuánto cambiaba R05 con las cicatrices bien medidas. En una muestra, 1 de cada 4 de las que usó no existía.
 - Cuánto pesa enseñar "sin fuego" bajo nubes: el 29% de los píxeles comunes tiene la marca de nube de la NOAA, y ahí VIIRS pudo no ver.
 
