@@ -35,6 +35,8 @@ Same images, same days, each frozen as it is:
 - **Luck:** the same count with the alerts moved 14 and 28 days earlier and later, same place and hour (those that stay in the period). Its average is taken away from the share of backed alerts. The same is shown for the fires found.
 - **Intervals:** 95%, redrawing weeks, because fires come in spells.
 
+- **The middle of Mar Chiquita is left out of the alerts** (added on 2027-01-01 after the check of 28 December, before any result). The land mask has a gap of 65 pixels there, and our programs fill gaps with the median of the image they read. Reading only the province changes that median, so within 7 pixels of the gap the scores are not those of the whole image. No fire of the record is that close.
+
 ## 4. What counts as a pass for v2
 
 - **C1.** It finds at least 80% of the fires of 100 ha or more that NASA saw (target D7, fixed in `13_stage3_plan.md`).
@@ -46,3 +48,7 @@ One reading. The same numbers are given for v1, by size and by hour, without dec
 **Checks before reading:** 2024-12-28 read this way gives the same pixels, scores and questions as the known whole images; at least 95% of the images of each day; no image with errors; fewer than 1% of spots without a score.
 
 **What it can't say.** One province. The record gives the day, not the hour, so the speed can only be compared with NASA's first point. It may lack small fires, so an alert nobody backs is not proven false. And v1 was chosen with satellite passes of this same period, though never with this record.
+
+## 5. Checks done
+
+- **2024-12-28 ✅** (2027-01-01): outside the lake's gap, the 81,722 pixels, their scores and the 465 questions are exactly those of the whole images. 1,109 pixels and 35 questions next to a gap were left out of the comparison.

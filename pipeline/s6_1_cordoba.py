@@ -142,23 +142,34 @@ def harvest(a):
         sys.exit(f"failed: {bad}")
 
 
+def gap(keep, px):
+    """Places within px pixels of a gap in the land mask (the middle of Mar Chiquita, a few spots in Chile). The programs fill gaps with the
+    median of the image they read: here that is the crop, not the region, so right there the numbers are not those of the whole image."""
+    from scipy.ndimage import binary_dilation
+    return binary_dilation(~keep, np.ones((2 * px + 1, 2 * px + 1), bool))
+
+
 def check(a):
-    """The known day, inside the crop (without its border): every pixel and every question."""
+    """The known day, inside the crop (without its border and the places next to a gap): every pixel and every question."""
     import s5_4_new_days as N
     gz = np.load(N.S.S2 / "grid.npz")
     R, K = crop((gz["rows"], gz["cols"]))
+    keep = np.load(N.S.S2 / "keep_mask.npz")["keep"]
     new, old = (Path(f) for f in (a.new, a.known))
     rep = {}
     for kind, key in (("pixels", ["scan", "row", "col"]), ("looks", ["ts", "row", "col"])):
         b = SPARE if kind == "looks" else 8
+        near = gap(keep[R, K], SPARE if kind == "looks" else 7)
         x, y = (pd.read_parquet(f / f"{CHECK}_{kind}.parquet") for f in (new, old))
         x, y = (d[d.row.between(R.start + b, R.stop - 1 - b) & d["col"].between(K.start + b, K.stop - 1 - b)] for d in (x, y))
+        all_ = len(y)
+        x, y = (d[~near[d.row.values - R.start, d["col"].values - K.start]] for d in (x, y))
         num = [c for c in y if c not in key and pd.api.types.is_numeric_dtype(y[c]) and c not in ("event", "start", "row0", "col0")]
         m = x.merge(y, on=key, how="outer", suffixes=("", "_y"), indicator=True)
         both = m[m._merge == "both"]
         d = {c: float((both[c].astype(float) - both[c + "_y"].astype(float)).abs().max()) for c in num}
         nan = {c: int((both[c].isna() != both[c + "_y"].isna()).sum()) for c in num}
-        rep[kind] = {"here": len(x), "known": len(y), "not_matched": int((m._merge != "both").sum()),
+        rep[kind] = {"here": len(x), "known": len(y), "left_out_next_to_a_gap": all_ - len(y), "not_matched": int((m._merge != "both").sum()),
                      "largest_difference": {c: v for c, v in d.items() if v > 1e-6}, "nan_differs": {c: v for c, v in nan.items() if v}}
     print(json.dumps(rep, indent=1))
 

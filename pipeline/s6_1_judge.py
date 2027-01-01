@@ -168,10 +168,12 @@ def judge(a):
             u = t[(t >= a0 - DAY) & (t < a0 + 2 * DAY)]
             first.append(u[0] if len(u) else np.nan)
         F[k], F[f"{k}_luck"], F[f"{k}_first"] = got, luck, first
-    used = pd.read_csv(C.RESULTS / "stage3" / "days.csv")
-    used = set(used[used.set == "dev"].date)
+    used = pd.read_csv(C.RESULTS / "stage4" / "harvest_days.csv")      # the 30 days that chose v2's rule and their 10 warm-up days
+    used = set(used[used.set.isin(["dev", "warm"])].date)
+    assert len(used) == 40
     F["used"] = F.date.isin(used)
-    E = {k: new_alerts(*v, prov, polar, rec, clear_look, lo, hi) for k, v in systems.items()}
+    lake = K.gap(np.load(S.S2 / "keep_mask.npz")["keep"][R0, C0], 7)     # the middle of Mar Chiquita: not the numbers of the whole image
+    E = {k: new_alerts(*v, prov & ~lake, polar, rec, clear_look, lo, hi) for k, v in systems.items()}
     for k, e in E.items():
         e["used"] = e.date.isin(used)
         e.drop(columns=["new"]).to_csv(out / f"alerts_{k}.csv", index=False)
