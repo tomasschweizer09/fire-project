@@ -24,6 +24,7 @@ import zlib
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed
 from pathlib import Path
 
+import h5py
 import numpy as np
 import pandas as pd
 from scipy.ndimage import binary_dilation, uniform_filter
@@ -47,21 +48,43 @@ SIDE = STEP + 2 * EDGE
 N_FIRE, N_REST, HOT = 5, 4, 6.0
 
 
+def blocks(key, bands):
+    """Bands of one all-bands file on our window. Looks up where each stored block is and asks for all of them at once: the same
+    numbers as opening the file with xarray (checked), about 5 times faster."""
+    (r0, r1), (c0, c1) = T3._c["cube"]["window"]
+    fs, plan, out = goes2.fs(), [], {}
+    with fs.open(key, "rb", cache_type="blockcache", block_size=2**18) as f, h5py.File(f, "r") as h:
+        lon0 = float(np.ravel(h["goes_imager_projection"].attrs["longitude_of_projection_origin"])[0])
+        for b in bands:
+            d = h[f"CMI_{b}"]
+            assert abs(lon0 - goes2.GRID_LON0) < 1e-6 and d.shape == (5424, 5424) and d.dtype == np.int16 and d.compression == "gzip", key
+            n, of, fill = (np.ravel(d.attrs[k])[0] for k in ("scale_factor", "add_offset", "_FillValue"))
+            k = d.chunks
+            out[b] = np.full((r1 - r0, c1 - c0), np.nan, "float32")
+            for r in range(r0 // k[0] * k[0], r1, k[0]):
+                for c in range(c0 // k[1] * k[1], c1, k[1]):
+                    q = d.id.get_chunk_info_by_coord((r, c))
+                    if q.byte_offset is not None and q.size:
+                        plan.append((b, r, c, k, q.byte_offset, q.size, q.filter_mask, bool(d.shuffle), float(n), float(of), int(fill)))
+    raw = fs.cat_ranges([key] * len(plan), [p[4] for p in plan], [p[4] + p[5] for p in plan])
+    for (b, r, c, k, _, size, mask, shuffle, n, of, fill), z in zip(plan, raw):
+        assert mask == 0 and len(z) == size, key
+        v = np.frombuffer(zlib.decompress(z), "u1")
+        v = (v.reshape(2, -1).T.copy() if shuffle else v).view("<i2").reshape(k)
+        a, e, g, w = max(r, r0), min(r + k[0], r1), max(c, c0), min(c + k[1], c1)
+        v = v[a - r:e - r, g - c:w - c]
+        out[b][a - r0:e - r0, g - c0:w - c0] = np.where(v == fill, np.nan, v.astype("uint16").astype("float32") * np.float32(n) + np.float32(of))
+    return out
+
+
 def read(t, bands, tries=3):
     """Bands of the all-bands file nearest to t, on our window, as stored numbers. None if NOAA doesn't have it."""
-    import xarray as xr
     for n in range(tries):
         try:
             hit = goes2.nearest_scan("ABI-L2-MCMIPF", t, None, max_gap_s=90)
             if hit is None:
                 return None
-            with goes2.fs().open(hit[1], "rb", cache_type="blockcache", block_size=2**20) as f:
-                ds = xr.open_dataset(f, engine="h5netcdf")
-                lon0 = float(ds.goes_imager_projection.attrs["longitude_of_projection_origin"])
-                assert abs(lon0 - goes2.GRID_LON0) < 1e-6 and ds.CMI_C07.shape == (5424, 5424), hit[1]
-                (r0, r1), (c0, c1) = T3._c["cube"]["window"]
-                x = {b: ds[f"CMI_{b}"].isel(y=slice(r0, r1), x=slice(c0, c1)).values for b in bands}
-            return {b: goes2.refl_to_u16(v) if int(b[1:]) < 7 else goes2.bt_to_u16(v) for b, v in x.items()}
+            return {b: goes2.refl_to_u16(v) if int(b[1:]) < 7 else goes2.bt_to_u16(v) for b, v in blocks(hit[1], bands).items()}
         except Exception:  # noqa: BLE001
             if n == tries - 1:
                 raise
