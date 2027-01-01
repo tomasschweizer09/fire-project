@@ -1,0 +1,54 @@
+# The Córdoba test (pipeline/s6_1_cordoba.py, research/20_cordoba_test.md): four days per machine, only the part of each image with Córdoba.
+# Reads NOAA's public images; no secrets. Started by hand:  gh workflow run cordoba.yml            (all the days)
+#                                                          gh workflow run cordoba.yml -f days=2024-12-28   (the check)
+# At most 12 machines at a time, so the live runs always have room.
+name: cordoba
+on:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Days separated by commas, or empty for all
+        default: ''
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs:
+      parts: ${{ steps.x.outputs.parts }}
+    steps:
+      - id: x
+        env:
+          DAYS: ${{ inputs.days }}
+        run: |
+          python3 - <<'P' >> "$GITHUB_OUTPUT"
+          import datetime as d, json, os
+          a = os.environ["DAYS"].split(",") if os.environ["DAYS"] else [str(d.date(2023, 12, 31) + d.timedelta(i)) for i in range(548)]
+          print("parts=" + json.dumps([",".join(a[i:i + 4]) for i in range(0, len(a), 4)]))
+          P
+  days:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      FIRES_DATA_DIR: ${{ github.workspace }}/data
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        part: ${{ fromJSON(needs.list.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen --no-dev
+      - run: uv run --no-sync python -X utf8 pipeline/s6_1_cordoba.py harvest --dates "$PART" --out out --workers 4
+        env:
+          PART: ${{ matrix.part }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: days_${{ strategy.job-index }}
+          path: out
+          retention-days: 30
