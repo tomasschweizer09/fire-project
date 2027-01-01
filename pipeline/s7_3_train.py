@@ -35,6 +35,7 @@ TILES, FAST = DATA / "stage2" / "tiles", Path("/tmp/tiles")
 LAYERS, SIDE, EDGE, AGO = 19, 112, 8, 5
 EPOCHS, BATCH, LR, DECAY, NEG, TOP = 12, 32, 1e-3, 0.02, 0.1, 50.0
 PRIOR = -7.0
+FIRES = 150.                            # fire pixels in an average batch: keeps the loss near 1, so that only odd batches get clipped
 
 
 def inputs(raw, past=True):
@@ -173,7 +174,7 @@ def loss_of(net, x, y, w, past):
     y = y[:, EDGE:-EDGE, EDGE:-EDGE]
     fire, use = (y == 1).float(), (y != 255).float()
     each = Fn.binary_cross_entropy_with_logits(s, fire, reduction="none") * use * torch.where(fire > 0, 1., NEG) * w[:, None, None]
-    return each.sum() / BATCH, s, y
+    return each.sum() / FIRES, s, y
 
 
 def watch(net, D, k, dev, past):
@@ -238,7 +239,7 @@ def fit(kind, seed, share, past, out, gpu, trial, folder):
             skipped += amp.get_scale() < was
             sch.step()
             assert torch.isfinite(loss), "the loss broke"
-            tot, n = tot + float(loss), n + 1
+            tot, n = tot + loss.item(), n + 1
         log.append({"pass": e + 1, "loss": round(tot / n, 4), **{f"watched_{a}": b for a, b in watch(net, D, kw, dev, past).items()},
                     "fire_by_tenth": mix, "last_gradient": round(float(norm), 3), "skipped": int(skipped), "minutes": round((time.time() - t0) / 60, 1)})
         print(name, {a: b for a, b in log[-1].items() if a != "fire_by_tenth"}, flush=True)
