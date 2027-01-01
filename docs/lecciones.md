@@ -27,6 +27,7 @@
 | Un filtro previo prometía 14% menos falsas alarmas y en la medición completa fue 1,5 a 5% (30/12) | El filtro tiene que parecerse a la medición final |
 | Comparábamos solo con los avisos más seguros de la NOAA, y eso nos favorecía (30/12) | Usar el panel de [`17_benchmark.md`](../research/17_benchmark.md); la NOAA es el piso |
 | Una primera cuenta decía que la regla nueva perdía incendios grandes. Miraba solo las alertas "nuevas"; contando todos los puntos no perdía ninguno (30/12) | Para saber si un incendio se perdió, mirar todos los puntos avisados |
+| Para ir más rápido leíamos solo la parte de Córdoba. Al lado de un hueco del mapa de tierra (el medio de Mar Chiquita) los números cambiaban: los programas rellenan los huecos con la mediana de lo que leyeron (1/1) | Comparar un día entero contra la foto completa **antes** de correr todo, y dejar afuera esos lugares |
 | Las cicatrices de quemado estaban infladas: el programa restaba 0,1 de brillo donde el catálogo decía "sin corregir", y las fotos ya estaban bien. En los focos que no eran incendios aparecía una cicatriz en el 32%, y es el 20% (30/12) | Comprobar una nota del catálogo con los datos: la misma foto en dos recortes tiene que dar lo mismo |
 
 ### Al entrenar
@@ -101,6 +102,8 @@
 - **Hay etiquetas mal, y sabemos cuáles (31/12).** El dueño miró 150 lugares y un programa midió 648; coinciden en el 85%. Los "sin fuego" que la NOAA estricta marca como fuego se queman tanto como los incendios claros (53% contra 54%; los comunes, 4%). Son 2.503, 1 por cada 100 píxeles de fuego. Los que solo están más calientes que el fuego que tocan se queman menos (27%) y quedan como están ([`18_next_steps.md`](../research/18_next_steps.md), sección 3).
 - **Una muestra chica no alcanza para decidir:** con 23 a 31 lugares por grupo el resultado quedó justo en el límite. Las mismas fotos medidas por programa lo aclararon.
 - **Cuánto pesa la suerte al entrenar (1/1):** la misma receta con otra semilla cambia las alertas sin confirmar hasta 3% (ajuste de v1) y 5% (detector de v2). Con un solo entrenamiento, una mejora menor que eso no dice nada.
+- **Casi todos los incendios son un punto (1/1):** de 9.885 incendios en 120 fotos de validación, el 68% ocupa un solo píxel y el 91%, tres o menos. Una red que achica la foto los puede perder ([`21_network_detector.md`](../research/21_network_detector.md)).
+- **Leer las fotos 5 veces más rápido (1/1):** pedirle a la NOAA solo los bloques que hacen falta, todos juntos, da los mismos números (`blocks` en `pipeline/s7_2_tiles.py`). Su archivo con todas las bandas (MCMIPF) trae las mismas temperaturas que los sueltos y llega 2 a 5 segundos después.
 
 ## 5. Lo que todavía no sabemos
 

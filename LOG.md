@@ -50,6 +50,32 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2027-01-01 (night): two tests the owner asked for, both running
+
+**What.** The owner asked how v2 does on fires confirmed by someone else, and for a neural network that looks at the images itself. Both approved. For the network, the owner asked to doubt every choice first and then launch.
+
+**The Córdoba test** (`research/20_cordoba_test.md`). Every image of 18 months (January 2024 to June 2025) over Córdoba, against the province's official record: 755 fires with date and outline. Rules saved before any result. Running on GitHub, 548 days, about 6 hours.
+
+**The network** (`research/21_network_detector.md`). The investigation changed the plan:
+- The small U-Net is no longer the favourite. It shrinks the picture, and 68% of our fires are a single pixel. Four networks compete with the same examples.
+- 6,000 images instead of 2,374, all from 2019–2023: 12,392 usable passes exist there and we had used 1,091. 2024 and 2025 are our exams, so they only come in at the end, if the network passes.
+- The pieces of those images are being cut on Kaggle. Then the trainings and the choice start by themselves.
+
+**Checks**
+
+| | Result |
+|---|---|
+| ✅ Córdoba read in pieces = the whole image, 28 December 2024 | 81,722 pixels and 465 questions identical |
+| ❌ then explained | next to a gap in the middle of the lake Mar Chiquita the numbers differ (2% of the pixels compared); no recorded fire is there and it is left out |
+| ✅ NOAA's all-bands file = the files used so far | within 0.03 K on three dates; it arrives 2 to 5 seconds later |
+| ✅ New reader = the old one | no difference in 7 bands, two satellites, day and night; about 5 times faster |
+| ✅ The whole chain of the network on a small trial | pieces, 4 trainings and scoring on 6 validation images |
+| ✅ The exam's count | given W04's finished results, it repeats W04's known answer |
+
+**Your call.** Nothing now. Next message: the result of Córdoba and which network won.
+
+---
+
 ## 2027-01-01: the training with corrected labels (W04), read
 
 **What.** W04 is v1's model with 3,145 wrong "no fire" labels taught as fire and nothing else changed. Three random seeds of each, on the 30 development days. Read once with the rule saved before (`research/18_next_steps.md`, section 5). Locked days closed, nothing live changed, no Stage 4 version spent.
