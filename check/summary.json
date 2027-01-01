@@ -1,14 +1,53 @@
 {
- "newest_nasa_point": "2027-01-01 07:50:00",
+ "newest_nasa_point": "2027-01-01 21:25:00",
  "v1": {
-  "days": 7,
-  "alerts": 406,
-  "confirmed": 110,
-  "share_confirmed": 0.271,
-  "unconfirmed_per_day": 42.3,
-  "nasa_fires": 577,
-  "caught": 197,
-  "nasa_fires_50mw": 55,
-  "caught_50mw": 44
+  "days": 8,
+  "alerts": 454,
+  "confirmed": 125,
+  "share_confirmed": 0.275,
+  "unconfirmed_per_day": 41.1,
+  "nasa_fires": 665,
+  "caught": 224,
+  "nasa_fires_50mw": 60,
+  "caught_50mw": 48
+ },
+ "v2": {
+  "days": 1,
+  "alerts": 28,
+  "confirmed": 12,
+  "share_confirmed": 0.429,
+  "unconfirmed_per_day": 16.0,
+  "nasa_fires": 88,
+  "caught": 24,
+  "nasa_fires_50mw": 5,
+  "caught_50mw": 4
+ },
+ "same_days": {
+  "first": "2026-12-31",
+  "last": "2026-12-31",
+  "v1": {
+   "days": 1,
+   "alerts": 48,
+   "confirmed": 15,
+   "share_confirmed": 0.312,
+   "unconfirmed_per_day": 33.0,
+   "nasa_fires": 88,
+   "caught": 27,
+   "nasa_fires_50mw": 5,
+   "caught_50mw": 4
+  },
+  "v2": {
+   "days": 1,
+   "alerts": 28,
+   "confirmed": 12,
+   "share_confirmed": 0.429,
+   "unconfirmed_per_day": 16.0,
+   "nasa_fires": 88,
+   "caught": 24,
+   "nasa_fires_50mw": 5,
+   "caught_50mw": 4
+  },
+  "unconfirmed_v2_over_v1": 0.485,
+  "confirmed_v2_over_v1": 0.8
  }
 }
