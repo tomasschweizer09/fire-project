@@ -50,6 +50,28 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 
 ---
 
+## 2027-01-01: the training with corrected labels (W04), read
+
+**What.** W04 is v1's model with 3,145 wrong "no fire" labels taught as fire and nothing else changed. Three random seeds of each, on the 30 development days. Read once with the rule saved before (`research/18_next_steps.md`, section 5). Locked days closed, nothing live changed, no Stage 4 version spent.
+
+**Checks.** Better = at least 10% fewer unconfirmed alerts a day at the same share of fires found.
+
+| Setting | Today's model | W04 | Fewer |
+|---|---|---|---|
+| v1's (30% of fires) | 62.1 | 62.1 | ❌ 0.0% (−2.1 to 2.0) |
+| v2's detector (44% of fires) | 209.2 | 207.9 | ❌ 0.6% (−2.7 to 3.2) |
+
+- ❌ Leaving out the alerts that NOAA also sees: 1.0% and 0.8%. The same answer.
+- ✅ Big fires kept. ✅ Today's model repeats its known numbers.
+- **Not better.** The labels were wrong, but too few to change the model.
+- Learned: luck alone moves these numbers by 3 to 5% from one training to the next.
+
+**Look at this.** `results/stage3/labels_fix/result.json`.
+
+**Your call.** Nothing to decide from this one: v1 and v2 stay as they are.
+
+---
+
 ## 2026-12-31: the 150 labels, answered
 
 **What.** The owner answered the 150 places. Read once with the program and the rule saved before. Because the owner wasn't sure and the groups are small, a program then measured all 648 places, with its rule also written before (`research/18_next_steps.md`, section 3). No training, no version spent, locked days closed.

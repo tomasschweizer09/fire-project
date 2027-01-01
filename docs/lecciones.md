@@ -70,6 +70,7 @@
 | Cicatrices de quemado para confirmar **una** alerta | El 25% de las que calló el candidato también tiene una cerca | se usan como probabilidad, no como prueba |
 | Fotos europeas de 1 km (Meteosat-12) | Ven Argentina demasiado de costado | – |
 | Las 12 bandas que no usamos y las fotos de día de 0,5 y 1 km, a la tarde (2.000 alertas, 30/12) | 14,9% menos falsas (entre 6% y 27%). Hacía falta 20%; con menos de 10% se descartaba. Un filtro parecido de R05 dio 14% y terminó en 1,5 a 5% | el dueño decide si vale un entrenamiento grande |
+| Enseñar como fuego los 3.145 "sin fuego" que la NOAA estricta marca como fuego (W04, 1/1) | Nada: 62,1 sin confirmar al día contra 62,1, y 207,9 contra 209,2 con el detector de v2. Hacía falta 10% menos. Eran el 0,65% de los ejemplos de fuego | aparecen muchas más etiquetas mal, no un puñado |
 
 ## 3. Lo que sí funcionó
 
@@ -99,6 +100,7 @@
 
 - **Hay etiquetas mal, y sabemos cuáles (31/12).** El dueño miró 150 lugares y un programa midió 648; coinciden en el 85%. Los "sin fuego" que la NOAA estricta marca como fuego se queman tanto como los incendios claros (53% contra 54%; los comunes, 4%). Son 2.503, 1 por cada 100 píxeles de fuego. Los que solo están más calientes que el fuego que tocan se queman menos (27%) y quedan como están ([`18_next_steps.md`](../research/18_next_steps.md), sección 3).
 - **Una muestra chica no alcanza para decidir:** con 23 a 31 lugares por grupo el resultado quedó justo en el límite. Las mismas fotos medidas por programa lo aclararon.
+- **Cuánto pesa la suerte al entrenar (1/1):** la misma receta con otra semilla cambia las alertas sin confirmar hasta 3% (ajuste de v1) y 5% (detector de v2). Con un solo entrenamiento, una mejora menor que eso no dice nada.
 
 ## 5. Lo que todavía no sabemos
 
@@ -109,7 +111,6 @@
 - Cómo llegar al 50% de alertas confirmadas, que es el objetivo.
 - Si el modelo publicado en EE.UU. anda mejor que el nuestro en los mismos días de Argentina.
 
-- Cuánto mejora el modelo si se corrigen los "sin fuego" que la NOAA estricta marca como fuego.
 - Cuánto cambiaba R05 con las cicatrices bien medidas. En una muestra, 1 de cada 4 de las que usó no existía.
 - Cuánto pesa enseñar "sin fuego" bajo nubes: el 29% de los píxeles comunes tiene la marca de nube de la NOAA, y ahí VIIRS pudo no ver.
 

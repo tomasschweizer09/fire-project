@@ -1,0 +1,141 @@
+{
+ "2of3": {
+  "fires_found": 0.301,
+  "inside_the_thresholds": true,
+  "old": {
+   "unconfirmed_a_day": [
+    62.792,
+    62.424,
+    61.042
+   ],
+   "unconfirmed_without_noaa_a_day": [
+    49.542,
+    49.687,
+    48.458
+   ],
+   "found_100MW": [
+    0.973,
+    0.973,
+    0.973
+   ],
+   "found_50_100MW": [
+    0.938,
+    0.925,
+    0.95
+   ],
+   "confirmed_a_day": [
+    46.7,
+    47.351,
+    46.833
+   ]
+  },
+  "new": {
+   "unconfirmed_a_day": [
+    61.543,
+    63.243,
+    61.439
+   ],
+   "unconfirmed_without_noaa_a_day": [
+    48.17,
+    49.875,
+    48.217
+   ],
+   "found_100MW": [
+    0.973,
+    0.973,
+    0.973
+   ],
+   "found_50_100MW": [
+    0.939,
+    0.95,
+    0.948
+   ],
+   "confirmed_a_day": [
+    47.577,
+    47.173,
+    46.598
+   ]
+  },
+  "fewer_unconfirmed": 0.0002,
+  "interval_95": [
+   -0.021,
+   0.02
+  ],
+  "fewer_without_noaa": 0.0096,
+  "interval_95_without_noaa": [
+   -0.014,
+   0.033
+  ],
+  "big_kept": true
+ },
+ "fast": {
+  "fires_found": 0.4384,
+  "inside_the_thresholds": true,
+  "old": {
+   "unconfirmed_a_day": [
+    204.292,
+    214.745,
+    208.528
+   ],
+   "unconfirmed_without_noaa_a_day": [
+    192.375,
+    202.833,
+    196.726
+   ],
+   "found_100MW": [
+    0.973,
+    0.973,
+    0.973
+   ],
+   "found_50_100MW": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "confirmed_a_day": [
+    53.767,
+    54.033,
+    53.917
+   ]
+  },
+  "new": {
+   "unconfirmed_a_day": [
+    206.897,
+    213.397,
+    203.342
+   ],
+   "unconfirmed_without_noaa_a_day": [
+    194.624,
+    201.436,
+    191.234
+   ],
+   "found_100MW": [
+    0.973,
+    0.973,
+    0.973
+   ],
+   "found_50_100MW": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "confirmed_a_day": [
+    53.984,
+    53.724,
+    54.009
+   ]
+  },
+  "fewer_unconfirmed": 0.0063,
+  "interval_95": [
+   -0.027,
+   0.032
+  ],
+  "fewer_without_noaa": 0.0078,
+  "interval_95_without_noaa": [
+   -0.027,
+   0.034
+  ],
+  "big_kept": true
+ },
+ "verdict": "not better"
+}

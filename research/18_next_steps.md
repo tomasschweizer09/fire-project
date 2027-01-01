@@ -106,3 +106,22 @@ Not touched: the pixels only hotter than the fire beside them (section 3 says le
 
 **The scorecard has the same problem as the labels:** an alert where NOAA sees fire and the NASA satellites don't counts against the model. So the same count is repeated leaving out, for both models, the unconfirmed alerts with NOAA's strict code within 5 km in the first hour. If it is better only that way: in between, the owner chooses.
 Otherwise: not better, and it is written down as tried. One attempt. The locked days stay closed and nothing goes live, whatever the result: v2's reviewers learned from W02's alerts, so changing the detector would need its own check.
+
+### Result (2027-01-01): not better
+
+Read once with the program above (`results/stage3/labels_fix/result.json`). Average of three seeds, same share of fires found.
+
+| | W02 | W04 | Fewer unconfirmed (95% interval) | Without NOAA's alerts |
+|---|---|---|---|---|
+| **A** (v1's setting, 30.1% of fires) | 62.1 a day | 62.1 | 0.0% (−2.1 to 2.0) ❌ | 1.0% (−1.4 to 3.3) ❌ |
+| **B** (v2's detector, 43.8%) | 209.2 a day | 207.9 | 0.6% (−2.7 to 3.2) ❌ | 0.8% (−2.7 to 3.4) ❌ |
+
+Big fires are the same (97.3% of those of 100 MW or more, in all six models at both settings). The 10% needed is outside both intervals, so it is not a matter of more days.
+
+Checks: 3,145 labels corrected on Kaggle (3,149 expected; the Kaggle run used 1,091 VIIRS passes); W02 repeats its known numbers (62.79 and 204.29 a day, 30.1% and 43.84%); 1,560 result files, 30 days, six models.
+
+**Why, probably (not tested):** the model already learns that pattern from 48,878 labelled fires with the same NOAA code, and 3,145 more are 0.65% of its fire examples.
+
+**Useful for later:** the same recipe with another seed moves the unconfirmed alerts by up to 3% at A (61.0 to 62.8) and 5% at B (204 to 215). A gain smaller than that, with one training, means nothing.
+
+The three W04 models stay in the output of `fires-train-w04-new` and are not used.
