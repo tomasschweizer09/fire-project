@@ -1,0 +1,15 @@
+{
+ "script": "pipeline/s7_3_train.py",
+ "data_mode": "factory",
+ "keep": [],
+ "link_dirs": [
+  "tiles"
+ ],
+ "args": [
+  "--nets",
+  "U,T",
+  "--out",
+  "{out}/nets"
+ ],
+ "note": "research/21_network_detector.md: networks U and T, one on each GPU"
+}

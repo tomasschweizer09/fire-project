@@ -1,0 +1,115 @@
+[
+ {
+  "name": "fires-tiles-0",
+  "job": "kaggle/jobs/tiles_0.json",
+  "after": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ],
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-tiles-1",
+  "job": "kaggle/jobs/tiles_1.json",
+  "after": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ],
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-tiles-2",
+  "job": "kaggle/jobs/tiles_2.json",
+  "after": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ],
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-tiles-3",
+  "job": "kaggle/jobs/tiles_3.json",
+  "after": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ],
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-tiles-4",
+  "job": "kaggle/jobs/tiles_4.json",
+  "after": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ],
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-net-a",
+  "job": "kaggle/jobs/net_a.json",
+  "gpu": true,
+  "after": [
+   "fires-tiles-0",
+   "fires-tiles-1",
+   "fires-tiles-2",
+   "fires-tiles-3",
+   "fires-tiles-4"
+  ],
+  "kernels": [
+   "fires-tiles-0",
+   "fires-tiles-1",
+   "fires-tiles-2",
+   "fires-tiles-3",
+   "fires-tiles-4"
+  ]
+ },
+ {
+  "name": "fires-net-b",
+  "job": "kaggle/jobs/net_b.json",
+  "gpu": true,
+  "after": [
+   "fires-tiles-0",
+   "fires-tiles-1",
+   "fires-tiles-2",
+   "fires-tiles-3",
+   "fires-tiles-4"
+  ],
+  "kernels": [
+   "fires-tiles-0",
+   "fires-tiles-1",
+   "fires-tiles-2",
+   "fires-tiles-3",
+   "fires-tiles-4"
+  ]
+ },
+ {
+  "name": "fires-net-val",
+  "job": "kaggle/jobs/net_val.json",
+  "gpu": true,
+  "after": [
+   "fires-net-a",
+   "fires-net-b"
+  ],
+  "kernels": [
+   "fires-net-a",
+   "fires-net-b",
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ }
+]
