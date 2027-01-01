@@ -1,0 +1,27 @@
+[
+ {
+  "name": "fires-tiles-trial",
+  "job": "kaggle/jobs/tiles_trial.json",
+  "after": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ],
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-net-trial",
+  "job": "kaggle/jobs/net_trial.json",
+  "gpu": true,
+  "after": [
+   "fires-tiles-trial"
+  ],
+  "kernels": [
+   "fires-tiles-trial",
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ }
+]

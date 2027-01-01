@@ -131,8 +131,12 @@ def judge(a):
                 if len(cloud) > 4:
                     cloud.pop(next(iter(cloud)))
                 f = d / f"{x}_cloud.npz"
-                with (np.load(f) if f.exists() else None) as z:
-                    cloud[x] = (z["scan"].astype("datetime64[s]").astype("int64"), z["cloud"])
+                cloud[x] = None                         # a look just after the last day: nothing says if it was clear
+                if f.exists():
+                    with np.load(f) as z:
+                        cloud[x] = (z["scan"].astype("datetime64[s]").astype("int64"), z["cloud"])
+            if cloud[x] is None:
+                continue
             s, b = cloud[x]
             k, p = int(np.argmin(np.abs(s - t))), int(e.row) * area.shape[1] + int(e.col)
             if abs(s[k] - t) <= 900 and not (b[k, p >> 3] >> (7 - (p & 7))) & 1:

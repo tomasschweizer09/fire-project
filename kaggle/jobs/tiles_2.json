@@ -1,0 +1,17 @@
+{
+ "script": "pipeline/s7_2_tiles.py",
+ "data_mode": "factory",
+ "keep": [
+  "tiles"
+ ],
+ "link_dirs": [
+  "normal"
+ ],
+ "args": [
+  "--part",
+  "2",
+  "--parts",
+  "5"
+ ],
+ "note": "research/21_network_detector.md: pieces of the training images, part 2 of 5"
+}

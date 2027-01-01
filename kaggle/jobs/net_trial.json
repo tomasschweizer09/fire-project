@@ -1,0 +1,36 @@
+{
+ "data_mode": "factory",
+ "keep": [],
+ "link_dirs": [
+  "tiles",
+  "normal",
+  "tables"
+ ],
+ "steps": [
+  {
+   "script": "pipeline/s7_3_train.py",
+   "args": [
+    "--nets",
+    "P,U,F,T",
+    "--out",
+    "{out}/nets",
+    "--trial"
+   ]
+  },
+  {
+   "script": "pipeline/s7_4_score.py",
+   "args": [
+    "val",
+    "--nets",
+    "{out}/nets",
+    "--w02",
+    "find",
+    "--out",
+    "{out}/score",
+    "--first",
+    "6"
+   ]
+  }
+ ],
+ "note": "research/21_network_detector.md: trial of training and scoring, GPU"
+}
