@@ -47,6 +47,19 @@ model, so the numbers may flatter it a little.
 So it finds many more fires than NOAA's product, and also raises more false alarms. Reducing those is the job of the
 next model, a deep learning reviewer ([`research/14_stage4_plan.md`](research/14_stage4_plan.md)).
 
+## The live rule (v2) on fires confirmed by someone else
+
+Tested against the official record of fires of the province of Córdoba, every day from January 2024 to June 2025
+(710 fires). The rules were written before the results ([`results/stage6/README.md`](results/stage6/README.md)).
+
+| | v2 | v1 | NOAA's official product |
+|---|---|---|---|
+| Fires of 50 hectares or more found | 79% | 77% | 64% |
+| All fires found, any size | 47% | 45% | 23% |
+| Alerts that NASA or the province also recorded as fire | 59% | 40% | 65% |
+
+It is one province: it doesn't say how the model does in the rest of the country.
+
 ## What is in this repo
 
 | Folder | What it holds |

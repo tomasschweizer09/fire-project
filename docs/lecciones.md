@@ -28,6 +28,7 @@
 | Comparábamos solo con los avisos más seguros de la NOAA, y eso nos favorecía (30/12) | Usar el panel de [`17_benchmark.md`](../research/17_benchmark.md); la NOAA es el piso |
 | Una primera cuenta decía que la regla nueva perdía incendios grandes. Miraba solo las alertas "nuevas"; contando todos los puntos no perdía ninguno (30/12) | Para saber si un incendio se perdió, mirar todos los puntos avisados |
 | Para ir más rápido leíamos solo la parte de Córdoba. Al lado de un hueco del mapa de tierra (el medio de Mar Chiquita) los números cambiaban: los programas rellenan los huecos con la mediana de lo que leyeron (1/1) | Comparar un día entero contra la foto completa **antes** de correr todo, y dejar afuera esos lugares |
+| Una parte del trabajo en Kaggle cayó en una máquina 4 veces más lenta: iba a cortar a las 10,5 horas y dejar 250 fotos afuera sin avisar (2/1) | Mirar la velocidad de cada parte a la hora de lanzar, y repartir en partes más chicas las que vienen lentas |
 | Las cicatrices de quemado estaban infladas: el programa restaba 0,1 de brillo donde el catálogo decía "sin corregir", y las fotos ya estaban bien. En los focos que no eran incendios aparecía una cicatriz en el 32%, y es el 20% (30/12) | Comprobar una nota del catálogo con los datos: la misma foto en dos recortes tiene que dar lo mismo |
 
 ### Al entrenar
@@ -104,6 +105,9 @@
 - **Cuánto pesa la suerte al entrenar (1/1):** la misma receta con otra semilla cambia las alertas sin confirmar hasta 3% (ajuste de v1) y 5% (detector de v2). Con un solo entrenamiento, una mejora menor que eso no dice nada.
 - **Casi todos los incendios son un punto (1/1):** de 9.885 incendios en 120 fotos de validación, el 68% ocupa un solo píxel y el 91%, tres o menos. Una red que achica la foto los puede perder ([`21_network_detector.md`](../research/21_network_detector.md)).
 - **Leer las fotos 5 veces más rápido (1/1):** pedirle a la NOAA solo los bloques que hacen falta, todos juntos, da los mismos números (`blocks` en `pipeline/s7_2_tiles.py`). Su archivo con todas las bandas (MCMIPF) trae las mismas temperaturas que los sueltos y llega 2 a 5 segundos después.
+- **Con incendios confirmados por otro, v2 rinde (1/2):** contra el registro oficial de Córdoba (18 meses, 710 incendios), encuentra el 79% de los de 50 hectáreas o más (NOAA, 64%) y el 59% de sus alertas tiene respaldo (v1, 40%). Es una sola provincia ([`stage6`](../results/stage6/README.md)).
+- **Una segunda fuente suma confirmadas (1/2):** en Córdoba, la NASA sola respalda el 51% de las alertas de v2; con el registro de la provincia, el 59%. "Sin confirmar" depende de cuántos miran.
+- **Los registros oficiales también se equivocan de fecha (1/2):** de los 7 incendios grandes que v2 no encontró, 6 tampoco los vio la NASA ese día, y en dos la NASA vio arder el lugar en otra fecha.
 
 ## 5. Lo que todavía no sabemos
 

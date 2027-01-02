@@ -52,3 +52,9 @@ One reading. The same numbers are given for v1, by size and by hour, without dec
 ## 5. Checks done
 
 - **2024-12-28 ✅** (2027-01-01): outside the lake's gap, the 81,722 pixels, their scores and the 465 questions are exactly those of the whole images. 1,109 pixels and 35 questions next to a gap were left out of the comparison.
+
+## 6. Result (2027-01-02)
+
+**v2 passed the three criteria.** C1: 98% (41 of 42). C2: 79% against NOAA's 64%, 15 points more (interval 10 to 23). C3: 54% after taking luck away (interval 50 to 58), 59% before. One check failed: 10 of the 548 days have fewer than 95% of their images, because NOAA's files are missing; without them the answers are the same. Tables and limits: [`results/stage6/README.md`](../results/stage6/README.md).
+
+Two fixes to the counting program before it gave any result: it reads only the pixels that can raise an alert, so the 18 months fit in memory (on 8 days, identical files), and it accepts a day without any spot in Argentina (13 April 2024).

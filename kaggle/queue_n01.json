@@ -36,8 +36,20 @@
   ]
  },
  {
-  "name": "fires-tiles-2b",
-  "job": "kaggle/jobs/tiles_2b.json",
+  "name": "fires-tiles-2d",
+  "job": "kaggle/jobs/tiles_2d.json",
+  "after": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ],
+  "kernels": [
+   "fires-normal-0",
+   "fires-normal-1"
+  ]
+ },
+ {
+  "name": "fires-tiles-2e",
+  "job": "kaggle/jobs/tiles_2e.json",
   "after": [
    "fires-normal-0",
    "fires-normal-1"
@@ -91,7 +103,8 @@
    "fires-tiles-0",
    "fires-tiles-1",
    "fires-tiles-2a",
-   "fires-tiles-2b",
+   "fires-tiles-2d",
+   "fires-tiles-2e",
    "fires-tiles-2c",
    "fires-tiles-3",
    "fires-tiles-4"
@@ -100,7 +113,8 @@
    "fires-tiles-0",
    "fires-tiles-1",
    "fires-tiles-2a",
-   "fires-tiles-2b",
+   "fires-tiles-2d",
+   "fires-tiles-2e",
    "fires-tiles-2c",
    "fires-tiles-3",
    "fires-tiles-4"
@@ -114,7 +128,8 @@
    "fires-tiles-0",
    "fires-tiles-1",
    "fires-tiles-2a",
-   "fires-tiles-2b",
+   "fires-tiles-2d",
+   "fires-tiles-2e",
    "fires-tiles-2c",
    "fires-tiles-3",
    "fires-tiles-4"
@@ -123,7 +138,8 @@
    "fires-tiles-0",
    "fires-tiles-1",
    "fires-tiles-2a",
-   "fires-tiles-2b",
+   "fires-tiles-2d",
+   "fires-tiles-2e",
    "fires-tiles-2c",
    "fires-tiles-3",
    "fires-tiles-4"

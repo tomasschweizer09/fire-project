@@ -27,6 +27,7 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 | 3 | The model in real life, at all hours, then model v3 | 17 targets set in advance (`research/13_stage3_plan.md` §2) | ✅ closed: W02 (raw 2.0, 2 of 3): detection ✅, false alarms ❌ 63 a day (E13 147, target 10), sees all hours; next: deep learning reviewer |
 | 4 | Deep learning reviewer of the tree's alerts | `research/14_stage4_plan.md` §2: D1–D6, H2, false or doubtful ≤ 20 a day (success) / ≤ 10 (full), S1–S3 | 🟡 harvest and examples ✅ (150 days); R01 (simple) and R02 (deep learning) scored 2026-12-28: ❌ lowest 37 a day with the corrected scorecard (target 20), and it loses big fires there; at the tree's alert level they find 38% of fires vs 30%; speed ✅; R03 (keeps asking) scored 2026-12-29: 14 a day meeting D1–D6, but ❌ H2 (quiet at 15–22 h); fewest meeting everything 129; R04 (corrected afternoon labels) scored the same day: ❌ 100 meeting everything, a small gain; R05 (network on the sequence) 58 against the candidate's 51: ❌; 5 versions left. New rule with NOAA's code: 38 a day on development days, ✅ test on 23–29 December; live beside v1 since 2026-12-30 |
 | 5 | The model live, on a web page | 9 trial images without errors, ready within 20 min, alerts checked against NASA fire points | 🟡 W02 (v1) live since 2026-12-22, the new rule (v2) since 2026-12-30 (`docs/live.md`); on 23–29 December 24% of v1's alerts were confirmed and 42% of the new rule's (39% as it runs live, knowing only the past). Both are checked every day against NASA's points |
+| 6 | The Córdoba test: fires confirmed by someone else | Three criteria set in advance (`research/20_cordoba_test.md` §4) | ✅ 3 of 3 (2027-01-02): v2 finds 98% of the big fires NASA saw, 79% of those of 50 ha or more (NOAA 64%), and 59% of its alerts are backed (54% without luck) |
 
 ## Words you will see
 
@@ -47,6 +48,28 @@ This is the place to follow what we are doing, why, and whether it worked. Newes
 - **Bootstrap interval**: redo the comparison 2,000 times on random re-draws of the overpasses. If 95% of the results are above 0, the gain is unlikely to be luck (for these overpasses and this threshold).
 - **Judge**: a separate AI agent that wrote none of the code, checks it for leaks and errors, and scores it.
 - **FRP**: fire radiative power, in megawatts (MW): how strongly a fire burns, as measured by VIIRS.
+
+---
+
+## 2027-01-02: the Córdoba test, read: v2 passed
+
+**What.** v1, v2 and NOAA against the official record of fires of the province of Córdoba, every day from January 2024 to June 2025, leaving out the 40 days used to choose v2's rule: 710 fires in 507 days. Nothing was trained and nothing live changed. Details: [`results/stage6/README.md`](results/stage6/README.md).
+
+**Checks, all written before**
+
+| | Result |
+|---|---|
+| ✅ C1. v2 finds 80% of the fires of 100 ha or more that NASA saw | 98% (41 of 42) |
+| ✅ C2. v2 finds more fires of 50 ha or more than NOAA | 79% against 64% (difference between 10 and 23 points) |
+| ✅ C3. Half of v2's alerts backed, luck taken away | 54% (50 to 58); 59% before taking luck away |
+| ✅ Images with errors, spots without a score | none |
+| ❌ 95% of the images on every day | 10 of 548 days are below, NOAA's files are missing; without them the answers are the same |
+
+**In plain words.** In Córdoba, 6 of every 10 alerts of v2 were a fire that NASA or the province also recorded. With v1 it was 4 of 10. v2 gives half of v1's unconfirmed alerts there (0.9 a day against 1.9) and finds the same fires or a few more. Small fires are still missed: 23% of those under 5 hectares, the same as NASA.
+
+**The network.** One of the five parts that cut the images fell on a machine four times slower and would have left about 250 images out. The same images were shared among smaller parts.
+
+**Your call.** Nothing yet. Next: which network won.
 
 ---
 

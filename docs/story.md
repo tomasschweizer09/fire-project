@@ -128,6 +128,19 @@ around it. A simple tree model is ready to be trained first, as the score deep l
 Details: [`research/14_stage4_plan.md`](../research/14_stage4_plan.md), progress in
 [`results/stage4/README.md`](../results/stage4/README.md)
 
+## 9. Fires confirmed by someone else (2 January 2027)
+
+Until now the model was judged mostly with NASA's satellites. The province of Córdoba keeps its own record of every fire,
+with its date and its outline. We ran v1, v2 and NOAA's product on every image of 18 months over Córdoba and compared.
+
+- v2 found 79% of the fires of 50 hectares or more. NOAA's product found 64%.
+- 59% of v2's alerts were a fire that NASA or the province also recorded. For v1 it was 40%.
+- Small fires are still hard: 23% of those under 5 hectares, the same as NASA's satellites.
+
+It passed the three criteria written before the test. It is one province, so it says nothing about the rest of the country.
+
+Details: [`results/stage6/README.md`](../results/stage6/README.md)
+
 ## The main choices, and why
 
 | Choice | Why |

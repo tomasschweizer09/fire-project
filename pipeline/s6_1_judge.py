@@ -108,7 +108,8 @@ def judge(a):
         a0 = start_of(x)
         i, j = np.searchsorted(ts, [a0 - 3600, a0 + DAY])
         if not len(alerts.alert_pixels(px.iloc[i:j], "W02", C.THR, area.shape, C.RULE)):
-            assert not (R.date == x).any(), x       # a day without a single spot: nothing to ask, nothing goes out
+            r = R[R.date == x]                      # a day without a single spot in Argentina: nothing goes out
+            assert not area[r.row, r["col"]].any(), x
             empty.append(x)
             continue
         D.append(N.Day(px.iloc[i:j], "W02", x, a0, area.shape, R[R.date == x], warm=x == K.BEFORE))
