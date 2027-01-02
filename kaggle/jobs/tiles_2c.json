@@ -1,0 +1,17 @@
+{
+ "script": "pipeline/s7_2_tiles.py",
+ "data_mode": "factory",
+ "keep": [
+  "tiles"
+ ],
+ "link_dirs": [
+  "normal"
+ ],
+ "args": [
+  "--part",
+  "12",
+  "--parts",
+  "15"
+ ],
+ "note": "research/21_network_detector.md: pieces of the training images, a third of part 2 of 5 (the same images; its machine was 4 times slower and would not finish)"
+}
