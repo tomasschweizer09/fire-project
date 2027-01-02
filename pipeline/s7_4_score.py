@@ -148,12 +148,13 @@ def prep(a):
     print(n, "passes ready,", len(bad), "without files", bad[:5], flush=True)
 
 
-def ready(folder, bad):
-    """What `prep` left, read ahead by a few threads."""
+def ready(folder, bad, k=0, n=1):
+    """What `prep` left (part k of n), read ahead by a few threads."""
     logs = [json.loads(f.read_text()) for f in sorted(Path(folder).glob("**/prep/log_*.json"))]
     files = sorted(Path(folder).glob("**/prep/*.npz"))
     assert files and len(files) == sum(x["passes"] for x in logs), (len(files), logs)
     bad += [b for x in logs for b in x["without_files"]]
+    files = files[k::n]
 
     def one(f):
         with np.load(f) as z:
@@ -172,7 +173,7 @@ def val(a):
     out = Path(a.out) / "val"
     out.mkdir(parents=True, exist_ok=True)
     k, n = map(int, a.batch.split("/")) if a.batch else (0, 1)
-    for o, x in ready(a.prep, bad) if a.prep else passes(a, bad):
+    for o, x in ready(a.prep, bad, k, n) if a.prep else passes(a, bad):
         for name, s in score(x).items():
             o[name] = s[o.row, o.col]
         rows.append(o[[c for c in o.columns if c != "t_med"] + ["t_med"]])

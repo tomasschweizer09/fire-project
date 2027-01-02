@@ -1,0 +1,18 @@
+{
+ "script": "pipeline/s7_4_score.py",
+ "data_mode": "factory",
+ "keep": [],
+ "link_dirs": [],
+ "args": [
+  "val",
+  "--nets",
+  "/kaggle/input",
+  "--prep",
+  "/kaggle/input",
+  "--out",
+  "{out}/score",
+  "--batch",
+  "4/5"
+ ],
+ "note": "research/21_network_detector.md: the four networks on the validation passes, part 4 of 5, without a GPU (in case the wait for one is long)"
+}
