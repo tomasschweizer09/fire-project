@@ -93,7 +93,9 @@ def judge(a):
     R0, C0 = K.crop((gz["rows"], gz["cols"]))
     area = np.load(S.S2 / "masks_s3.npz")["arg"][R0, C0]
     move = lambda t: t.assign(row=t.row.astype("int64") - R0.start, col=t["col"].astype("int64") - C0.start)  # noqa: E731
-    read = lambda k: pd.concat([pd.read_parquet(d / f"{x}_{k}.parquet") for x in days], ignore_index=True)  # noqa: E731
+    # the first filter of C.only_argentina, already at reading: same rows, and the 18 months fit in memory
+    can = lambda t: t[(t.W02 > C.THR) | (t.E13 > C.H.E13_THR) | (t.fdc_fire > S.NOAA_STRICT)] if "scan" in t else t  # noqa: E731
+    read = lambda k: pd.concat([can(pd.read_parquet(d / f"{x}_{k}.parquet")) for x in days], ignore_index=True)  # noqa: E731
     R = move(N.reviewers(read("looks"), a.r03, a.r04))
     R["date"] = R.date.astype(str)
     alerts.binary_dilation = C.widen
