@@ -1,0 +1,21 @@
+{
+ "script": "pipeline/s7_4_score.py",
+ "data_mode": "factory",
+ "keep": [],
+ "link_dirs": [
+  "normal",
+  "tables"
+ ],
+ "args": [
+  "val",
+  "--nets",
+  "/kaggle/input",
+  "--w02",
+  "find",
+  "--out",
+  "{out}/score",
+  "--batch",
+  "0/4"
+ ],
+ "note": "research/21_network_detector.md: the four networks and W02 on the validation passes, part 0 of 4, without a GPU"
+}

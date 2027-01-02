@@ -1,7 +1,9 @@
-"""Stage 7, step 4: the trained networks on whole images they never saw (research/21_network_detector.md). GPU.
+"""Stage 7, step 4: the trained networks on whole images they never saw (research/21_network_detector.md). With or without GPU.
 
-  val    the 393 validation passes of stage 2: score of every network, and of W02, on the rows of their tables  -> val/<part>.parquet
-         then, with --judge, fires found at W02's own number of false alarms                                     -> val.json
+  val    the 393 validation passes of stage 2: score of every network, and of W02, on the rows of their tables  -> val/all.parquet
+         then fires found at W02's own number of false alarms                                                   -> val.json
+         with --batch 0/4, only one of four parts and no count: it is done once with all the parts by `choice`
+  choice reads the parts of `val` found under --nets and does that count                                       -> val.json
   days   every image of the 30 development days: pixels above -2 or with a NOAA code, as W02's files           -> dev_net/<date>_<k>.parquet
 
 Run:  python -X utf8 pipeline/s7_4_score.py val --nets folder --w02 file --out folder [--first 4]
@@ -88,7 +90,9 @@ def val(a):
     tree = lgb.Booster(model_file=str(w02))
     S = M.selected()
     S = S[S.split == "val"].sort_values("t_med")
-    S = S[[(S2 / "tables" / f"{p}.parquet").exists() for p in S.pass_id]].head(a.first)
+    S = S[[(S2 / "tables" / f"{p}.parquet").exists() for p in S.pass_id]]
+    k, n = map(int, a.batch.split("/")) if a.batch else (0, 1)
+    S = S.iloc[k::n].head(a.first)
     T.T3._setup()
     grid, rows, bad, t0 = T.T3._c["cube"]["grid"], [], [], time.time()
     out = Path(a.out) / "val"
@@ -117,9 +121,20 @@ def val(a):
             if len(rows) % 20 == 1:
                 print(len(rows), "of", len(S), f"{time.time() - t0:.0f} s, same image {rows[-1].same_image.mean():.4f}", flush=True)
     D = pd.concat(rows, ignore_index=True)
-    D.to_parquet(out / "all.parquet", index=False)
+    D.to_parquet(out / (f"part_{k}_of_{n}.parquet" if a.batch else "all.parquet"), index=False)
     print(len(rows), "passes,", len(bad), "without files", bad[:5], "same image", float(D.same_image.mean()), flush=True)
-    judge(D, names, Path(a.out))
+    if not a.batch:
+        judge(D, names, Path(a.out))
+
+
+def choice(a):
+    files = sorted(Path(a.nets).glob("**/part_*_of_*.parquet"))
+    n = int(files[0].stem.split("_")[-1])
+    assert [f.stem for f in files] == [f"part_{k}_of_{n}" for k in range(n)], files
+    D = pd.concat([pd.read_parquet(f) for f in files], ignore_index=True).sort_values(["t_med", "pass_id"], kind="stable", ignore_index=True)
+    print(D.pass_id.nunique(), "passes,", len(D), "rows, same image", float(D.same_image.mean()), flush=True)
+    Path(a.out).mkdir(parents=True, exist_ok=True)
+    judge(D, [k for k in D.columns[D.columns.get_loc("W02") + 1:] if k != "t_med"], Path(a.out))
 
 
 def judge(D, names, out):
@@ -217,7 +232,7 @@ def days(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["val", "days"])
+    ap.add_argument("what", choices=["val", "choice", "days"])
     ap.add_argument("--nets", required=True)
     ap.add_argument("--only")
     ap.add_argument("--w02")
@@ -225,4 +240,4 @@ if __name__ == "__main__":
     ap.add_argument("--batch")
     ap.add_argument("--first", type=int)
     a = ap.parse_args()
-    val(a) if a.what == "val" else days(a)
+    {"val": val, "choice": choice, "days": days}[a.what](a)

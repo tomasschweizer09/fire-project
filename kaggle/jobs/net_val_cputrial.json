@@ -1,0 +1,23 @@
+{
+ "script": "pipeline/s7_4_score.py",
+ "data_mode": "factory",
+ "keep": [],
+ "link_dirs": [
+  "normal",
+  "tables"
+ ],
+ "args": [
+  "val",
+  "--nets",
+  "/kaggle/input",
+  "--w02",
+  "find",
+  "--out",
+  "{out}/score",
+  "--batch",
+  "0/99",
+  "--first",
+  "4"
+ ],
+ "note": "how long the scoring takes without a GPU (trial networks, 4 passes)"
+}
