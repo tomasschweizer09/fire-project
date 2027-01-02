@@ -14,6 +14,7 @@ Run:  python -X utf8 pipeline/s7_3_train.py --nets F,U [--seed 0] [--share 1.0] 
       Two nets: one on each GPU.
 """
 import argparse
+import faulthandler
 import hashlib
 import json
 import multiprocessing as mp
@@ -137,21 +138,27 @@ class Net(nn.Module):
 
 
 class Pieces:
+    """Each piece is read from its place in the file when it is needed. Until 2027-01-02 the files were mapped into memory
+    (np.memmap): with the 23 GB of the real run the trainings were killed after a minute, without a message."""
+
     def __init__(self, folder):
         self.x, self.y, M = [], [], []
         for n, f in enumerate(sorted(folder.glob("*.parquet"))):
             m = pd.read_parquet(f).sort_values("i")
             assert (m.i.values == np.arange(len(m))).all()
-            self.x.append(np.memmap(f.with_suffix(".bin"), "<u2", "r", shape=(len(m), LAYERS, SIDE, SIDE)))
-            self.y.append(np.memmap(f.with_suffix(".lab"), "u1", "r", shape=(len(m), SIDE, SIDE)))
+            self.x.append(f.with_suffix(".bin"))
+            self.y.append(f.with_suffix(".lab"))
+            assert self.x[-1].stat().st_size == len(m) * LAYERS * SIDE * SIDE * 2 and self.y[-1].stat().st_size == len(m) * SIDE * SIDE, f
             M.append(m.assign(part=n))
         self.M = pd.concat(M, ignore_index=True)
         self.part, self.i = self.M.part.values, self.M.i.values
         self.w = np.minimum(1 / self.M.chance.values, TOP).astype("float32")
 
     def get(self, k):
-        x = torch.from_numpy(np.stack([self.x[p][i] for p, i in zip(self.part[k], self.i[k])]).astype("int32"))
-        return x, torch.from_numpy(np.stack([self.y[p][i] for p, i in zip(self.part[k], self.i[k])])), torch.from_numpy(self.w[k])
+        nx, ny = LAYERS * SIDE * SIDE, SIDE * SIDE
+        x = np.stack([np.fromfile(self.x[p], "<u2", nx, offset=int(i) * nx * 2) for p, i in zip(self.part[k], self.i[k])])
+        y = np.stack([np.fromfile(self.y[p], "u1", ny, offset=int(i) * ny) for p, i in zip(self.part[k], self.i[k])])
+        return torch.from_numpy(x.reshape(-1, LAYERS, SIDE, SIDE).astype("int32")), torch.from_numpy(y.reshape(-1, SIDE, SIDE)), torch.from_numpy(self.w[k])
 
 
 class Feed(torch.utils.data.Dataset):
@@ -197,7 +204,15 @@ def watch(net, D, k, dev, past):
             "found_at_half_right": round(float(found[good >= .5].max(initial=0)), 4), "average_precision": round(float(np.sum(good * (w * y)[o]) / max((w * y).sum(), 1e-9)), 4)}
 
 
+def memory():
+    try:
+        return f"{int(Path('/proc/meminfo').read_text().split('MemAvailable:')[1].split()[0]) / 1e6:.1f} GB of memory free"
+    except (OSError, IndexError):
+        return ""
+
+
 def fit(kind, seed, share, past, out, gpu, trial, folder):
+    faulthandler.enable()                               # a sudden stop leaves a message
     dev = torch.device(f"cuda:{gpu}" if torch.cuda.is_available() else "cpu")
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
@@ -240,6 +255,8 @@ def fit(kind, seed, share, past, out, gpu, trial, folder):
             sch.step()
             assert torch.isfinite(loss), "the loss broke"
             tot, n = tot + loss.item(), n + 1
+            if n in (20, 200) or n % 700 == 0:
+                print(f"{name} pass {e + 1} step {n} of {len(k) // BATCH}, loss {tot / n:.3f}, {(time.time() - t0) / 60:.1f} min, {memory()}", flush=True)
         log.append({"pass": e + 1, "loss": round(tot / n, 4), **{f"watched_{a}": b for a, b in watch(net, D, kw, dev, past).items()},
                     "fire_by_tenth": mix, "last_gradient": round(float(norm), 3), "skipped": int(skipped), "minutes": round((time.time() - t0) / 60, 1)})
         print(name, {a: b for a, b in log[-1].items() if a != "fire_by_tenth"}, flush=True)
@@ -282,7 +299,7 @@ def main():
         [p.start() for p in ps]
         [p.join() for p in ps]
         if any(p.exitcode for p in ps):
-            sys.exit("a training failed")
+            sys.exit(f"a training failed: {[p.exitcode for p in ps]} (negative: the system killed it), {memory()}")
 
 
 if __name__ == "__main__":

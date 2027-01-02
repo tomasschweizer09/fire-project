@@ -1,0 +1,10 @@
+{
+ "script": "pipeline/s7_3_probe.py",
+ "data_mode": "factory",
+ "keep": [],
+ "link_dirs": [
+  "tiles"
+ ],
+ "args": [],
+ "note": "why the trainings died after a minute: the same reading, without a GPU, watching the memory"
+}
