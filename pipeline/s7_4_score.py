@@ -55,20 +55,34 @@ def grab(t, now):
 
 
 def nets(folder, only):
+    """Every network found, shared among the GPUs by weight of work (T and U on one, F and P on the other), at the same time."""
     import torch
     import s7_3_train as N
-    dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    got = {p.stem: N.load(p, dev) for p in sorted(Path(folder).glob("**/*.pt")) if not only or p.stem in only}
-    assert got and (not only or set(got) == set(only)), f"networks: {list(got)}"
+    cards = [torch.device("cuda", i) for i in range(torch.cuda.device_count())] or [torch.device("cpu")]
+    files = {p.stem: p for p in sorted(Path(folder).glob("**/*.pt")) if not only or p.stem in only}
+    assert files and (not only or set(files) == set(only)), f"networks: {list(files)}"
+    lots = [[] for _ in cards]
+    for i, k in enumerate(sorted(files, key=lambda k: ("TPFU".index(k[0]), k))):      # slowest first: 0 1 1 0 0 1 1 0
+        lots[min(i % (2 * len(cards)), 2 * len(cards) - 1 - i % (2 * len(cards)))].append(k)
+    got = {k: (dev, *N.load(files[k], dev)) for dev, lot in zip(cards, lots) for k in lot}
+    print("networks:", {str(d): lot for d, lot in zip(cards, lots)}, flush=True)
+
+    def some(x, lot):
+        out = {}
+        with torch.no_grad():
+            for k in lot:
+                dev, net, past = got[k]
+                with torch.autocast(dev.type, enabled=dev.type == "cuda"):
+                    out[k] = net(*N.inputs(x.to(dev), past))[0].float().cpu().numpy()
+        return out
+    hands = ThreadPoolExecutor(len(cards))
 
     def score(x):
-        x = torch.from_numpy(x.astype("int32"))[None].to(dev)
-        out = {}
-        with torch.no_grad(), torch.autocast(dev.type, enabled=dev.type == "cuda"):
-            for k, (net, past) in got.items():
-                out[k] = net(*N.inputs(x, past))[0].float().cpu().numpy()
-        return out
-    return list(got), score
+        x, out = torch.from_numpy(x.astype("int32"))[None], {}
+        for o in hands.map(lambda lot: some(x, lot), lots):
+            out.update(o)
+        return {k: out[k] for k in files}
+    return list(files), score
 
 
 def layers(now, past):
