@@ -29,6 +29,8 @@
 | Una primera cuenta decía que la regla nueva perdía incendios grandes. Miraba solo las alertas "nuevas"; contando todos los puntos no perdía ninguno (30/12) | Para saber si un incendio se perdió, mirar todos los puntos avisados |
 | Para ir más rápido leíamos solo la parte de Córdoba. Al lado de un hueco del mapa de tierra (el medio de Mar Chiquita) los números cambiaban: los programas rellenan los huecos con la mediana de lo que leyeron (1/1) | Comparar un día entero contra la foto completa **antes** de correr todo, y dejar afuera esos lugares |
 | Una parte del trabajo en Kaggle cayó en una máquina 4 veces más lenta: iba a cortar a las 10,5 horas y dejar 250 fotos afuera sin avisar (2/1) | Mirar la velocidad de cada parte a la hora de lanzar, y repartir en partes más chicas las que vienen lentas |
+| Las primeras cuatro redes murieron al minuto, sin ningún mensaje. Los archivos grandes se leían como si estuvieran en la memoria y la llenaron. La prueba con pocas fotos no lo mostró (2/1) | Antes de lanzar, una prueba corta con **todos** los datos, aunque no entrene; leer de a pedazos; dejar escrita la memoria libre |
+| El plan suponía 30 horas semanales de placa de video en Kaggle, y esta semana había 6 (2/1) | Mirar las horas que quedan antes de planear. Lo que lee o baja fotos va aparte, sin placa |
 | Las cicatrices de quemado estaban infladas: el programa restaba 0,1 de brillo donde el catálogo decía "sin corregir", y las fotos ya estaban bien. En los focos que no eran incendios aparecía una cicatriz en el 32%, y es el 20% (30/12) | Comprobar una nota del catálogo con los datos: la misma foto en dos recortes tiene que dar lo mismo |
 
 ### Al entrenar

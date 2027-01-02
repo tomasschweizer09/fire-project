@@ -56,3 +56,9 @@ The owner approved the trial on 2027-01-01, asked to doubt every choice first ("
 6. Whatever happens, nothing goes live without the owner's yes. R06 stays paused.
 
 **What could go wrong.** The labels are NASA's and NASA misses fires too, so a network that sees more may look worse. Choosing among four on the same images favours the winner a little: that is why the exam is on other days and hours. The daylight bands could teach places instead of fires; the exam at night hours would show it.
+
+## 5. How it ran (notes, no results here)
+
+- **Pieces:** 5,951 of the 6,000 images (99.2%), 48,662 pieces, 163,747 fire pixels. One part fell on a slow machine and was split again; every image was used exactly once.
+- **First trainings lost:** killed after about a minute, out of memory, because the files were mapped into it. A probe with all the data and no GPU showed it and proved the fix. Nothing was learned in them and no score was seen.
+- **Scoring split in two** to save GPU hours (6 that week): the images are read and prepared without a GPU (393 of 393 passes), then the networks score them. Same numbers as before on the test passes. The rules of section 4 did not change.
