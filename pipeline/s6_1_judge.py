@@ -103,10 +103,14 @@ def judge(a):
     ts, lo, hi = N.secs(px.scan), start_of(K.FIRST), start_of(K.LAST) + DAY
     px = px.iloc[np.argsort(ts, kind="stable")].reset_index(drop=True)
     ts = np.sort(ts)
-    D = []
+    D, empty = [], []
     for x in days:
         a0 = start_of(x)
         i, j = np.searchsorted(ts, [a0 - 3600, a0 + DAY])
+        if not len(alerts.alert_pixels(px.iloc[i:j], "W02", C.THR, area.shape, C.RULE)):
+            assert not (R.date == x).any(), x       # a day without a single spot: nothing to ask, nothing goes out
+            empty.append(x)
+            continue
         D.append(N.Day(px.iloc[i:j], "W02", x, a0, area.shape, R[R.date == x], warm=x == K.BEFORE))
     sent = C.stream(D, N.VARIANTS[1])
 
@@ -222,7 +226,7 @@ def judge(a):
     share = np.array([x[0] / max(x[1], 1) for x in done.values()])
     lead = {k: (q.nasa_first - q[f"{k}_first"]) / 60 for k in systems}
     rep = {"C1": {**c1, "target": .8, "pass": (c1["v2"]["value"] or 0) >= .8}, "C2": {**c2, "pass": c2["v2"]["ci"][0] > 0}, "C3": {**c3, "target": .5, "pass": (c3["v2"]["value"] or 0) >= .5},
-           "checks": {"days": len(days), "days_below_95": [x for x, s in zip(done, share) if s < .95], "images": int(sum(x[0] for x in done.values())),
+           "checks": {"days": len(days), "days_without_spots": empty, "days_below_95": [x for x, s in zip(done, share) if s < .95], "images": int(sum(x[0] for x in done.values())),
                       "image_errors": int(sum(x[2] for x in done.values())), "without_score": sum(x.unmatched for x in D), "spots": sum(len(x.start) for x in D)},
            "minutes_before_nasa_first_point": {k: {"both": int(x.notna().sum()), "before": int((x > 0).sum()), "median": None if not x.notna().any() else round(float(x.median()), 0)} for k, x in lead.items()},
            **rep}
