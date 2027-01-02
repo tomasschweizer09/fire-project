@@ -2,18 +2,15 @@
  "script": "pipeline/s7_4_score.py",
  "data_mode": "factory",
  "keep": [],
- "link_dirs": [
-  "normal",
-  "tables"
- ],
+ "link_dirs": [],
  "args": [
   "val",
   "--nets",
   "/kaggle/input",
-  "--w02",
-  "find",
+  "--prep",
+  "/kaggle/input",
   "--out",
   "{out}/score"
  ],
- "note": "research/21_network_detector.md: the four networks and W02 on the 393 validation passes: the choice and the filter"
+ "note": "research/21_network_detector.md: the four networks on the 393 validation passes: the choice and the filter"
 }

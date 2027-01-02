@@ -3,6 +3,8 @@
   val    the 393 validation passes of stage 2: score of every network, and of W02, on the rows of their tables  -> val/all.parquet
          then fires found at W02's own number of false alarms                                                   -> val.json
          with --batch 0/4, only one of four parts and no count: it is done once with all the parts by `choice`
+  prep   the slow half of `val` without any network: each pass's layers and W02's scores on disk                 -> prep/<pass>.npz, .parquet
+         `val --prep folder` starts from them: minutes of GPU instead of more than an hour
   choice reads the parts of `val` found under --nets and does that count                                       -> val.json
   days   every image of the 30 development days: pixels above -2 or with a NOAA code, as W02's files           -> dev_net/<date>_<k>.parquet
 
@@ -14,7 +16,7 @@ import hashlib
 import json
 import sys
 import time
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -81,10 +83,10 @@ def layers(now, past):
     return np.concatenate([np.stack([*(f["C07"] for f in p), *(f["C14"] for f in p)]), now["rest"]])
 
 
-def val(a):
+def passes(a, bad):
+    """Each validation pass: its rows with W02's score, and the whole image's layers."""
     import lightgbm as lgb
     from fires import features3
-    names, score = nets(a.nets, a.only.split(",") if a.only else None)
     w02 = Path(a.w02) if a.w02 != "find" else next(Path("/kaggle/input").glob("**/W02.lgb.txt"))
     assert hashlib.sha256(w02.read_bytes()).hexdigest() == json.loads((RESULTS / "stage3" / "tree_final.json").read_text())["sha256"], "not W02"
     tree = lgb.Booster(model_file=str(w02))
@@ -94,9 +96,8 @@ def val(a):
     k, n = map(int, a.batch.split("/")) if a.batch else (0, 1)
     S = S.iloc[k::n].head(a.first)
     T.T3._setup()
-    grid, rows, bad, t0 = T.T3._c["cube"]["grid"], [], [], time.time()
-    out = Path(a.out) / "val"
-    out.mkdir(parents=True, exist_ok=True)
+    grid = T.T3._c["cube"]["grid"]
+    print(len(S), "passes", flush=True)
     with ProcessPoolExecutor(4) as ex:
         todo, run = list(S.itertuples()), []
         while todo or run:
@@ -115,11 +116,54 @@ def val(a):
             o = d[["pass_id", "row", "col", "label", "label_near", "w", "cluster", "cluster_frp", "day", "t7"]].copy()
             o["same_image"] = np.abs(goes2.u16_to_bt(got[0]["C07"])[d.row, d.col] - d.t7.values) < .05
             o["W02"] = tree.predict(d[tree.feature_name()].values.astype("float32"), raw_score=True).astype("float32")
-            for k, s in score(x).items():
-                o[k] = s[d.row, d.col]
-            rows.append(o.drop(columns="t7").assign(t_med=r.t_med))
-            if len(rows) % 20 == 1:
-                print(len(rows), "of", len(S), f"{time.time() - t0:.0f} s, same image {rows[-1].same_image.mean():.4f}", flush=True)
+            yield o.drop(columns="t7").assign(t_med=r.t_med), x
+
+
+def prep(a):
+    out, bad, n, t0 = Path(a.out) / "prep", [], 0, time.time()
+    out.mkdir(parents=True, exist_ok=True)
+    for o, x in passes(a, bad):
+        assert x.dtype == np.uint16, x.dtype
+        name = o.pass_id.iloc[0]
+        np.savez_compressed(out / f"{name}.npz", x=x)
+        o.to_parquet(out / f"{name}.parquet", index=False)
+        n += 1
+        if n % 10 == 1:
+            print(n, f"passes, {time.time() - t0:.0f} s, same image {o.same_image.mean():.4f}", flush=True)
+    (out / f"log_{(a.batch or 'all').replace('/', '_')}.json").write_text(json.dumps({"passes": n, "without_files": bad}), encoding="utf-8")
+    print(n, "passes ready,", len(bad), "without files", bad[:5], flush=True)
+
+
+def ready(folder, bad):
+    """What `prep` left, read ahead by a few threads."""
+    logs = [json.loads(f.read_text()) for f in sorted(Path(folder).glob("**/prep/log_*.json"))]
+    files = sorted(Path(folder).glob("**/prep/*.npz"))
+    assert files and len(files) == sum(x["passes"] for x in logs), (len(files), logs)
+    bad += [b for x in logs for b in x["without_files"]]
+
+    def one(f):
+        with np.load(f) as z:
+            return pd.read_parquet(f.with_suffix(".parquet")), z["x"]
+    with ThreadPoolExecutor(4) as ex:
+        run = []
+        while files or run:
+            while files and len(run) < 6:
+                run.append(ex.submit(one, files.pop(0)))
+            yield run.pop(0).result()
+
+
+def val(a):
+    names, score = nets(a.nets, a.only.split(",") if a.only else None)
+    rows, bad, t0 = [], [], time.time()
+    out = Path(a.out) / "val"
+    out.mkdir(parents=True, exist_ok=True)
+    k, n = map(int, a.batch.split("/")) if a.batch else (0, 1)
+    for o, x in ready(a.prep, bad) if a.prep else passes(a, bad):
+        for name, s in score(x).items():
+            o[name] = s[o.row, o.col]
+        rows.append(o[[c for c in o.columns if c != "t_med"] + ["t_med"]])
+        if len(rows) % 20 == 1:
+            print(len(rows), f"passes, {time.time() - t0:.0f} s, same image {o.same_image.mean():.4f}", flush=True)
     D = pd.concat(rows, ignore_index=True)
     D.to_parquet(out / (f"part_{k}_of_{n}.parquet" if a.batch else "all.parquet"), index=False)
     print(len(rows), "passes,", len(bad), "without files", bad[:5], "same image", float(D.same_image.mean()), flush=True)
@@ -232,12 +276,13 @@ def days(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", choices=["val", "choice", "days"])
-    ap.add_argument("--nets", required=True)
+    ap.add_argument("what", choices=["val", "prep", "choice", "days"])
+    ap.add_argument("--nets", default="")
+    ap.add_argument("--prep", default="")
     ap.add_argument("--only")
     ap.add_argument("--w02")
     ap.add_argument("--out", required=True)
     ap.add_argument("--batch")
     ap.add_argument("--first", type=int)
     a = ap.parse_args()
-    {"val": val, "choice": choice, "days": days}[a.what](a)
+    {"val": val, "prep": prep, "choice": choice, "days": days}[a.what](a)

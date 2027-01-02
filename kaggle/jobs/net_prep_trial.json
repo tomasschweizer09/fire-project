@@ -1,0 +1,39 @@
+{
+ "data_mode": "factory",
+ "keep": [],
+ "link_dirs": [
+  "normal",
+  "tables"
+ ],
+ "note": "trial: the passes prepared apart give the same as the direct way (fires-net-cputrial)",
+ "steps": [
+  {
+   "script": "pipeline/s7_4_score.py",
+   "args": [
+    "prep",
+    "--w02",
+    "find",
+    "--out",
+    "{out}/score",
+    "--batch",
+    "0/99",
+    "--first",
+    "4"
+   ]
+  },
+  {
+   "script": "pipeline/s7_4_score.py",
+   "args": [
+    "val",
+    "--nets",
+    "/kaggle/input",
+    "--only",
+    "U",
+    "--prep",
+    "{out}/score",
+    "--out",
+    "{out}/score"
+   ]
+  }
+ ]
+}
